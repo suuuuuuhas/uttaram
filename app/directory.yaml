@@ -177,10 +177,10 @@ categories:
     when: Potholes, a broken local road, garbage, street lights, stray animals, parks, public toilets or encroachment
     department: Your municipality or panchayat
     link: https://pgportal.gov.in
-    first_step: Take a photo and note the exact spot. For garbage or a dirty public toilet in a city, you can also use the government's Swachhata app.
+    first_step: Take a photo and note the exact spot.
     ask: [area and town, exact place or landmark, what the problem is, since when]
     local: true
-    source: https://www.pib.gov.in/PressReleasePage.aspx?PRID=1620847
+    source: https://pgportal.gov.in/Home/Faq
 
   ration:
     name: Ration card and ration shop
