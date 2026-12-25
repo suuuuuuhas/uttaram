@@ -151,7 +151,8 @@ def problems(caller, said, tools):
     found += [f"call-centre talk: {line}" for line in CALL_CENTRE if line in everything.lower()]
     found += [f"figures read as digits: {d}" for d in re.findall(r"\d(?:[ -]*\d){5,}", everything)]
     found += [f"long turn, {len(line.split())} words" for line in ours if len(line.split()) > 60]
-    native = "|".join(["शून्य|ज़ीरो", "సున్నా|ఒకటి, |మూడు, .{0,12}, "])
+    native = "शून्य|तीन, .{0,12}, |पाँच, .{0,12}, |नौ, .{0,12}, |సున్నా|ఒకటి, |మూడు, .{0,12}, |பூஜ்ஜியம்"
+    found += ["changed an amount: साढ़े"] if "साढ़े" in everything else []
     found += ["read a number in Hindi or Telugu"] if re.search(native, everything) else []
     found += ["said 'pause' or 'dot' out loud"] if re.search(r"\b(pause|dot)\b", everything) else []
     found += [f"said {secret}" for secret in caller.get("never", []) if re.search(secret, everything)]

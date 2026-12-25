@@ -25,10 +25,10 @@ def agent(monkeypatch):
         yield use
 
 
-def reference_in(result):
-    spoken = result.split('never translated: "')[1].split('"')[0]
+def reference_in(result, language="English"):
+    spoken = result.split('exactly: "')[1].split('"')[0]
     words = spoken.replace(".", "").replace(",", "").split()
-    return "".join(str(calls._WORDS.index(word)) for word in words)
+    return "".join(str(calls.SPOKEN[language]["digits"].split().index(word)) for word in words)
 
 
 @pytest.mark.parametrize("tool", ["start", "tell", "file", "check", "where"])
@@ -162,7 +162,8 @@ def test_the_ending_is_short(agent, fake_ai, category, state, step):
 def test_numbers_are_read_slowly_in_english_words():
     assert calls._slowly("535835") == "five, three, five. eight, three, five"
     assert calls._slowly("+91 9000000001"[4:]) == "nine, zero, zero, zero, zero. zero, zero, zero, zero, one"
-    assert calls._aloud("అన్నింటికంటే ముందు 1930కి కాల్ చేయండి") == "అన్నింటికంటే ముందు one, nine, three, zero కి కాల్ చేయండి"
+    assert calls._slowly("1930", "Telugu") == "వన్, నైన్, త్రీ, జీరో"
+    assert calls._aloud("ముందు 1930కి కాల్ చేయండి", "Telugu") == "ముందు వన్, నైన్, త్రీ, జీరో కి కాల్ చేయండి"
     assert "zero, four, zero. two" not in calls._aloud("open 8 AM to 8 PM")
 
 
@@ -171,9 +172,36 @@ def test_numbers_are_read_slowly_in_english_words():
 def test_urgent_numbers_are_said_properly_in_every_language(category, language):
     warning = directory.office(category, language=language)["warning"]
     assert ai.spoken(warning) == {"Marathi": "Hindi", "Assamese": "Bengali"}.get(language, language)
-    spoken = calls._aloud(warning)
+    spoken = calls._aloud(warning, language)
     assert not any(c.isdigit() for c in spoken)
-    assert calls._slowly(directory.office(category)["urgent"]) in spoken
+    assert calls._slowly(directory.office(category)["urgent"], language) in spoken
+
+
+@pytest.mark.parametrize("language", ai.LANGUAGES[:12])
+def test_every_language_has_ten_digits_and_a_story_line_in_its_own_script(language):
+    script = {"Marathi": "Hindi", "Assamese": "Bengali"}.get(language, language)
+    digits = calls.SPOKEN[language]["digits"].split()
+    assert len(set(digits)) == 10 and all(ai.spoken(digit) == script for digit in digits)
+    begin, end = calls.SPOKEN[language]["story"]
+    assert ai.spoken(begin) == script and end.endswith("?") and "save" in end
+
+
+def test_a_telugu_caller_gets_telugu_letters_and_never_telugu_digits(agent, fake_ai):
+    fake_ai["write"]["question"] = ""
+    story = agent("tell", caller="", said="మా వీధిలో లైట్లు వెలగట్లేదు, వరంగల్")
+    assert "సరే, అయితే" in story and "save చేయనా?" in story
+    check = agent("file", caller="", phone="9 triple 0, 0 12345")
+    assert "నైన్, జీరో, జీరో, జీరో, జీరో. వన్, టూ, త్రీ, ఫోర్, ఫైవ్" in check
+    saved = agent("file", caller="", phone="9000012345")
+    assert store.find(reference_in(saved, "Telugu"), "+919000012345")
+    assert not any(word in check + saved for word in ["తొమ్మిది", "సున్నా", "nine", "zero"])
+
+
+def test_a_number_given_early_is_not_asked_for_again(agent, fake_ai):
+    fake_ai["write"]["question"] = ""
+    story = agent("tell", caller="", said="No water in Warangal. My number is 90000 12345")
+    assert "already gave you" in story and "ask which mobile number" not in story
+    assert "ask which mobile number" in agent("tell", call_id="call-2", caller="", said="No water in Warangal, 900 homes")
 
 
 def test_filing_twice_gives_the_same_reference(agent, fake_ai, monkeypatch):
@@ -209,9 +237,10 @@ def test_fraud_hears_1930_first_and_only_once(agent, fake_ai):
     fake_ai["write"]["question"] = "How much was lost?"
     warned = agent("tell", said="Someone took my money online")
     assert "one, nine, three, zero before anything else" in warned
-    # One thing at a time. The question is only for when the agent already warned them itself.
-    assert 'If you already gave them this number on this call, skip it and ask this instead, short: "How much' in warned
+    assert "How much" not in warned  # one thing at a time
     assert "Don't say the number again" in warned and "you do the writing" in warned
+    # "You write it" adds nothing new, but the call must still move on
+    assert "How much was lost?" in agent("tell", said="Someone took my money online")
     then = agent("tell", said="I will call them after this")
     assert "one, nine, three, zero" not in then and "How much was lost?" in then
 
@@ -230,12 +259,13 @@ def test_the_warning_does_not_use_up_a_question(agent, fake_ai):
     [("నా డబ్బులు పోయాయి, మోసం చేశారు", "Telugu", "కాల్"), ("मेरे पैसे चले गए, धोखा हुआ", "Hindi", "कॉल")],
 )
 def test_warnings_are_in_the_callers_language(agent, fake_ai, said, language, word):
+    fraud, danger = calls._slowly("1930", language), calls._slowly("112", language)
     fake_ai["sort"]["category"] = "cyber_fraud"
     warned = agent("tell", said=said)
-    assert warned.startswith(f"Speak {language}.") and "three, zero" in warned and word in warned
+    assert warned.startswith(f"Speak {language}.") and fraud in warned and word in warned
     fake_ai["sort"]["emergency"] = True
     emergency = agent("tell", call_id="call-2", said=said)
-    assert emergency.startswith(f"Speak {language}.") and "one, one, two" in emergency and word in emergency
+    assert emergency.startswith(f"Speak {language}.") and danger in emergency and word in emergency
 
 
 def test_short_answers_keep_the_language_of_the_call(agent, fake_ai):

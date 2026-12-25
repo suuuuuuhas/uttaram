@@ -1,0 +1,44 @@
+# How the phone agent says things in each language.
+#
+# digits: English number words in the caller's own script, zero to nine. Written as "nine, zero",
+#   the agent sometimes translated them into Telugu or Hindi digits, which callers dislike.
+#   The voice reads all of these correctly (checked 25 Dec 2026 by listening back with Saaras).
+#   Assamese couldn't be checked that way.
+# story: how a friend starts summing up, and how they check it at the end.
+
+English:
+  digits: zero one two three four five six seven eight nine
+  story: ["Okay, so", "Right? Want me to save it?"]
+Hindi:
+  digits: ज़ीरो वन टू थ्री फ़ोर फ़ाइव सिक्स सेवन एट नाइन
+  story: ["अच्छा, तो", "सही है ना? save कर दूँ?"]
+Telugu:
+  digits: జీరో వన్ టూ త్రీ ఫోర్ ఫైవ్ సిక్స్ సెవెన్ ఎయిట్ నైన్
+  story: ["సరే, అయితే", "కరెక్టేనా? save చేయనా?"]
+Tamil:
+  digits: ஜீரோ ஒன் டூ த்ரீ ஃபோர் ஃபைவ் சிக்ஸ் செவன் எயிட் நைன்
+  story: ["சரி, அப்போ", "சரியா? save பண்ணட்டுமா?"]
+Kannada:
+  digits: ಝೀರೋ ಒನ್ ಟೂ ತ್ರೀ ಫೋರ್ ಫೈವ್ ಸಿಕ್ಸ್ ಸೆವೆನ್ ಎಯ್ಟ್ ನೈನ್
+  story: ["ಸರಿ, ಅಂದ್ರೆ", "ಸರಿನಾ? save ಮಾಡ್ಲಾ?"]
+Malayalam:
+  digits: സീറോ വൺ ടൂ ത്രീ ഫോർ ഫൈവ് സിക്സ് സെവൻ എയ്റ്റ് നയൻ
+  story: ["ശരി, അപ്പോ", "ശരിയല്ലേ? save ചെയ്യട്ടെ?"]
+Marathi:
+  digits: झिरो वन टू थ्री फोर फाइव्ह सिक्स सेव्हन एट नाइन
+  story: ["बरं, म्हणजे", "बरोबर ना? save करू का?"]
+Gujarati:
+  digits: ઝીરો વન ટૂ થ્રી ફોર ફાઇવ સિક્સ સેવન એઇટ નાઇન
+  story: ["સારું, તો", "બરાબર ને? save કરી દઉં?"]
+Bengali:
+  digits: জিরো ওয়ান টু থ্রি ফোর ফাইভ সিক্স সেভেন এইট নাইন
+  story: ["আচ্ছা, তাহলে", "ঠিক আছে তো? save করে দিই?"]
+Punjabi:
+  digits: ਜ਼ੀਰੋ ਵਨ ਟੂ ਥ੍ਰੀ ਫੋਰ ਫਾਈਵ ਸਿਕਸ ਸੇਵਨ ਏਟ ਨਾਈਨ
+  story: ["ਅੱਛਾ, ਤਾਂ", "ਠੀਕ ਹੈ ਨਾ? save ਕਰ ਦਿਆਂ?"]
+Odia:
+  digits: ଜିରୋ ୱାନ୍ ଟୁ ଥ୍ରୀ ଫୋର୍ ଫାଇଭ୍ ସିକ୍ସ ସେଭେନ୍ ଏଟ୍ ନାଇନ୍
+  story: ["ଆଚ୍ଛା, ତାହେଲେ", "ଠିକ୍ ଅଛି ନା? save କରିଦେବି?"]
+Assamese:
+  digits: জিৰো ৱান টু থ্ৰী ফোৰ ফাইভ ছিক্স ছেভেন এইট নাইন
+  story: ["বাৰু, তেন্তে", "ঠিক আছে নে? save কৰি দিওঁ নে?"]

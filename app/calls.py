@@ -11,7 +11,9 @@ import re
 import time
 from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime
+from pathlib import Path
 
+import yaml
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, field_validator
 
@@ -81,25 +83,30 @@ _ASK_NUMBER = (
     "bits, so let them finish all 10 digits. Don't say it back yourself. Use file_complaint with "
     "it exactly as they said it, keeping words like double and triple, and it tells you what to say."
 )
-_WORDS = "zero one two three four five six seven eight nine".split()
+SPOKEN = yaml.safe_load(Path(__file__).with_name("spoken.yaml").read_text(encoding="utf-8"))
 
 
-def _slowly(number):
+def _spoken(language):
+    return SPOKEN.get(language, SPOKEN["English"])
+
+
+def _slowly(number, language="English"):
     """A number the way people read it out: English words, in small groups, with pauses.
 
     Written as 5-3-5-8-3-5 the voice took 0.47 seconds per digit and said it in Hindi. Written
-    like this it takes about 0.8, which is slow enough to write down (measured 25 Dec 2026).
+    like this it takes about 0.7, slow enough to write down (measured 25 Dec 2026).
     """
+    words = _spoken(language)["digits"].split()
     digits = [c for c in str(number) if c.isdigit()]
     size = {5: 5, 6: 3, 10: 5}.get(len(digits), 4)
     groups = [digits[i : i + size] for i in range(0, len(digits), size)]
-    return ". ".join(", ".join(_WORDS[int(d)] for d in group) for group in groups)
+    return ". ".join(", ".join(words[int(d)] for d in group) for group in groups)
 
 
-def _aloud(text):
+def _aloud(text, language="English"):
     """Turns helpline numbers inside a sentence into words the voice reads properly."""
     text = re.sub(r"(\d)(?=[^\W\d_])", r"\1 ", text)  # "1930కి" needs a space after the number
-    return re.sub(r"\d{3,}(?:-\d{3,})*", lambda found: _slowly(found.group()), text)
+    return re.sub(r"\d{3,}(?:-\d{3,})*", lambda found: _slowly(found.group(), language), text)
 
 
 def _words(text):
@@ -120,6 +127,9 @@ def _add(story, said):
     return [*kept, said]
 
 
+_MOBILE = re.compile(r"(?<!\d)[6-9](?:[\s,-]*\d){9}(?!\d)")
+
+
 def _without_number(text, number):
     """The caller's own number is saved next to the complaint, so it doesn't belong inside it."""
     sentences = re.split(r"(?<=[.!?])\s+", text)
@@ -127,16 +137,16 @@ def _without_number(text, number):
     return " ".join(kept) or text
 
 
-def _next_step(office):
+def _next_step(office, language):
     """The one official step to say out loud. The rest is only for callers who ask."""
     if office["helpline"]:
-        return f"call {office['department']} on {_slowly(office['helpline'])}"
+        return f"call {office['department']} on {_slowly(office['helpline'], language)}"
     if office["state_portal"]:
         return f"use {office['state_portal']['name']} or go to {office['department']}"
     return f"go to {office['department']}"
 
 
-def _where(office):
+def _where(office, language):
     """The official way to complain, in words that can be spoken."""
     parts = [f"The right place is {office['department']}.", office["first_step"]]
     if office["helpline"]:
@@ -148,7 +158,7 @@ def _where(office):
             parts.append(f"Its number is {portal['helpline']}.")
     if not office["helpline"] and not (office["state_portal"] or {}).get("helpline"):
         parts.append("There is no single helpline for this. Don't guess a number.")
-    return _aloud(" ".join(part.strip() for part in parts if part.strip()))
+    return _aloud(" ".join(part.strip() for part in parts if part.strip()), language)
 
 
 def _speak(language):
@@ -157,7 +167,7 @@ def _speak(language):
 
 
 def _emergency(language):
-    message = _aloud(directory.emergency(language)["message"])
+    message = _aloud(directory.emergency(language)["message"], language)
     return (
         f"{_speak(language)}Say this at once: \"{message}\" "
         "Don't take a complaint. End the call so they can dial."
@@ -227,41 +237,44 @@ def _tell(call):
     notes["at"] = time.time()
     store.note(call.call_id, notes)
     if urgent:
-        warning = _aloud(step["office"]["warning"])
-        # The agent sometimes warns them on its own first. Hearing the number again and again
-        # after "please write it down" is the opposite of caring, so the next step is here too.
-        asking = f"\"{step['question']}\"" if step["question"] else "if there's anything to add"
+        # They chose "write it first" or "I'll call now" next, and only then come the questions.
+        warning = _aloud(step["office"]["warning"], language)
         return (
-            f"{before}This is urgent and they may be shaken. If you already gave them this number "
-            f"on this call, skip it and ask this instead, short: {asking}. Otherwise: one short "
-            "kind line, like a friend holding their hand. Then this, clearly: "
-            f"\"{warning}\" Then ask, short: will they call now, or "
-            "should you write the complaint for them first? If you should write it, they only talk "
-            f"and you do the writing: say you're right here, then ask {asking}. Don't say the number "
-            "again and don't tell them to write anything. Don't retell their story yet."
+            f"{before}This is urgent and they may be shaken. One short kind line first, like a "
+            f"friend holding their hand. Then this, clearly: \"{warning}\" If they already heard "
+            "that number from you, leave it out. Then ask, short: will they call now, or should "
+            "you write the complaint for them first? If you should write it, say you're right "
+            "here and use tell_problem again. They only talk, you do the writing. Don't say the "
+            "number again after that. Don't retell their story yet."
         )
     if step["question"]:
         return (
-            f"{before}React in two or three words. If they asked you something, or sound lost or "
-            "worried, answer or comfort that first, in one short line. Then ask one thing, short and "
-            f"loose, in your own words. You need: \"{step['question']}\" Twelve words at most for "
-            "the question. Don't retell the story yet."
+            f"{before}React in two or three words, then ask one thing, short and loose, in your "
+            f"own words: \"{step['question']}\" Fifteen words at most, all together. Only if they "
+            "asked you something or said they're lost, answer that first in a few words. Don't "
+            "retell the story yet, and don't say any number back."
         )
-    has_number = clean_phone(call.caller)
+    begin, end = _spoken(language)["story"]
+    if clean_phone(call.caller):
+        then = "use file_complaint. It is saved with the number they are calling from."
+    elif _MOBILE.search(" ".join(story)):
+        then = (
+            "use file_complaint with the mobile number they already gave you. Don't ask for it "
+            "again and don't say it yourself. The tool tells you what to say."
+        )
+    else:
+        then = _ASK_NUMBER
     return (
         f"{before}{'React first, in three or four words. ' if len(story) == 1 else ''}"
         "If they asked you something, answer that first in a few words. "
         "You have what you need. Sum it up in one breath, twenty words or so, clipped like a "
-        "friend on the phone: who, what, when, how much, with the small words dropped. Then ask, "
-        f"in a few everyday {language} words, if it's right and if you should save it. Never open "
-        "with \"the matter is\" or ask \"may I\". Say \"you\" for them, once. Keep every fact, add none, "
-        "leave out how they feel, and never mix up who did what to whom. These are the facts, in "
-        "their own voice: "
+        "friend on the phone: who, what, when, how much, with the small words dropped. Start "
+        f"with \"{begin}\" and finish with \"{end}\" Say \"you\" for them, once. Keep every "
+        "fact and every amount exactly, add none, leave out how they feel and their phone "
+        "number, and never mix up who did what to whom. These are the facts, in their own voice: "
         f"\"{step['summary']}\" "
-        f"{'You can save it with the number they are calling from. ' if has_number else ''}"
         "Wait for their answer. If something is off, use tell_problem with the corrected story. If "
-        "they're happy, "
-        f"{'use file_complaint.' if has_number else _ASK_NUMBER}"
+        f"they're happy, {then}"
     )
 
 
@@ -302,8 +315,8 @@ def _file(call):
             if not again:
                 store.note(call.call_id, {**notes, "number": number, "number_at": time.time()})
             return (
-                f"{_speak(notes['language'])}Not saved yet. Check the number in these exact English "
-                f"words, never translated: \"{_slowly(number[-10:])}\" and ask, in a word or two, if "
+                f"{_speak(notes['language'])}Not saved yet. Check the number, copying "
+                f"these words exactly: \"{_slowly(number[-10:], notes['language'])}\" and ask, in a word or two, if "
                 "that's right. If yes, use file_complaint with it again. If not, get the right one."
             )
     call_back = call.call_back.strip().lower() in {"true", "yes", "1"}
@@ -319,18 +332,19 @@ def _file(call):
     speak = _speak(notes["language"])
     result = (
         f"{speak}It's saved. In one short, happy turn: say it's done, the way you'd tell a friend, "
-        "not \"your complaint has been saved\". Tell them to write this number down, in these "
-        f"exact English words, never translated: \"{_slowly(saved['reference'])}.\" Ask if they "
+        "not \"your complaint has been saved\". Tell them to write this number down, copying these "
+        f"words exactly: \"{_slowly(saved['reference'], notes['language'])}.\" Ask if they "
         "got it. Say nothing else and wait. Say it again only if they want. "
         "Once they have it, use file_complaint one more time to learn how to end the call."
     )
     ending = (
         f"{speak}End the call in two short, easy sentences, in home words, all of it in "
         f"{notes['language']}. First: this was only a demo, so it hasn't gone to the government, "
-        f"and for real they should {_next_step(office)}. "
+        f"and for real they should {_next_step(office, notes['language'])}. "
         "Then a kind goodbye that fits their problem, in a few words. "
         "Don't add hours, other numbers or advice, and don't ask if there is "
-        f"anything else. Only if they ask for more, you may use this: {_where(office)}"
+        f"anything else. Only if they ask for more, you may use this: "
+        f"{_where(office, notes['language'])}"
     )
     # What they said is no longer needed here.
     store.note(call.call_id, {"filed": result, "ending": ending, "at": time.time()})
@@ -368,8 +382,9 @@ def _place(call):
     if found["emergency"]:
         return _emergency(ai.spoken(said))
     office = directory.office(found["category"], call.state)
+    language = ai.spoken(said)
     return (
-        f"{_speak(ai.spoken(said))}In one easy sentence, tell them they can {_next_step(office)}. "
+        f"{_speak(language)}In one easy sentence, tell them they can {_next_step(office, language)}. "
         "Then offer to write the complaint with them right now. "
-        f"Only if they ask for more, you may use this: {_where(office)}"
+        f"Only if they ask for more, you may use this: {_where(office, language)}"
     )
