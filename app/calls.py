@@ -221,9 +221,20 @@ def _tell(call):
     notes["story"] = story = _add(notes["story"], said) if said else notes["story"]
     language = notes["language"] = _language(call, said, notes)
     ask_more = not notes["draft"] and len(notes["asked"]) < settings.MAX_QUESTIONS
-    step = intake.assist(
-        story[0], [{"question": "", "answer": line} for line in story[1:]], ask_more, notes["asked"]
-    )
+    try:
+        answers = [{"question": "", "answer": line} for line in story[1:]]
+        step = intake.assist(story[0], answers, ask_more, notes["asked"])
+    except ai.Unavailable:
+        # A hiccup shouldn't end the call. The story is kept, so nobody has to say it again.
+        notes["hiccups"] = notes.get("hiccups", 0) + 1
+        store.note(call.call_id, notes)
+        if notes["hiccups"] > settings.HICCUPS_PER_CALL:
+            raise
+        return (
+            f"{_speak(language)}The notes need a moment, but nothing they said is lost. Don't call "
+            "it a technical problem and don't ask them to ring again. Say \"one second, I'm writing "
+            "it down\" in their language, then use tell_problem again with the whole story."
+        )
     if step["step"] in ("emergency", "crisis"):
         store.forget(call.call_id)
         return _emergency(language) if step["step"] == "emergency" else _crisis(language)
@@ -317,8 +328,10 @@ def _answer_first(call, draft, language):
     office = directory.office(draft["category"], draft["state"])
     return (
         f"First, they asked: \"{mask(call.asked.strip())}\" Answer that before anything else, in "
-        f"one short friendly line, using only what fits from this: {_where(office, language)} If "
-        "nothing here answers it, say honestly that you don't know. Then, in the same turn: "
+        "ten easy words or so, using only what fits from this: the right place is "
+        f"{office['department']}. {_aloud(office['first_step'], language)} Say the office in plain "
+        "words, and leave its phone number for the end of the call. If nothing here answers it, "
+        "say honestly that you don't know. Then, in the same turn: "
     )
 
 

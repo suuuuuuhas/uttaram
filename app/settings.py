@@ -47,3 +47,4 @@ ASSISTS_PER_DAY = 600
 LOOKUPS_PER_HOUR = 10
 TURNS_PER_CALL = 60  # one sentence can arrive in several growing pieces
 SAME_BREATH_SECONDS = 3.5  # too soon to have heard a question and answered it
+HICCUPS_PER_CALL = 2  # how often the AI may fail before a caller is asked to ring again

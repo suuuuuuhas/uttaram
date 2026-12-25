@@ -210,6 +210,22 @@ def test_numbers_are_understood_however_they_are_said(agent, fake_ai, language, 
     assert "It's saved" in agent("file", caller="", phone=said)
 
 
+def test_a_hiccup_does_not_end_the_call(agent, fake_ai, monkeypatch):
+    fake_ai["write"]["question"] = ""
+    works = ai.write
+
+    def fails(*args, **kwargs):
+        raise ai.Unavailable("complaint")
+
+    monkeypatch.setattr(ai, "write", fails)
+    for _ in range(settings.HICCUPS_PER_CALL):
+        waiting = agent("tell", said="No water for three days in Warangal")
+        assert "nothing they said is lost" in waiting and "ring again" in waiting
+    assert "nothing was saved" in agent("tell", said="No water for three days in Warangal")
+    monkeypatch.setattr(ai, "write", works)
+    assert fake_ai["write"]["summary"] in agent("tell", said="No water for three days in Warangal")
+
+
 def test_a_question_asked_while_saving_gets_an_answer(agent, fake_ai):
     fake_ai["write"]["question"] = ""
     first_step = directory.office("water")["first_step"]
