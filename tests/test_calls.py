@@ -211,7 +211,7 @@ def test_fraud_hears_1930_first_and_only_once(agent, fake_ai):
     assert "one, nine, three, zero before anything else" in warned
     # One thing at a time. The question is only for when the agent already warned them itself.
     assert 'If you already gave them this number on this call, skip it and ask this instead, short: "How much' in warned
-    assert "don't push the number again" in warned
+    assert "Don't say the number again" in warned and "you do the writing" in warned
     then = agent("tell", said="I will call them after this")
     assert "one, nine, three, zero" not in then and "How much was lost?" in then
 
