@@ -89,17 +89,18 @@ def _spoken(language):
     return SPOKEN.get(language, SPOKEN["English"])
 
 
-def _slowly(number, language="English"):
-    """A number the way people read it out: English words, in small groups, with pauses.
+def _slowly(number, language="English", dictate=False):
+    """A number the way people read it out: English words, two at a time, with real pauses.
 
-    Written as 5-3-5-8-3-5 the voice took 0.47 seconds per digit and said it in Hindi. Written
-    like this it takes about 0.7, slow enough to write down (measured 25 Dec 2026).
+    The line breaks do the work. With commas alone the voice took 0.46 to 0.67 seconds per digit,
+    whatever the punctuation. A line break after each pair gives about 0.85, and after every digit
+    1.0, which is slow enough to write down (Bulbul v4 at speed 0.9, 25 Dec 2026).
     """
     words = _spoken(language)["digits"].split()
     digits = [c for c in str(number) if c.isdigit()]
-    size = {5: 5, 6: 3, 10: 5}.get(len(digits), 4)
+    size = 1 if dictate else 2 if len(digits) > 3 else 3  # 112 has to be quick
     groups = [digits[i : i + size] for i in range(0, len(digits), size)]
-    return ". ".join(", ".join(words[int(d)] for d in group) for group in groups)
+    return ".\n".join(", ".join(words[int(d)] for d in group) for group in groups)
 
 
 def _aloud(text, language="English"):
@@ -165,8 +166,12 @@ def _speak(language, numbers=False):
     it turned "नाइन" into "नौ", so each reply shows which one to say."""
     spoken = _spoken(language)
     say, never = spoken["digits"].split()[9], spoken["callers_say"].split()[9].split("/")[0]
-    digits = f"Say numbers word for word as written here ({say}, never {never}). "
-    return f"Speak {language}. {digits if numbers and language != 'English' else ''}"
+    digits = (
+        f"Say numbers word for word as written here ({say}, never {never}). "
+        if language != "English"
+        else ""
+    ) + "Keep the line breaks inside a number, each one is a pause. "
+    return f"Speak {language}. {digits if numbers else ''}"
 
 
 def _emergency(language):
@@ -389,7 +394,7 @@ def _file(call):
     result = (
         f"{speak}It's saved. One short, happy turn: a word or two that it's done, then their "
         "complaint number (call it that) to write down, copying these words exactly: "
-        f"\"{_slowly(saved['reference'], notes['language'])}.\" Then ask if they got it. Say "
+        f"\"{_slowly(saved['reference'], notes['language'], dictate=True)}.\" Then ask if they got it. Say "
         "nothing else and wait. Say it again only if they want. "
         "Once they have it, use file_complaint one more time to learn how to end the call."
     )

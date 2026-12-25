@@ -142,7 +142,7 @@ def practise(caller):
                 {"role": "tool", "tool_call_id": tool.id, "content": result},
             ]
         words = (reply.content or "").strip()
-        print(f"  AGENT  {words}")
+        print(f"  AGENT  {words}".replace("\n", " / "))
         said.append(words)
         if SAYS_SAVED.search(words) and not any("It's saved" in result for _, result in tools):
             tools.append(("said it was saved", "but it wasn't"))
@@ -185,7 +185,7 @@ def problems(caller, said, tools):
 
 
 _DIGIT = "|".join(sorted({w for s in calls.SPOKEN.values() for w in s["digits"].split()}, key=len, reverse=True))  # fmt: skip
-NUMBER = re.compile(rf"(?:(?:{_DIGIT})[\s,.।]*){{3,}}")
+NUMBER = re.compile(rf"(?:(?:{_DIGIT})[\s,.।/]*){{3,}}")
 
 
 def without_numbers(line):
