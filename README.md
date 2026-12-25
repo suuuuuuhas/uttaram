@@ -20,7 +20,7 @@ A wrong UPI payment, a stuck PF claim, a dry tap and a shop that won't refund yo
 4. You agree, and it saves the complaint and gives you a 6-digit reference.
 5. It tells you the official office, helpline and website, with text ready to paste.
 
-It covers 24 kinds of problem, from local (water, roads, ration) to national (PF, income tax, passport, railways) to private companies (shopping, banks, airlines). The list is in [`app/directory.yaml`](app/directory.yaml), and every entry links to the official page it was checked against. Where no official helpline was found, it says so instead of guessing.
+It covers 25 kinds of problem, from local (water, roads, ration) to national (PF, income tax, passport, railways) to private companies (shopping, banks, airlines). The list is in [`app/directory.yaml`](app/directory.yaml), and every entry links to the official page it was checked against. Where no official helpline was found, it says so instead of guessing.
 
 ## What works today
 
