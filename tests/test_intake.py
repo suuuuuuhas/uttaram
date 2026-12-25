@@ -31,6 +31,14 @@ def test_emergency_takes_no_complaint(fake_ai):
     assert not fake_ai["heard"]
 
 
+def test_despair_comes_before_the_complaint(fake_ai):
+    fake_ai["sort"]["crisis"] = True
+    result = intake.assist("I lost everything to that fraud, I don't want to live")
+    assert result["step"] == "crisis" and result["number"] == "14416"
+    assert "14416" in result["message"]
+    assert not fake_ai["heard"]
+
+
 def test_asks_then_reviews(fake_ai):
     fake_ai["write"]["question"] = "Which town?"
     assert intake.assist("No water for three days")["step"] == "question"

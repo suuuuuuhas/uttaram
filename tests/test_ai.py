@@ -141,7 +141,7 @@ def test_a_failed_question_does_not_lose_the_complaint(monkeypatch):
 
 def test_rewrites_when_prism_finds_an_added_fact(monkeypatch):
     invented = {**GOOD, "complaint_in_english": "Many homes have no water."}
-    found = {"check0": Obj(noul=0.2), "check1": Obj(noul=0.1), "check2": Obj(noul=0.1)}
+    found = {"check0": Obj(noul=0.7), "check1": Obj(noul=0.1), "check2": Obj(noul=0.1)}
     clean = {"check0": Obj(noul=0.1), "check1": Obj(noul=0.1), "check2": Obj(noul=0.1)}
     use(monkeypatch, FakeSarvam([invented, GOOD], decisions=[found, clean]))
     draft = ai.write("నీళ్లు లేవు", [], "water", may_ask=False)
@@ -196,7 +196,7 @@ def test_says_so_when_everything_fails(monkeypatch):
 
 
 def test_105b_sorts_when_prism_is_down(monkeypatch):
-    sorted_ = {"category": "water", "emergency": False, "urgency": "high"}
+    sorted_ = {"category": "water", "emergency": False, "crisis": False, "urgency": "high"}
     use(monkeypatch, FakeSarvam([sorted_], decisions=[TimeoutError()]))
     assert ai.sort("నీళ్లు లేవు") == sorted_
 
@@ -207,3 +207,10 @@ def test_errors_never_log_what_the_person_said(monkeypatch, caplog):
         ai.write("secret words", [], "water", may_ask=False)
     assert "ValueError" in caplog.text
     assert "secret words" not in caplog.text
+
+
+def test_guidance_goes_inside_the_question():
+    # Prism ignores `criteria` on yes or no questions, so guidance put there does nothing
+    question = ai._yes_no("Is it raining?", "water is falling", "the sky is clear")
+    assert set(question) == {"type", "instructions"}
+    assert "water is falling" in question["instructions"] and "the sky is clear" in question["instructions"]

@@ -172,6 +172,20 @@ def _emergency(language):
     )
 
 
+def _crisis(language):
+    """For someone who may be thinking of ending their life. No complaint until they're okay."""
+    message = _aloud(directory.crisis(language)["message"], language)
+    danger = _slowly("112", language)
+    return (
+        f"{_speak(language)}They may be thinking of ending their life. Forget the complaint for now. "
+        "Slow down. Say you're really glad they told you, and you're sorry it hurts this much. Then "
+        f"this, gently: \"{message}\" Then ask if someone is with them right now. If they may hurt "
+        f"themselves right now, ask them to call {danger}. Keep every turn short and kind. No advice, "
+        "no lecture, no promises, and nothing about money or complaints unless they bring it up. "
+        "If you already gave them the number, don't repeat it, just stay with them."
+    )
+
+
 @router.post("/start")
 def start(call: Call | None = None):
     """Runs as the call begins. Wakes the database and Prism, whose first replies are slow."""
@@ -205,9 +219,9 @@ def _tell(call):
     step = intake.assist(
         story[0], [{"question": "", "answer": line} for line in story[1:]], ask_more, notes["asked"]
     )
-    if step["step"] == "emergency":
+    if step["step"] in ("emergency", "crisis"):
         store.forget(call.call_id)
-        return _emergency(language)
+        return _emergency(language) if step["step"] == "emergency" else _crisis(language)
 
     if step["language"] == ai.SAME_SCRIPT.get(language):
         language = notes["language"] = step["language"]  # Marathi, not Hindi
@@ -289,6 +303,17 @@ def _language(call, said, notes):
     return language
 
 
+def _asked_something(draft, language):
+    """People often ask "but what do I do now?" while the number is being saved. Going on as if
+    they hadn't spoken is what makes a helper feel like a machine."""
+    office = directory.office(draft["category"], draft["state"])
+    return (
+        "If they just asked you something, or asked what they can do, answer that first in one "
+        f"short line, using only what fits from this: {_where(office, language)} If nothing here "
+        "answers it, say honestly that you don't know. If they asked nothing, skip this. "
+    )
+
+
 @router.post("/file")
 def file(call: Call):
     return _result(_file, call)
@@ -318,7 +343,8 @@ def _file(call):
             if not again:
                 store.note(call.call_id, {**notes, "number": number, "number_at": time.time()})
             return (
-                f"{_speak(notes['language'])}Not saved yet. Check the number, copying "
+                f"{_speak(notes['language'])}{_asked_something(notes['draft'], notes['language'])}"
+                "Not saved yet. Check the number, copying "
                 f"these words exactly: \"{_slowly(number[-10:], notes['language'])}\" and ask, in a word or two, if "
                 "that's right. If yes, use file_complaint with it again. If not, get the right one."
             )
@@ -334,8 +360,10 @@ def _file(call):
     office = saved["office"]
     speak = _speak(notes["language"])
     result = (
-        f"{speak}It's saved. In one short, happy turn: say it's done, the way you'd tell a friend, "
-        "not \"your complaint has been saved\". Tell them to write this number down, copying these "
+        f"{speak}It's saved. {_asked_something(notes['draft'], notes['language'])}"
+        "In one short, happy turn: say it's done, the way you'd tell a friend, "
+        "not \"your complaint has been saved\". Tell them to write down their complaint number, so "
+        "they don't mix it up with their phone number, copying these "
         f"words exactly: \"{_slowly(saved['reference'], notes['language'])}.\" Ask if they "
         "got it. Say nothing else and wait. Say it again only if they want. "
         "Once they have it, use file_complaint one more time to learn how to end the call."
@@ -382,8 +410,8 @@ def _place(call):
     if len(said) < 4:
         return "Ask what their problem is about."
     found = ai.sort("\n".join([*notes.get("story", []), said]))
-    if found["emergency"]:
-        return _emergency(ai.spoken(said))
+    if found["emergency"] or found["crisis"]:
+        return (_emergency if found["emergency"] else _crisis)(ai.spoken(said))
     office = directory.office(found["category"], call.state)
     language = ai.spoken(said)
     return (

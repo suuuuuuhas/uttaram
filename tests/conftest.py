@@ -42,7 +42,7 @@ def database(safe, monkeypatch):
 def fake_ai(monkeypatch):
     """Replies as the AI would. A test can change what it says."""
     says = {
-        "sort": {"category": "water", "emergency": False, "urgency": "normal"},
+        "sort": {"category": "water", "emergency": False, "crisis": False, "urgency": "normal"},
         "write": {
             "title": "No water",
             "complaint": "There has been no water in my street for three days.",

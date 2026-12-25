@@ -24,6 +24,11 @@ def emergency(language="English"):
     return {"number": found["number"], "message": _in(language, found["message"])}
 
 
+def crisis(language="English"):
+    found = load()["crisis"]
+    return {"number": found["number"], "message": _in(language, found["message"])}
+
+
 def office(category, state="", language="English"):
     """Everything a person needs to complain officially about this kind of problem."""
     entry = categories()[category]

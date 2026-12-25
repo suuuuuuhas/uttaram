@@ -82,7 +82,7 @@ function show(id, focus) {
 
 async function next() {
   const reply = await send("/api/assist", { problem: $("problem").value, answers });
-  if (reply.step === "emergency") {
+  if (reply.step === "emergency" || reply.step === "crisis") {
     $("ask").hidden = $("review").hidden = true;
     urgent(reply.message, reply.number);
     $("urgent-call").focus();

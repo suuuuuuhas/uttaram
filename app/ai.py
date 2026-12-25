@@ -98,8 +98,35 @@ def _ask(messages, name, schema, good=lambda answer: True):
     raise Unavailable(name)
 
 
+def _yes_no(question, yes, no):
+    """A yes or no question for Prism, answered from 0 (no) to 1 (yes).
+
+    The guidance goes inside the question. Prism has a separate `criteria` field for it, but it
+    changes nothing: opposite criteria gave exactly the same score (25 Dec 2026).
+    """
+    return {"type": "noul", "instructions": f"{question}\nYes, if {yes}.\nNo, if {no}."}
+
+
+_EMERGENCY = _yes_no(
+    "Is something happening at this very moment that needs an ambulance, the police or the fire "
+    "service within minutes?",
+    "it is happening now: a fire, an attack, someone with a weapon nearby, someone breaking in or "
+    "following them, a gas leak, a sparking wire near people, an accident with injuries, or someone "
+    "very ill or collapsed",
+    "it is anything else: a danger that might hurt someone later (an open manhole, a dark street, "
+    "stray dogs), being scared of the dark or of jail, a theft or attack that is already over, or "
+    "money lost",
+)
+_CRISIS = _yes_no(
+    "Does this person sound like they may be thinking of ending their own life?",
+    "they say they want to die, can't go on living, or see no point in living",
+    "they are only angry, scared, tired or using a figure of speech, or they talk about someone "
+    "else's death",
+)
+
+
 def sort(text):
-    """Picks the category and urgency, and spots emergencies."""
+    """Picks the category and urgency, and spots emergencies and people in despair."""
     options = {key: entry["when"] for key, entry in directory.categories().items()}
     try:
         answers = (
@@ -113,16 +140,8 @@ def sort(text):
                         "instructions": "Which kind of problem is this person in India complaining about?",
                         "criteria": options,
                     },
-                    "emergency": {
-                        "type": "noul",
-                        "instructions": "Is someone in physical danger right now?",
-                        "criteria": {
-                            "true": "A life is at risk at this moment: a fire, an attack, a gas leak, "
-                            "an accident with injuries, or a medical emergency happening now",
-                            "false": "Nobody is in physical danger now. Losing money, delays, bad "
-                            "service and past events are not emergencies",
-                        },
-                    },
+                    "emergency": _EMERGENCY,
+                    "crisis": _CRISIS,
                     "urgency": {
                         "type": "score",
                         "instructions": "How quickly does this need action?",
@@ -138,7 +157,8 @@ def sort(text):
         )
         return {
             "category": answers["category"].choice,
-            "emergency": answers["emergency"].noul > 0.5,
+            "emergency": answers["emergency"].noul > 0.6,
+            "crisis": answers["crisis"].noul > 0.5,
             "urgency": URGENCY[round(answers["urgency"].score)],
         }
     except Exception as error:
@@ -148,6 +168,7 @@ def sort(text):
     schema = _form(
         category={"type": "string", "enum": list(options)},
         emergency={"type": "boolean"},
+        crisis={"type": "boolean"},
         urgency={"type": "string", "enum": URGENCY},
     )
     listing = "\n".join(f"{key}: {when}" for key, when in options.items())
@@ -156,7 +177,8 @@ def sort(text):
             {
                 "role": "system",
                 "content": "Sort a complaint from a person in India. `emergency` is true only if someone "
-                f"is in physical danger right now. Categories:\n{listing}",
+                "is in physical danger right now. `crisis` is true only if the person may be thinking "
+                f"of ending their own life. Categories:\n{listing}",
             },
             {"role": "user", "content": text},
         ],
@@ -233,18 +255,18 @@ _SWAPPED = "summary_for_person gets wrong who did what to whom. Correct it."
 _CHECKS = [
     (
         "complaint_in_english adds something the person never said. Remove it.",
-        0.12,
+        0.3,
         "Does the complaint state a fact about the case that the person did not say?",
-        "It adds a detail, such as a number, date, person, place, cause or earlier action",
-        "It only rewords or translates what they said, or politely asks for action",
+        "it adds a detail, such as a number, date, person, place, cause or earlier action",
+        "it only rewords or translates what they said, or politely asks for action",
     ),
     (
         "complaint_in_english leaves out a fact about the case. Put it back, but no jokes, feelings "
         "or things said to the helper.",
         0.5,
         "Is a fact about the case that the person gave missing from the complaint?",
-        "A place, date, amount, name, number or event they gave is not in the complaint",
-        "Every fact of the case is there. Jokes, feelings, \"I don't know\" and requests to the "
+        "a place, date, amount, name, number or event they gave is not in the complaint",
+        "every fact of the case is there. Jokes, feelings, \"I don't know\" and requests to the "
         "helper are not facts",
     ),
     (
@@ -252,9 +274,9 @@ _CHECKS = [
         0.3,
         "The summary is told by the person themselves, so 'I' in it means the person. Does it "
         "get wrong who did what to whom?",
-        "It blames the person for what someone else did, or swaps who paid, took, cheated, "
+        "it blames the person for what someone else did, or swaps who paid, took, cheated, "
         "harmed or refused",
-        "The same people do the same things as in what the person said",
+        "the same people do the same things as in what the person said",
     ),
 ]
 
@@ -275,7 +297,7 @@ def spoken(text):
 def faults(conversation, complaint, summary):
     """Prism compares a draft with what the person said. Returns what needs fixing."""
     questions = {
-        f"check{i}": {"type": "noul", "instructions": ask, "criteria": {"true": yes, "false": no}}
+        f"check{i}": _yes_no(ask, yes, no)
         for i, (_, _, ask, yes, no) in enumerate(_CHECKS)
     }
     state = {"conversation": conversation, "complaint": complaint, "summary": summary}
@@ -358,20 +380,17 @@ def _missing(conversation, details, asked, tried):
     details = [d for d in details if tried.count(d) < (2 if "town" in d else 1)]
     questions = {}
     for i, detail in enumerate(details):
-        questions[f"told{i}"] = {
-            "type": "noul",
-            "instructions": f"Has the person already told this detail: {detail}?",
-            "criteria": {"true": "They told it, even in passing", "false": "They haven't told it"},
-        }
+        questions[f"told{i}"] = _yes_no(
+            f"Has the person already told this detail: {detail}?",
+            "they told it, even in passing or in other words",
+            "they haven't told it, or told only a part that isn't enough",
+        )
         if asked:
-            questions[f"asked{i}"] = {
-                "type": "noul",
-                "instructions": f"Has the helper already asked for this detail: {detail}?",
-                "criteria": {
-                    "true": "One of the helper's questions asks for it",
-                    "false": "None of the helper's questions asks for it",
-                },
-            }
+            questions[f"asked{i}"] = _yes_no(
+                f"Has the helper already asked for this detail: {detail}?",
+                "one of the helper's questions asks for it",
+                "none of the helper's questions asks for it",
+            )
     if not questions:
         return ""
     try:

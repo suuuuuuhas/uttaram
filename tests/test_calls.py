@@ -120,7 +120,7 @@ def test_their_own_number_stays_out_of_the_complaint(agent, fake_ai):
 
 def test_where_to_complain_remembers_the_problem(agent, fake_ai, monkeypatch):
     heard = []
-    monkeypatch.setattr(ai, "sort", lambda text: heard.append(text) or {"category": "shopping", "emergency": False, "urgency": "normal"})
+    monkeypatch.setattr(ai, "sort", lambda text: heard.append(text) or {"category": "shopping", "emergency": False, "crisis": False, "urgency": "normal"})
     agent("tell", said="My gym took 9000 rupees and shut down")
     agent("where", said="So where do I complain?")
     assert "gym" in heard[-1]
@@ -209,6 +209,15 @@ def test_numbers_are_understood_however_they_are_said(agent, fake_ai, language, 
     assert "It's saved" in agent("file", caller="", phone=said)
 
 
+def test_a_question_asked_while_saving_gets_an_answer(agent, fake_ai):
+    fake_ai["write"]["question"] = ""
+    first_step = directory.office("water")["first_step"]
+    assert "one, nine, three, zero" in calls._asked_something({"category": "cyber_fraud", "state": ""}, "English")
+    agent("tell", caller="", said="No water for three days")
+    for reply in [agent("file", caller="", phone="9000012345"), agent("file", caller="", phone="9000012345")]:
+        assert "answer that first" in reply and first_step in reply
+
+
 def test_yes_is_enough_once_the_number_was_heard(agent, fake_ai):
     fake_ai["write"]["question"] = ""
     agent("tell", caller="", said="No water for three days")
@@ -251,6 +260,17 @@ def test_emergency_takes_no_complaint(agent, fake_ai):
     assert store.notes("call-1") is None
     assert "Nothing is ready" in agent("file")
     assert "one, one, two" in agent("where", said="There is a fire here")
+
+
+def test_someone_in_despair_is_not_asked_for_a_complaint(agent, fake_ai):
+    fake_ai["sort"]["crisis"] = True
+    caring = agent("tell", said="సబ్ పోయింది, చచ్చిపోవాలనిపిస్తోంది")
+    assert caring.startswith("Speak Telugu.") and "Forget the complaint" in caring
+    assert "వన్, ఫోర్, ఫోర్, వన్, సిక్స్" in caring and "వన్, వన్, టూ" in caring
+    assert store.notes("call-1") is None
+    assert "Forget the complaint" in agent("where", said="I don't want to live anymore")
+    fake_ai["sort"]["emergency"] = True  # in danger right now comes first
+    assert "End the call so they can dial" in agent("tell", said="My daughter took poison just now")
 
 
 def test_fraud_hears_1930_first_and_only_once(agent, fake_ai):

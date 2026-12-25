@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from app import directory
+from app import ai, directory
 
 CATEGORIES = directory.categories()
 
@@ -44,8 +44,13 @@ def test_fraud_goes_to_1930_first():
 
 def test_emergency_is_112():
     assert directory.emergency()["number"] == "112"
-    for language in ["English", "Telugu", "Hindi", "Tamil"]:
-        assert "112" in directory.emergency(language)["message"]
+
+
+@pytest.mark.parametrize("language", ai.LANGUAGES[:12])
+def test_safety_messages_are_in_every_language(language):
+    script = {"Marathi": "Hindi", "Assamese": "Bengali"}.get(language, language)
+    for number, found in [("112", directory.emergency(language)), ("14416", directory.crisis(language))]:
+        assert number in found["message"] and ai.spoken(found["message"]) == script
 
 
 def test_a_number_confirmed_in_one_state_stays_there():
