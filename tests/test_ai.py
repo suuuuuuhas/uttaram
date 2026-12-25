@@ -214,3 +214,19 @@ def test_guidance_goes_inside_the_question():
     question = ai._yes_no("Is it raining?", "water is falling", "the sky is clear")
     assert set(question) == {"type", "instructions"}
     assert "water is falling" in question["instructions"] and "the sky is clear" in question["instructions"]
+
+
+@pytest.mark.parametrize(
+    "said, language",
+    [
+        ("Sir, नमस्कार। मैंने 10 December को Sharma Home Store से एक mixer लिया था। 3200 rupees का था, no reply", "Hindi"),
+        ("Madhapur FitZone gym లో October lo 9000 pay చేశాను, November లో close చేశారు", "Telugu"),
+        ("TNEB current bill இந்த month 14000 வந்திருக்கு", "Tamil"),
+        ("My gym in Madhapur shut down and nobody picks up", "English"),
+        ("నీళ్లు లేవు", "Telugu"),
+        ("PhonePe se 2500 kat gaye", "English"),
+        ("The shop is called శ్రీ and they took my money", "English"),
+    ],
+)
+def test_mixing_in_english_words_does_not_change_the_language(said, language):
+    assert ai.spoken(said) == language

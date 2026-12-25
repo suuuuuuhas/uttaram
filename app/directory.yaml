@@ -113,7 +113,7 @@ categories:
     helpline: "1800-11-1960"
     link: https://pgportal.gov.in/pension/
     first_step: Keep the pension payment order (PPO) with you.
-    ask: [department retired from, what the problem is, since when]
+    ask: [department retired from, what the problem is, "when it started or happened, such as this month or since morning"]
     source: https://pgportal.gov.in/pension/
 
   income_tax:
@@ -184,7 +184,7 @@ categories:
     helpline_note: This reaches your own mobile company.
     link: https://pgportal.gov.in
     first_step: Complain to the company and note the complaint number. If it isn't fixed, appeal to its Appellate Authority.
-    ask: [company name, what the problem is, since when, earlier complaint number if any]
+    ask: [company name, what the problem is, "when it started or happened, such as this month or since morning", earlier complaint number if any]
     source: https://www.trai.gov.in/faqcategory/redressal-consumer-grievances
 
   electricity:
@@ -196,7 +196,7 @@ categories:
     helpline_note: Confirmed for Telangana (TGSPDCL). In other states, check the number on your bill.
     link: https://pgportal.gov.in
     first_step: Stay away from any fallen or sparking wire.
-    ask: ["which city, town or village it is in (a street or colony name alone is not enough)", what the problem is, "since when, or which month's bill it is", electricity company]
+    ask: ["which city, town or village it is in (a street or colony name alone is not enough)", what the problem is, "when it started or happened, such as this month or since morning"]
     local: true
     source: https://tgsouthernpower.org/contact
 
@@ -206,7 +206,7 @@ categories:
     department: Your municipality, water board or panchayat
     link: https://pgportal.gov.in
     first_step: Don't drink the water if it looks or smells wrong.
-    ask: ["which city, town or village it is in (a street or colony name alone is not enough)", what the problem is, since when, how many homes are affected]
+    ask: ["which city, town or village it is in (a street or colony name alone is not enough)", what the problem is, "when it started or happened, such as this month or since morning", how many homes are affected]
     local: true
     source: https://pgportal.gov.in/Home/Faq
 
@@ -216,7 +216,7 @@ categories:
     department: Your municipality or panchayat
     link: https://pgportal.gov.in
     first_step: Take a photo and note the exact spot.
-    ask: ["which city, town or village it is in (a street or colony name alone is not enough)", exact place or landmark, what the problem is, since when]
+    ask: ["which city, town or village it is in (a street or colony name alone is not enough)", exact place or landmark, what the problem is, "when it started or happened, such as this month or since morning"]
     local: true
     source: https://pgportal.gov.in/Home/Faq
 
@@ -227,7 +227,7 @@ categories:
     helpline: "1967"
     link: https://nfsa.gov.in
     first_step: Note the ration shop's number or location.
-    ask: [ration shop area, what the problem is, since when]
+    ask: [ration shop area, what the problem is, "when it started or happened, such as this month or since morning"]
     local: true
     source: https://dfpd.gov.in/implementation-of-nfsa/en
 
@@ -291,7 +291,7 @@ categories:
       Punjabi: ਜੇ ਹੁਣ ਖ਼ਤਰਾ ਹੈ ਤਾਂ ਤੁਰੰਤ 112 ਤੇ ਕਾਲ ਕਰੋ।
       Odia: ଯଦି ଏବେ ବିପଦ ଅଛି, ତେବେ ତୁରନ୍ତ 112କୁ କଲ୍ କରନ୍ତୁ।
       Assamese: এতিয়া বিপদ থাকিলে লগে লগে 112 নম্বৰত কল কৰক।
-    ask: [what the problem is, since when, "which city, town or village it is in (a street or colony name alone is not enough)"]
+    ask: [what the problem is, "when it started or happened, such as this month or since morning", "which city, town or village it is in (a street or colony name alone is not enough)"]
     urgent: "112"
     source: https://www.ncw.gov.in
 

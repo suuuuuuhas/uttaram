@@ -161,8 +161,12 @@ def _where(office, language):
 
 
 def _speak(language):
-    """The agent slips back into English unless each reply names the language."""
-    return f"Speak {language}. "
+    """The agent slips back into English unless each reply names the language, and now and then
+    it turned "नाइन" into "नौ", so each reply shows which one to say."""
+    spoken = _spoken(language)
+    say, never = spoken["digits"].split()[9], spoken["callers_say"].split()[9].split("/")[0]
+    digits = f"Say numbers word for word as written here ({say}, never {never}). "
+    return f"Speak {language}. {digits if language != 'English' else ''}"
 
 
 def _emergency(language):
@@ -254,7 +258,7 @@ def _tell(call):
         warning = _aloud(step["office"]["warning"], language)
         return (
             f"{before}This is urgent and they may be shaken. One short kind line first, like a "
-            f"friend holding their hand. Then this, clearly: \"{warning}\" If they already heard "
+            f"friend holding their hand. Then this, word for word: \"{warning}\" If they already heard "
             "that number from you, leave it out. Then ask, short: will they call now, or should "
             "you write the complaint for them first? If you should write it, say you're right "
             "here and use tell_problem again. They only talk, you do the writing. Don't say the "
@@ -308,7 +312,7 @@ def _answer_first(call, draft, language):
     """People often ask "but what do I do now?" while the number is being saved. Going on as if
     they hadn't spoken is what makes a helper feel like a machine. A general reminder to answer
     was ignored in tests, so the agent passes on the question and gets it back as step one."""
-    if len(call.asked.strip()) < 4:
+    if len(call.asked.strip()) < 4 or call.asked.strip() == draft.get("answered"):
         return ""
     office = directory.office(draft["category"], draft["state"])
     return (
@@ -345,7 +349,11 @@ def _file(call):
         stutter = again and time.time() - notes["number_at"] < settings.SAME_BREATH_SECONDS
         if not again or stutter:
             if not again:
-                store.note(call.call_id, {**notes, "number": number, "number_at": time.time()})
+                draft = {**notes["draft"], "answered": call.asked.strip()}
+                store.note(
+                    call.call_id,
+                    {**notes, "draft": draft, "number": number, "number_at": time.time()},
+                )
             return (
                 f"{_speak(notes['language'])}Not saved yet. "
                 f"{_answer_first(call, notes['draft'], notes['language'])}Check the number, copying "
@@ -354,8 +362,9 @@ def _file(call):
             )
     call_back = call.call_back.strip().lower() in {"true", "yes", "1"}
     notes["draft"]["complaint"] = _without_number(notes["draft"]["complaint"], number)
+    draft = {key: value for key, value in notes["draft"].items() if key != "answered"}
     saved = intake.file(
-        **notes["draft"],
+        **draft,
         phone=number,
         channel="phone",
         call_back=call_back,

@@ -245,10 +245,25 @@ def _script(text):
     return scripts.most_common(1)[0][0] if scripts else ""
 
 
+def _own_script(text):
+    """The script a person speaks in, even when half their words are English.
+
+    "Sir, मैंने Sharma Home Store से mixer लिया" has more English letters than Hindi ones, but only
+    a Hindi speaker says it. So two words in an Indian script are enough.
+    """
+    scripts = Counter()
+    for word in text.split():
+        own = [c for c in word if ord(c) > 0x900 and c.isalpha()]
+        if own:
+            scripts[unicodedata.name(own[0], "?").split()[0]] += 1
+    found = scripts.most_common(1)
+    return found[0][0] if found and found[0][1] > 1 else _script(text)
+
+
 # What Prism checks in every draft: the fix to ask for, the score that counts as a fault, the
 # question, and what yes and no mean. The scores were measured on 25 Dec 2026:
-# - Added facts: 22 faithful complaints scored up to 0.10. With a made-up place put in, 18 of
-#   the 22 scored above 0.12, but only 4 above 0.5.
+# - Added facts: 26 faithful complaints scored up to 0.06. With a made-up place, refusal or date
+#   put in, all 78 scored 0.46 or more.
 # - Swapped roles: of 21 read-backs, 20 were right and scored up to 0.07. The wrong one scored
 #   0.91. (Read-backs that said "you" instead of "I" swapped roles in 3 of 21.)
 _SWAPPED = "summary_for_person gets wrong who did what to whom. Correct it."
@@ -291,7 +306,7 @@ SAME_SCRIPT = {"Hindi": "Marathi", "Bengali": "Assamese"}
 
 def spoken(text):
     """The language of the words, as far as their script shows it."""
-    return _SPOKEN.get(_script(text), "English")
+    return _SPOKEN.get(_own_script(text), "English")
 
 
 def faults(conversation, complaint, summary):
@@ -323,7 +338,7 @@ def _write_complaint(conversation, script, own_words):
 
     def to_fix(draft):
         found = [f"{f} must be in English." for f in english if _script(draft[f]) != "LATIN"]
-        if script and _script(draft["summary_for_person"]) != script:
+        if script and _own_script(draft["summary_for_person"]) != script:
             found.append(f"summary_for_person must be in {script.title()} script.")
         return found + faults(
             conversation, draft["complaint_in_english"], draft["summary_for_person"]
@@ -433,7 +448,7 @@ def _next_question(conversation, script, category, asked, tried):
         except Exception as error:
             log.warning("Asking for a detail failed: %s", type(error).__name__)
             continue
-        if question and len(question) < 250 and _script(question) == script:
+        if question and len(question) < 250 and _own_script(question) == script:
             return ("", "") if question in asked else (question, detail)
         log.warning("Got an unusable question")
     return "", ""
@@ -468,7 +483,7 @@ def write(problem, answers, category, may_ask, tried=()):
     wants, or the questions nobody could answer. When it did, they ended up in the complaint.
     """
     asked = [turn["question"] for turn in answers if turn["question"]]
-    script = _script(problem)
+    script = _own_script(problem)
     with ThreadPoolExecutor(2) as pool:
         useful = [turn for turn in answers if _knows(turn["answer"])]
         known = _conversation(problem, useful)
