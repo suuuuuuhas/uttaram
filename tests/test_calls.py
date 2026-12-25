@@ -167,9 +167,11 @@ def test_numbers_are_read_slowly_in_english_words():
 
 
 @pytest.mark.parametrize("category", [k for k, v in directory.categories().items() if v.get("urgent")])
-@pytest.mark.parametrize("language", ["English", "Telugu", "Hindi"])
-def test_no_urgent_number_is_left_as_digits(category, language):
-    spoken = calls._aloud(directory.office(category, language=language)["warning"])
+@pytest.mark.parametrize("language", ai.LANGUAGES[:12])
+def test_urgent_numbers_are_said_properly_in_every_language(category, language):
+    warning = directory.office(category, language=language)["warning"]
+    assert ai.spoken(warning) == {"Marathi": "Hindi", "Assamese": "Bengali"}.get(language, language)
+    spoken = calls._aloud(warning)
     assert not any(c.isdigit() for c in spoken)
     assert calls._slowly(directory.office(category)["urgent"]) in spoken
 
@@ -207,7 +209,9 @@ def test_fraud_hears_1930_first_and_only_once(agent, fake_ai):
     fake_ai["write"]["question"] = "How much was lost?"
     warned = agent("tell", said="Someone took my money online")
     assert "one, nine, three, zero before anything else" in warned
-    assert "How much" not in warned  # one thing at a time
+    # One thing at a time. The question is only for when the agent already warned them itself.
+    assert 'If you already gave them this number on this call, skip it and ask this instead, short: "How much' in warned
+    assert "don't push the number again" in warned
     then = agent("tell", said="I will call them after this")
     assert "one, nine, three, zero" not in then and "How much was lost?" in then
 

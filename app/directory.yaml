@@ -6,8 +6,17 @@ emergency:
   number: "112"
   message:
     English: This sounds like an emergency. Please call 112 right now.
-    Telugu: ఇది అత్యవసర పరిస్థితిలా ఉంది. దయచేసి వెంటనే 112కి కాల్ చేయండి.
-    Hindi: यह आपात स्थिति लगती है। कृपया अभी 112 पर कॉल करें।
+    Telugu: ఇది అత్యవసర పరిస్థితిలా ఉంది. వెంటనే 112కి కాల్ చేయండి.
+    Hindi: यह आपात स्थिति लगती है। अभी 112 पर कॉल करें।
+    Tamil: இது அவசர நிலை மாதிரி இருக்கு. உடனே 112க்கு கால் பண்ணுங்க.
+    Kannada: ಇದು ತುರ್ತು ಪರಿಸ್ಥಿತಿ ಥರ ಇದೆ. ಈಗಲೇ 112ಕ್ಕೆ ಕಾಲ್ ಮಾಡಿ.
+    Malayalam: ഇതൊരു അടിയന്തര സാഹചര്യമാണെന്ന് തോന്നുന്നു. ഇപ്പോൾ തന്നെ 112ലേക്ക് വിളിക്കൂ.
+    Marathi: ही आणीबाणीची परिस्थिती वाटतेय. लगेच 112 वर कॉल करा.
+    Gujarati: આ ઇમરજન્સી લાગે છે. હમણાં જ 112 પર કૉલ કરો.
+    Bengali: এটা জরুরি অবস্থা মনে হচ্ছে। এখনই 112 নম্বরে কল করুন।
+    Punjabi: ਇਹ ਐਮਰਜੈਂਸੀ ਲੱਗਦੀ ਹੈ। ਹੁਣੇ 112 ਤੇ ਕਾਲ ਕਰੋ।
+    Odia: ଏହା ଜରୁରୀକାଳୀନ ପରିସ୍ଥିତି ପରି ଲାଗୁଛି। ଏବେ ହିଁ 112କୁ କଲ୍ କରନ୍ତୁ।
+    Assamese: এইটো জৰুৰীকালীন অৱস্থা যেন লাগিছে। এতিয়াই 112 নম্বৰত কল কৰক।
 
 categories:
   shopping:
@@ -18,7 +27,7 @@ categories:
     helpline_note: 8 AM to 8 PM, except national holidays. WhatsApp 8800001915.
     link: https://consumerhelpline.gov.in
     first_step: Complain to the seller first and keep the order number and bill.
-    ask: [company or shop name, what was bought and when, amount paid, whether the seller has been told]
+    ask: [company or shop name, what was bought and when, amount paid, "whether they have tried to reach the seller, such as calling, messaging or going there"]
     source: https://consumerhelpline.gov.in/public/contact
 
   bank_upi:
@@ -29,7 +38,7 @@ categories:
     helpline_note: Recorded help 24x7. Staff from 8 AM to 10 PM.
     link: https://cms.rbi.org.in
     first_step: Complain to the bank or app first. Go to the RBI if they reject it or don't fix it.
-    ask: [bank or app name, date it happened, amount, whether the bank has already been told]
+    ask: [bank or app name, date it happened, amount, "whether they have tried to reach the bank, such as calling, messaging or going there"]
     source: https://www.rbi.org.in/commonman/English/scripts/FAQs.aspx?Id=3407
 
   cyber_fraud:
@@ -44,6 +53,15 @@ categories:
       English: Call 1930 before anything else, then tell your bank to block the account or card.
       Telugu: అన్నింటికంటే ముందు 1930కి కాల్ చేయండి. తర్వాత మీ బ్యాంక్‌కి చెప్పి ఖాతా లేదా కార్డును బ్లాక్ చేయించండి.
       Hindi: सबसे पहले 1930 पर कॉल करें। फिर अपने बैंक से खाता या कार्ड ब्लॉक करवाएँ।
+      Tamil: முதல்ல 1930 நம்பருக்கு கால் பண்ணுங்க. அப்புறம் உங்க பேங்க்கிட்ட சொல்லி அக்கவுண்ட் இல்லன்னா கார்டை பிளாக் பண்ணுங்க.
+      Kannada: ಮೊದಲು 1930ಕ್ಕೆ ಕಾಲ್ ಮಾಡಿ. ಆಮೇಲೆ ನಿಮ್ಮ ಬ್ಯಾಂಕ್‌ಗೆ ಹೇಳಿ ಅಕೌಂಟ್ ಅಥವಾ ಕಾರ್ಡ್ ಬ್ಲಾಕ್ ಮಾಡಿಸಿ.
+      Malayalam: ആദ്യം 1930ലേക്ക് വിളിക്കൂ. പിന്നെ ബാങ്കിനോട് പറഞ്ഞ് അക്കൗണ്ടോ കാർഡോ ബ്ലോക്ക് ചെയ്യിക്കൂ.
+      Marathi: सगळ्यात आधी 1930 या नंबरवर कॉल करा. मग तुमच्या बँकेला सांगून खाते किंवा कार्ड ब्लॉक करून घ्या.
+      Gujarati: સૌથી પહેલાં 1930 નંબર પર કૉલ કરો. પછી તમારી બેંકને કહીને ખાતું અથવા કાર્ડ બ્લૉક કરાવો.
+      Bengali: সবার আগে 1930 নম্বরে কল করুন। তারপর আপনার ব্যাংককে বলে অ্যাকাউন্ট বা কার্ড ব্লক করান।
+      Punjabi: ਸਭ ਤੋਂ ਪਹਿਲਾਂ 1930 ਨੰਬਰ ਤੇ ਕਾਲ ਕਰੋ। ਫਿਰ ਆਪਣੇ ਬੈਂਕ ਨੂੰ ਕਹਿ ਕੇ ਖਾਤਾ ਜਾਂ ਕਾਰਡ ਬਲਾਕ ਕਰਵਾਓ।
+      Odia: ସବୁଠାରୁ ଆଗରୁ 1930କୁ କଲ୍ କରନ୍ତୁ। ତା ପରେ ଆପଣଙ୍କ ବ୍ୟାଙ୍କକୁ କହି ଖାତା କିମ୍ବା କାର୍ଡ ବ୍ଲକ୍ କରାନ୍ତୁ।
+      Assamese: সকলোৰে আগতে 1930 নম্বৰত কল কৰক। তাৰ পিছত আপোনাৰ বেংকক কৈ একাউণ্ট বা কাৰ্ড ব্লক কৰাওক।
     ask: [how the fraud happened, date and time, amount lost, bank or app used]
     urgent: "1930"
     source: https://i4c.mha.gov.in/ncrp.aspx
@@ -96,7 +114,7 @@ categories:
     helpline: "1947"
     link: https://myaadhaar.uidai.gov.in/file-complaint
     first_step: Keep the enrolment slip. Never share the Aadhaar number on a call.
-    ask: [what the problem is, enrolment centre and date, whether the Aadhaar centre has been told]
+    ask: [what the problem is, enrolment centre and date, "whether they have tried to reach the Aadhaar centre, such as calling, messaging or going there"]
     source: https://uidai.gov.in/en/crm-division
 
   passport:
@@ -125,7 +143,7 @@ categories:
     department: AirSewa, Ministry of Civil Aviation
     link: https://airsewa.gov.in
     first_step: Complain to the airline first and keep the booking number.
-    ask: [airline, flight number and date, what the problem is, whether the airline has been told]
+    ask: [airline, flight number and date, what the problem is, "whether they have tried to reach the airline, such as calling, messaging or going there"]
     source: https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=1895740
 
   highways:
@@ -245,6 +263,15 @@ categories:
       English: If there is danger now, call 112.
       Telugu: ఇప్పుడు ప్రమాదం ఉంటే వెంటనే 112కి కాల్ చేయండి.
       Hindi: अगर अभी खतरा है, तो तुरंत 112 पर कॉल करें।
+      Tamil: இப்போ ஆபத்து இருந்தா உடனே 112க்கு கால் பண்ணுங்க.
+      Kannada: ಈಗ ಅಪಾಯ ಇದ್ದರೆ ತಕ್ಷಣ 112ಕ್ಕೆ ಕಾಲ್ ಮಾಡಿ.
+      Malayalam: ഇപ്പോൾ ആപത്തിലാണെങ്കിൽ ഉടനെ 112ലേക്ക് വിളിക്കൂ.
+      Marathi: आत्ता धोका असेल तर लगेच 112 वर कॉल करा.
+      Gujarati: હમણાં જોખમ હોય તો તરત 112 પર કૉલ કરો.
+      Bengali: এখন বিপদ থাকলে সঙ্গে সঙ্গে 112 নম্বরে কল করুন।
+      Punjabi: ਜੇ ਹੁਣ ਖ਼ਤਰਾ ਹੈ ਤਾਂ ਤੁਰੰਤ 112 ਤੇ ਕਾਲ ਕਰੋ।
+      Odia: ଯଦି ଏବେ ବିପଦ ଅଛି, ତେବେ ତୁରନ୍ତ 112କୁ କଲ୍ କରନ୍ତୁ।
+      Assamese: এতিয়া বিপদ থাকিলে লগে লগে 112 নম্বৰত কল কৰক।
     ask: [what the problem is, since when, "which city, town or village it is in (a street or colony name alone is not enough)"]
     urgent: "112"
     source: https://www.ncw.gov.in

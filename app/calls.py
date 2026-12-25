@@ -228,10 +228,19 @@ def _tell(call):
     store.note(call.call_id, notes)
     if urgent:
         warning = _aloud(step["office"]["warning"])
+        # The agent sometimes warns them on its own first. Hearing the number again and again
+        # after "please write it down" is the opposite of caring, so the next step is here too.
+        skip = (
+            f"skip it and ask this instead, short: \"{step['question']}\""
+            if step["question"]
+            else "skip it and use tell_problem again with the whole story"
+        )
         return (
-            f"{before}This is urgent and they may be shaken. One short kind line, like a friend "
-            f"holding their hand. Then this, clearly: \"{warning}\" Then ask, short: do that now, "
-            "or write the complaint together first? Wait. Don't retell their story yet."
+            f"{before}This is urgent and they may be shaken. If you already gave them this number "
+            f"on this call, {skip} Otherwise: one short kind line, like a friend holding their "
+            f"hand. Then this, clearly: \"{warning}\" Then ask, short: do that now, or write it "
+            "down together first? If they want to write first, do that and don't push the number "
+            "again. Don't retell their story yet."
         )
     if step["question"]:
         return (
