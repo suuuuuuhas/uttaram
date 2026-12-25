@@ -165,7 +165,7 @@ _WRITER = f"""You put a complaint from a person in India into words.
 
 {_RULES}
 
-Use only what the person stated, and use all of it. Every sentence must come from something they said. Don't say what they didn't do, didn't get or don't know. Never state a phone number, website or law unless they gave it, and never promise a result or a date.
+Use only what the person stated, and use all of it. If they corrected something, write only the corrected fact, as if the mistake was never made. Every sentence must come from something they said. Don't say what they didn't do, didn't get or don't know. Never state a phone number, website or law unless they gave it, and never promise a result or a date.
 
 Fields:
 - language: the language the person wrote in.
