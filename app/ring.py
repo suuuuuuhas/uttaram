@@ -191,7 +191,8 @@ def _news(call):
     return (
         f"{speak}It's them. This turn has only the news, like a friend would say it, in one or two "
         f"short sentences: about \"{complaint['title']}\", {NEWS[complaint['status']]}.{note} "
-        f"{extra}No demo talk and no bye yet, they need to react first. That is all you know, so if "
+        f"{extra}Say days and times exactly as the note does, never adding today or tomorrow. "
+        "No demo talk and no bye yet, they need to react first. That is all you know, so if "
         "they ask more, say you don't know. For later, in your very last turn: this is still only our "
         "demo, so for the real thing they should "
         f"{calls.next_step(office, _language(complaint))}. Then a warm bye about their own problem."

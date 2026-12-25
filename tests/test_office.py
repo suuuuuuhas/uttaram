@@ -163,6 +163,7 @@ def picked_up(desk, rung, monkeypatch):
 def test_the_right_person_hears_the_news(picked_up):
     news = picked_up("there was no water in our street")
     assert "It's them" in news and "Tanker on the way" in news and "only our demo" in news
+    assert "never adding today or tomorrow" in news  # it once turned "Saturday" into "tomorrow"
     assert "Tanker on the way" in picked_up("say that again?")  # known now, so no second check
 
 
