@@ -242,16 +242,19 @@ def _tell(call):
         )
     if step["question"]:
         return (
-            f"{before}React in two or three words, then ask one thing, short and loose, in your own "
-            f"words. You need: \"{step['question']}\" Twelve words at most. Don't retell the story yet."
+            f"{before}React in two or three words. If they asked you something, or sound lost or "
+            "worried, answer or comfort that first, in one short line. Then ask one thing, short and "
+            f"loose, in your own words. You need: \"{step['question']}\" Twelve words at most for "
+            "the question. Don't retell the story yet."
         )
     has_number = clean_phone(call.caller)
     return (
         f"{before}{'React first, in three or four words. ' if len(story) == 1 else ''}"
+        "If they asked you something, answer that first in a few words. "
         "You have what you need. Sum it up in one breath, twenty words or so, clipped like a "
-        "friend on the phone. The shape is: \"okay so,\" then who, what, when, how much, with the "
-        "small words dropped, then \"right? shall I save it?\" in their language. Never open with "
-        "\"the matter is\" or ask \"may I\". Say \"you\" for them, once. Keep every fact, add none, "
+        "friend on the phone: who, what, when, how much, with the small words dropped. Then ask, "
+        f"in a few everyday {language} words, if it's right and if you should save it. Never open "
+        "with \"the matter is\" or ask \"may I\". Say \"you\" for them, once. Keep every fact, add none, "
         "leave out how they feel, and never mix up who did what to whom. These are the facts, in "
         "their own voice: "
         f"\"{step['summary']}\" "
@@ -322,9 +325,10 @@ def _file(call):
         "Once they have it, use file_complaint one more time to learn how to end the call."
     )
     ending = (
-        f"{speak}End the call in two short, easy sentences, in home words. The shape is: \"by the "
-        "way, this was just the demo, it hasn't gone to the government. For real, "
-        f"{_next_step(office)}.\" Then a kind goodbye that fits their problem, in a few words. "
+        f"{speak}End the call in two short, easy sentences, in home words, all of it in "
+        f"{notes['language']}. First: this was only a demo, so it hasn't gone to the government, "
+        f"and for real they should {_next_step(office)}. "
+        "Then a kind goodbye that fits their problem, in a few words. "
         "Don't add hours, other numbers or advice, and don't ask if there is "
         f"anything else. Only if they ask for more, you may use this: {_where(office)}"
     )

@@ -177,7 +177,7 @@ categories:
     helpline_note: Confirmed for Telangana (TGSPDCL). In other states, check the number on your bill.
     link: https://pgportal.gov.in
     first_step: Stay away from any fallen or sparking wire.
-    ask: ["which city, town or village it is in (a street or colony name alone is not enough)", what the problem is, since when, electricity company]
+    ask: ["which city, town or village it is in (a street or colony name alone is not enough)", what the problem is, "since when, or which month's bill it is", electricity company]
     local: true
     source: https://tgsouthernpower.org/contact
 

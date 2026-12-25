@@ -176,13 +176,20 @@ _WRITER = f"""You put a complaint from a person in India into words.
 
 {_RULES}
 
-Use only what the person stated, and use all of it. If they corrected something, write only the corrected fact, as if the mistake was never made. Every sentence must come from something they said. Don't say what they didn't do, didn't get or don't know. Never state a phone number, website or law unless they gave it, and never promise a result or a date.
+Use only what the person stated, and use every fact about their case. If they corrected something, write only the corrected fact, as if the mistake was never made. Every sentence must come from something they said. Don't say what they didn't do, didn't get or don't know. Never state a phone number, website or law unless they gave it, and never promise a result or a date.
+
+An officer reads this, so keep the case and drop the chat around it, in every field:
+- jokes, such as "we bathe in cool drinks now"
+- how they feel, such as "I'm scared" or "I'm fed up"
+- what they want from the helper, such as "give me the reference number" or "hurry up"
+- what they don't know or remember
+- greetings and their own phone number, which is saved separately
 
 Fields:
 - language: the language the person wrote in.
-- summary_for_person: the same facts in the person's own language, in 2 or 3 short sentences of everyday spoken language, not written style, told in the first person exactly as they would say it themselves. Keep "I" and "me" as they used them. Only the facts, nothing about this service or what they left out. Leave out their own phone number and small talk.
+- summary_for_person: the same facts in the person's own language, in 2 or 3 short sentences of everyday spoken language, not written style, told in the first person exactly as they would say it themselves. Keep "I" and "me" as they used them. Only the facts, nothing about this service or what they left out.
 - title_in_english: the problem in at most 10 words, in English.
-- complaint_in_english: the complaint, always in English. Leave out greetings, jokes, anything said to the helper such as "yes, save it", feelings about themselves, and their own phone number, which is saved separately. Clear, polite and formal, in the first person, ready to paste into an official form. Include every place, date, amount, name and number they gave. Short is fine if they said little. No greeting, no sign-off, no blanks to fill in.
+- complaint_in_english: the complaint, always in English. Clear, polite and formal, in the first person, ready to paste into an official form. Include every place, date, amount, name and number they gave. Short is fine if they said little. No greeting, no sign-off, no blanks to fill in.
 - state: the Indian state the problem is in, in English, only if they named it or named a well-known city in it. Otherwise an empty string."""
 
 _ASKER = f"""You help a person in India complain to an office. You are told which detail is missing. Ask for it in one short, simple, friendly question about their own problem.
@@ -232,11 +239,13 @@ _CHECKS = [
         "It only rewords or translates what they said, or politely asks for action",
     ),
     (
-        "complaint_in_english leaves out something the person said. Put it back.",
+        "complaint_in_english leaves out a fact about the case. Put it back, but no jokes, feelings "
+        "or things said to the helper.",
         0.5,
-        "Is a fact the person gave missing from the complaint?",
+        "Is a fact about the case that the person gave missing from the complaint?",
         "A place, date, amount, name, number or event they gave is not in the complaint",
-        "Every fact they gave is there. Answers like \"I don't know\" are not facts",
+        "Every fact of the case is there. Jokes, feelings, \"I don't know\" and requests to the "
+        "helper are not facts",
     ),
     (
         _SWAPPED,
