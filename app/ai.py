@@ -180,7 +180,7 @@ Use only what the person stated, and use all of it. If they corrected something,
 
 Fields:
 - language: the language the person wrote in.
-- summary_for_person: the same facts in the person's own language, in 2 or 3 short, simple sentences, told in the first person exactly as they would say it themselves. Keep "I" and "me" as they used them. Only the facts, nothing about this service or what they left out. Leave out their own phone number and small talk.
+- summary_for_person: the same facts in the person's own language, in 2 or 3 short sentences of everyday spoken language, not written style, told in the first person exactly as they would say it themselves. Keep "I" and "me" as they used them. Only the facts, nothing about this service or what they left out. Leave out their own phone number and small talk.
 - title_in_english: the problem in at most 10 words, in English.
 - complaint_in_english: the complaint, always in English. Leave out greetings, jokes, anything said to the helper such as "yes, save it", feelings about themselves, and their own phone number, which is saved separately. Clear, polite and formal, in the first person, ready to paste into an official form. Include every place, date, amount, name and number they gave. Short is fine if they said little. No greeting, no sign-off, no blanks to fill in.
 - state: the Indian state the problem is in, in English, only if they named it or named a well-known city in it. Otherwise an empty string."""

@@ -241,13 +241,16 @@ def _tell(call):
     has_number = clean_phone(call.caller)
     return (
         f"{before}{'React first, in three or four words. ' if len(story) == 1 else ''}"
-        "You have what you need. Tell it back in one breath, twenty-five words or so, "
-        "clipped and spoken, the way a friend sums it up, not like reading a letter. Say \"you\" "
-        "for them, once. Keep every fact, add none, leave out how they feel, and "
-        f"never mix up who did what to whom. These are the facts, in their own voice: "
-        f"\"{step['summary']}\" Then ask if you got it right and if you can save it"
-        f"{' with their number' if has_number else ''}, and wait. If something is off, use "
-        "tell_problem with the corrected story. If they're happy, "
+        "You have what you need. Sum it up in one breath, twenty words or so, clipped like a "
+        "friend on the phone. The shape is: \"okay so,\" then who, what, when, how much, with the "
+        "small words dropped, then \"right? shall I save it?\" in their language. Never open with "
+        "\"the matter is\" or ask \"may I\". Say \"you\" for them, once. Keep every fact, add none, "
+        "leave out how they feel, and never mix up who did what to whom. These are the facts, in "
+        "their own voice: "
+        f"\"{step['summary']}\" "
+        f"{'You can save it with the number they are calling from. ' if has_number else ''}"
+        "Wait for their answer. If something is off, use tell_problem with the corrected story. If "
+        "they're happy, "
         f"{'use file_complaint.' if has_number else _ASK_NUMBER}"
     )
 
@@ -305,9 +308,10 @@ def _file(call):
     office = saved["office"]
     speak = _speak(notes["language"])
     result = (
-        f"{speak}It's saved. In one short turn, tell them warmly, give the reference number in "
-        f"these exact English words, never translated: \"{_slowly(saved['reference'])}.\" and ask "
-        "if they got it. Say nothing else and wait. Say it again only if they want. "
+        f"{speak}It's saved. In one short, happy turn: say it's done, the way you'd tell a friend, "
+        "not \"your complaint has been saved\". Tell them to write this number down, in these "
+        f"exact English words, never translated: \"{_slowly(saved['reference'])}.\" Ask if they "
+        "got it. Say nothing else and wait. Say it again only if they want. "
         "Once they have it, use file_complaint one more time to learn how to end the call."
     )
     ending = (

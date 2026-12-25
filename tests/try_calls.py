@@ -26,7 +26,7 @@ settings.SAME_BREATH_SECONDS = 0  # typed turns never arrive in pieces
 settings.ASSISTS_PER_DAY = 10_000
 store.LOCAL_FILE = Path(tempfile.mkdtemp()) / "practice.db"
 MODEL = "sarvam-105b-conversations"
-GREETING = (ROOT / "agent/greeting.txt").read_text(encoding="utf-8").strip()
+GREETING = (ROOT / "agent/greeting.md").read_text(encoding="utf-8").strip()
 INSTRUCTIONS = (ROOT / "agent/instructions.md").read_text(encoding="utf-8")
 TOOLS = {
     "tell_problem": (calls.tell, ["said"]),
@@ -169,19 +169,26 @@ def problems(caller, said, tools):
 
 
 def warmth(said):
-    """Prism's view of how human the agent sounds, from 0 (a form) to 1 (a caring friend)."""
+    """How human the lines sound, on average, from 0 (a script) to 1 (a friend), says Prism.
+
+    On 25 Dec 2026 the second real call scored 0.35 and a call written by hand 0.94. Scoring a
+    whole call at once gave numbers that jumped around, so each line is scored on its own.
+    """
     question = {
         "type": "noul",
-        "instructions": "These are one side of a phone call. Does the speaker sound like a warm, "
-        "natural person talking to a friend, rather than a scripted call centre?",
+        "instructions": "A helper says this line on the phone. Does it sound like a real person "
+        "talking to a friend, not a call centre script or a written letter?",
         "criteria": {
-            "true": "Everyday spoken words, reacts to what was said, varied, caring",
-            "false": "Formal, scripted, repetitive, reads like a form or a letter",
+            "true": "Everyday, spoken, natural",
+            "false": "Scripted, formal, or like something read out",
         },
     }
-    lines = "\n".join(said[1:])
-    answers = ai._sarvam().decisions.create(model=ai.SORTER_MODEL, state=lines, questions={"w": question}).answers  # fmt: skip
-    return answers["w"].noul
+    scores = []
+    for line in filter(None, said[1:]):
+        time.sleep(0.6)
+        reply = ai._sarvam().decisions.create(model=ai.SORTER_MODEL, state=line, questions={"w": question})  # fmt: skip
+        scores.append(reply.answers["w"].noul)
+    return sum(scores) / max(1, len(scores))
 
 
 if __name__ == "__main__":
