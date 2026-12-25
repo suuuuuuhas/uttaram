@@ -159,7 +159,7 @@ def _news(call):
     complaint = _PRACTICE if practising else store.rung_about(call.ring.strip())
     if not complaint:
         return "Say sorry for the trouble, there is no news after all, and say bye."
-    speak = f"Speak {_language(complaint)}. "
+    speak = f"Speak {_language(complaint)}, or whichever language they are using now. "
     notes = store.notes(call.call_id) or {"wrong": 0}
     if not notes.get("sure"):
         said = call.said.strip()

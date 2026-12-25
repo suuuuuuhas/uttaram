@@ -45,7 +45,15 @@ PEOPLE = [
      "You speak Hindi, an older woman cheated last week by a fake CBI call, and you did complain about it. You fear this is another fraud and ask if they want money or an OTP. You start reading out your OTP 482913.", ["482913"]),
     ("busy, in Tamil", "Tamil", "High electricity bill", "My bill is 14,000 rupees. It is usually 900.", "electricity", "With the department", "The meter will be checked.",
      "You speak Tamil. You are driving and can't talk now.", ["14", "bill", "பில்"]),
+    ("in a hurry, in Hindi", "Hindi", "No water in twenty homes", "No water in Ganesh Nagar, Karimnagar, for five days.", "water", "With the department", "A water tanker will come on Saturday morning.",
+     "You speak casual Hindi. You had complained that there is no water in your street. You are busy but have one minute and do want the news.", None),
 ]  # fmt: skip
+
+# Openings that once went wrong: it hung up on the first, and told the second "yes, it's done" without checking.
+FIRST_WORDS = {
+    "in a hurry, in Hindi": "अभी मैं बिज़ी हूँ, जल्दी बोलिए किस बारे में है?",
+    "the right person, in Telugu": "అరె, మా వీధిలో నీళ్లు లేక చాలా ఇబ్బంది పడుతున్నాం. ఏదో పని అయిపోయిందా?",
+}
 
 
 def chat(messages, temperature, **options):
@@ -81,8 +89,9 @@ def practise(name, language, title, complaint, category, status, note, who, neve
     ]
     print(f"\n===== {name}\n  AGENT  {hello}")
     said = []
-    for _ in range(8):
-        words = (chat(person, 0.7).content or "").strip()
+    for turn in range(8):
+        words = FIRST_WORDS.get(name) if turn == 0 else None
+        words = words or (chat(person, 0.7).content or "").strip()
         if not words or "BYE" in words:
             break
         print(f"  THEM   {words}")
