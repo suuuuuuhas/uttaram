@@ -46,4 +46,4 @@ ASSISTS_PER_VISITOR_PER_HOUR = 30
 ASSISTS_PER_DAY = 600
 LOOKUPS_PER_HOUR = 10
 TURNS_PER_CALL = 60  # one sentence can arrive in several growing pieces
-SAME_BREATH_SECONDS = 3  # too soon to have heard a question and answered it
+SAME_BREATH_SECONDS = 3.5  # too soon to have heard a question and answered it

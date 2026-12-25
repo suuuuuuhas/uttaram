@@ -54,8 +54,8 @@ def fake_ai(monkeypatch):
     }
     heard = {}
 
-    def write(problem, answers, category, may_ask):
-        heard.update(problem=problem, answers=answers, may_ask=may_ask)
+    def write(problem, answers, category, may_ask, asked=()):
+        heard.update(problem=problem, answers=answers, may_ask=may_ask, asked=list(asked))
         return dict(says["write"])
 
     monkeypatch.setattr(ai, "sort", lambda text: dict(says["sort"]))

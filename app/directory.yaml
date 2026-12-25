@@ -155,10 +155,11 @@ categories:
     when: Power cut, low voltage, wrong electricity bill, meter, new connection, or a dangerous wire or transformer
     department: Your electricity company
     helpline: "1912"
+    helpline_only_in: [Telangana]
     helpline_note: Confirmed for Telangana (TGSPDCL). In other states, check the number on your bill.
     link: https://pgportal.gov.in
     first_step: Stay away from any fallen or sparking wire.
-    ask: [area and town, what the problem is, since when, electricity company]
+    ask: ["which city, town or village it is in (a street or colony name alone is not enough)", what the problem is, since when, electricity company]
     local: true
     source: https://tgsouthernpower.org/contact
 
@@ -168,7 +169,7 @@ categories:
     department: Your municipality, water board or panchayat
     link: https://pgportal.gov.in
     first_step: Don't drink the water if it looks or smells wrong.
-    ask: [area and town, what the problem is, since when, how many homes are affected]
+    ask: ["which city, town or village it is in (a street or colony name alone is not enough)", what the problem is, since when, how many homes are affected]
     local: true
     source: https://pgportal.gov.in/Home/Faq
 
@@ -178,7 +179,7 @@ categories:
     department: Your municipality or panchayat
     link: https://pgportal.gov.in
     first_step: Take a photo and note the exact spot.
-    ask: [area and town, exact place or landmark, what the problem is, since when]
+    ask: ["which city, town or village it is in (a street or colony name alone is not enough)", exact place or landmark, what the problem is, since when]
     local: true
     source: https://pgportal.gov.in/Home/Faq
 
@@ -220,7 +221,7 @@ categories:
     helpline: "14555"
     link: https://cgrms.pmjay.gov.in
     first_step: If someone needs treatment now, call 14555 from the hospital.
-    ask: [hospital name and town, what was refused or charged, date]
+    ask: [hospital name and "which city, town or village it is in (a street or colony name alone is not enough)", what was refused or charged, date]
     source: https://nha.gov.in/img/resources/OM-Grievance-Redressal-Guideline-Dec-2021.pdf
 
   work_wages:
@@ -229,7 +230,7 @@ categories:
     department: Ministry of Labour (Samadhan)
     link: https://samadhan.labour.gov.in
     first_step: Keep proof of work, such as payslips, messages or an ID card.
-    ask: [employer name and place, what is owed, for which months]
+    ask: [employer name, what is owed, for which months]
     source: https://samadhan.labour.gov.in/faqs/
 
   women_safety:
@@ -244,7 +245,7 @@ categories:
       English: If there is danger now, call 112.
       Telugu: ఇప్పుడు ప్రమాదం ఉంటే వెంటనే 112కి కాల్ చేయండి.
       Hindi: अगर अभी खतरा है, तो तुरंत 112 पर कॉल करें।
-    ask: [what the problem is, since when, town]
+    ask: [what the problem is, since when, "which city, town or village it is in (a street or colony name alone is not enough)"]
     urgent: "112"
     source: https://www.ncw.gov.in
 
@@ -264,7 +265,7 @@ categories:
     department: CPGRAMS, which reaches every ministry and state
     link: https://pgportal.gov.in
     first_step: Keep copies of any application or receipt.
-    ask: [office or department, what was applied for or went wrong, date, town]
+    ask: [office or department, what was applied for or went wrong, date, "which city, town or village it is in (a street or colony name alone is not enough)"]
     local: true
     source: https://pgportal.gov.in/Home/Faq
 

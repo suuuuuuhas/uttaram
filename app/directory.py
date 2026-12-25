@@ -28,12 +28,14 @@ def office(category, state="", language="English"):
     """Everything a person needs to complain officially about this kind of problem."""
     entry = categories()[category]
     local = load()["states"].get(state) if entry.get("local") else None
+    # Some numbers were only confirmed for one state, so nobody else is told to call them.
+    has_helpline = state in entry.get("helpline_only_in", [state])
     return {
         "category": category,
         "name": entry["name"],
         "department": entry["department"],
-        "helpline": entry.get("helpline", ""),
-        "helpline_note": entry.get("helpline_note", ""),
+        "helpline": entry.get("helpline", "") if has_helpline else "",
+        "helpline_note": entry.get("helpline_note", "") if has_helpline else "",
         "link": entry["link"],
         "first_step": entry["first_step"],
         "urgent": entry.get("urgent", ""),  # the number to call before anything else

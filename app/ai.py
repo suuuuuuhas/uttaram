@@ -180,9 +180,9 @@ Use only what the person stated, and use all of it. If they corrected something,
 
 Fields:
 - language: the language the person wrote in.
-- summary_for_person: the same facts in the person's own language, in 2 or 3 short, simple sentences, told in the first person exactly as they would say it themselves. Keep "I" and "me" as they used them. Only the facts, nothing about this service or what they left out.
+- summary_for_person: the same facts in the person's own language, in 2 or 3 short, simple sentences, told in the first person exactly as they would say it themselves. Keep "I" and "me" as they used them. Only the facts, nothing about this service or what they left out. Leave out their own phone number and small talk.
 - title_in_english: the problem in at most 10 words, in English.
-- complaint_in_english: the complaint, always in English. Clear, polite and formal, in the first person, ready to paste into an official form. Include every place, date, amount, name and number they gave. Short is fine if they said little. No greeting, no sign-off, no blanks to fill in.
+- complaint_in_english: the complaint, always in English. Leave out greetings, jokes, anything said to the helper such as "yes, save it", feelings about themselves, and their own phone number, which is saved separately. Clear, polite and formal, in the first person, ready to paste into an official form. Include every place, date, amount, name and number they gave. Short is fine if they said little. No greeting, no sign-off, no blanks to fill in.
 - state: the Indian state the problem is in, in English, only if they named it or named a well-known city in it. Otherwise an empty string."""
 
 _ASKER = f"""You help a person in India complain to an office. You are told which detail is missing. Ask for it in one short, simple, friendly question about their own problem.
@@ -250,9 +250,17 @@ _CHECKS = [
 ]
 
 
+_SPOKEN = {
+    "TELUGU": "Telugu", "DEVANAGARI": "Hindi", "TAMIL": "Tamil", "KANNADA": "Kannada",
+    "MALAYALAM": "Malayalam", "BENGALI": "Bengali", "GUJARATI": "Gujarati",
+    "GURMUKHI": "Punjabi", "ORIYA": "Odia",
+}  # fmt: skip
+SAME_SCRIPT = {"Hindi": "Marathi", "Bengali": "Assamese"}
+
+
 def spoken(text):
     """The language of the words, as far as their script shows it."""
-    return {"TELUGU": "Telugu", "DEVANAGARI": "Hindi"}.get(_script(text), "English")
+    return _SPOKEN.get(_script(text), "English")
 
 
 def faults(conversation, complaint, summary):
@@ -371,9 +379,9 @@ def _next_question(conversation, script, category, asked):
     detail = _missing(conversation, directory.categories()[category]["ask"], asked)
     if not detail:
         return ""
-    language = {"TELUGU": "Telugu", "DEVANAGARI": "Hindi", "LATIN": "English letters"}.get(
-        script, f"{script.title()} script"
-    )
+    language = "English letters" if script == "LATIN" else _SPOKEN.get(script, "the same language")
+    if language in SAME_SCRIPT:
+        language += f" or {SAME_SCRIPT[language]}, whichever they used"
     messages = [
         {"role": "system", "content": _ASKER},
         {
@@ -413,17 +421,18 @@ def _knows(answer):
 def _conversation(problem, answers):
     lines = [f"Person: {problem}"]
     for turn in answers:
-        lines += [f"Helper: {turn['question']}", f"Person: {turn['answer']}"]
+        lines += [f"Helper: {turn['question']}"] if turn["question"] else []
+        lines.append(f"Person: {turn['answer']}")
     return "Conversation:\n" + "\n".join(lines)
 
 
-def write(problem, answers, category, may_ask):
+def write(problem, answers, category, may_ask, asked=()):
     """Writes the complaint, a read-back and, if allowed, one follow-up question.
 
     Two separate calls, because the writer must never see the list of details an office
     wants, or the questions nobody could answer. When it did, they ended up in the complaint.
     """
-    asked = [turn["question"] for turn in answers]
+    asked = [*asked, *(turn["question"] for turn in answers if turn["question"])]
     script = _script(problem)
     with ThreadPoolExecutor(2) as pool:
         useful = [turn for turn in answers if _knows(turn["answer"])]
@@ -431,6 +440,7 @@ def write(problem, answers, category, may_ask):
         own_words = ". ".join([problem, *(turn["answer"] for turn in useful)])
         writing = pool.submit(_write_complaint, known, script, own_words)
         said = _conversation(problem, answers)
+        said += "\n" + "\n".join(f"Helper: {question}" for question in asked if question not in said)
         asking = pool.submit(_next_question, said, script, category, asked) if may_ask else None
         draft = writing.result()
         try:

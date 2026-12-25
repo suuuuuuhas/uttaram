@@ -48,6 +48,12 @@ def test_emergency_is_112():
         assert "112" in directory.emergency(language)["message"]
 
 
+def test_a_number_confirmed_in_one_state_stays_there():
+    assert directory.office("electricity", "Telangana")["helpline"] == "1912"
+    for state in ["Tamil Nadu", ""]:
+        assert directory.office("electricity", state)["helpline"] == ""
+
+
 def test_local_problems_use_the_state_portal():
     assert directory.office("water", "Telangana")["state_portal"]["name"] == "Prajavani"
     assert directory.office("water", "Kerala")["state_portal"] is None

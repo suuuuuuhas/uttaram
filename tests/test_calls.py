@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app import ai, main, settings, store
+from app import ai, calls, directory, main, settings, store
 
 pytestmark = pytest.mark.usefixtures("database")
 CALLER = "+919876543210"
@@ -26,8 +26,9 @@ def agent(monkeypatch):
 
 
 def reference_in(result):
-    spoken = result.split("reference number is ")[1].split(".")[0]
-    return spoken.replace(", ", "")
+    spoken = result.split('never translated: "')[1].split('"')[0]
+    words = spoken.replace(".", "").replace(",", "").split()
+    return "".join(str(calls._WORDS.index(word)) for word in words)
 
 
 @pytest.mark.parametrize("tool", ["start", "tell", "file", "check", "where"])
@@ -46,7 +47,9 @@ def test_a_whole_call(agent, fake_ai):
     fake_ai["write"]["question"] = ""
     read_back = agent("tell", said="Warangal")
     assert fake_ai["write"]["summary"] in read_back
-    assert fake_ai["heard"]["answers"] == [{"question": "Which town?", "answer": "Warangal"}]
+    assert fake_ai["heard"]["problem"] == "No water for three days"
+    assert fake_ai["heard"]["answers"] == [{"question": "", "answer": "Warangal"}]
+    assert fake_ai["heard"]["asked"] == ["Which town?"]
     filed = agent("file")
     status = agent("check", call_id="call-2", reference=reference_in(filed))
     assert "Filed" in status
@@ -59,29 +62,88 @@ def test_a_sentence_that_grows_uses_up_no_questions(agent, fake_ai, monkeypatch)
     whole = "मैंने ऑनलाइन एक मिक्सर मंगवाया था। लेकिन वह खराब निकला। कंपनी पैसे वापस नहीं कर रही है।"
     for end in [35, 56, 70, len(whole)]:
         assert "किस कंपनी से?" in agent("tell", said=whole[:end])
-    assert fake_ai["heard"] == {"problem": whole, "answers": [], "may_ask": True}
+    assert fake_ai["heard"] == {"problem": whole, "answers": [], "may_ask": True, "asked": []}
 
 
-def test_pieces_that_come_too_fast_are_joined(agent, fake_ai, monkeypatch):
-    monkeypatch.setattr(settings, "SAME_BREATH_SECONDS", 3)
-    agent("tell", said="No water in our street")
-    agent("tell", said="for the last three days")
-    assert fake_ai["heard"]["problem"] == "No water in our street for the last three days"
+def test_a_forgotten_turn_is_not_lost(agent, fake_ai):
+    # The agent passes on the whole story each time, so a turn it skipped comes along later
+    agent("tell", said="The mixer from Sharma Home Store is broken")
+    agent("tell", said="The mixer from Sharma Home Store is broken, it cost 3200 and I wrote to them twice")
+    assert "twice" in fake_ai["heard"]["problem"] and fake_ai["heard"]["answers"] == []
 
 
-def test_the_same_short_answer_twice_is_two_answers(agent, fake_ai):
+@pytest.mark.parametrize(
+    "first, second",
+    [
+        ("இந்த மாசம் கரண்ட் பில் 14000 ரூபாய் வந்திருக்கு, வழக்கமா 900 தான் வரும்", "நான் சென்னை டி நகர்ல இருக்கேன்"),
+        ("మా వీధిలో వారం రోజులుగా వీధి దీపాలు వెలగడం లేదు", "వరంగల్, రెడ్డి కాలనీలో"),
+        ("मेरे UPI से 2500 रुपये कट गए", "बैंक SBI है, PhonePe से भेजे थे"),
+    ],
+)
+def test_no_fact_is_dropped_in_any_script(agent, fake_ai, first, second):
+    fake_ai["write"]["question"] = "?"
+    agent("tell", said=first)
+    agent("tell", said=second)
+    assert store.notes("call-1")["story"] == [first, second]
+
+
+def test_only_the_last_bit_is_added_to_the_story(agent, fake_ai):
+    fake_ai["write"]["question"] = "Which town?"
+    agent("tell", said="No water in our street for three days")
+    agent("tell", said="Warangal, Reddy colony")
+    assert store.notes("call-1")["story"] == ["No water in our street for three days", "Warangal, Reddy colony"]
+
+
+def test_the_same_short_answer_twice_still_moves_on(agent, fake_ai):
     fake_ai["write"]["question"] = "Which town?"
     agent("tell", said="No water for three days")
     fake_ai["write"]["question"] = "How many homes?"
     agent("tell", said="I don't know")
     agent("tell", said="I don't know")
-    assert len(fake_ai["heard"]["answers"]) == 2
+    assert fake_ai["heard"]["asked"] == ["Which town?", "How many homes?"]
+
+
+def test_a_yes_after_the_read_back_changes_nothing(agent, fake_ai):
+    agent("tell", said="No water for three days, yes three")
+    fake_ai["heard"].clear()
+    assert "use file_complaint" in agent("tell", said="yes, three days")
+    assert not fake_ai["heard"]
+
+
+def test_their_own_number_stays_out_of_the_complaint(agent, fake_ai):
+    fake_ai["write"]["complaint"] = "No water for three days. My phone number is 98765 43210. Please help."
+    agent("tell", caller="", said="No water for three days")
+    agent("file", caller="", phone="9876543210")
+    reference = reference_in(agent("file", caller="", phone="9876543210"))
+    assert store.find(reference, CALLER)["complaint"] == "No water for three days. Please help."
+
+
+def test_where_to_complain_remembers_the_problem(agent, fake_ai, monkeypatch):
+    heard = []
+    monkeypatch.setattr(ai, "sort", lambda text: heard.append(text) or {"category": "shopping", "emergency": False, "urgency": "normal"})
+    agent("tell", said="My gym took 9000 rupees and shut down")
+    agent("where", said="So where do I complain?")
+    assert "gym" in heard[-1]
+
+
+@pytest.mark.parametrize(
+    "said, heard, speak",
+    [
+        ("mera paisa wapas nahi mil raha hai bhai", "Hindi", "Hindi"),
+        ("माझ्या गल्लीत दहा दिवस कचरा उचलला नाही", "mr-IN", "Marathi"),
+        ("என் கரண்ட் பில் ரொம்ப அதிகம்", "English", "Tamil"),
+        ("My gym shut down last month", "English", "English"),
+        ("ನಮ್ಮ ಬೀದಿಯಲ್ಲಿ ನೀರು ಬರುತ್ತಿಲ್ಲ", "", "Kannada"),
+    ],
+)
+def test_speaks_the_language_it_hears(agent, fake_ai, said, heard, speak):
+    assert agent("tell", said=said, language=heard).startswith(f"Speak {speak}.")
 
 
 @pytest.mark.parametrize(
     "category, state, step",
     [
-        ("shopping", "", "call 1915"),
+        ("shopping", "", "call National Consumer Helpline on one, nine, one, five"),
         ("water", "Telangana", "use Prajavani"),
         ("water", "Kerala", "go to Your municipality"),
     ],
@@ -89,13 +151,31 @@ def test_the_same_short_answer_twice_is_two_answers(agent, fake_ai):
 def test_the_ending_is_short(agent, fake_ai, category, state, step):
     fake_ai["sort"]["category"], fake_ai["write"]["state"] = category, state
     agent("tell", said="Something went wrong last week")
+    saved = agent("file")
+    assert "Say nothing else and wait" in saved and step not in saved
     must_say, only_if_asked = agent("file").split("Only if they ask for more")
     assert step in must_say
     assert "WhatsApp" not in must_say and "8 am" not in must_say.lower()
     assert "Don't add hours" in must_say
 
 
-def test_filing_twice_gives_the_same_reference(agent, fake_ai):
+def test_numbers_are_read_slowly_in_english_words():
+    assert calls._slowly("535835") == "five, three, five. eight, three, five"
+    assert calls._slowly("+91 9000000001"[4:]) == "nine, zero, zero, zero, zero. zero, zero, zero, zero, one"
+    assert calls._aloud("అన్నింటికంటే ముందు 1930కి కాల్ చేయండి") == "అన్నింటికంటే ముందు one, nine, three, zero కి కాల్ చేయండి"
+    assert "zero, four, zero. two" not in calls._aloud("open 8 AM to 8 PM")
+
+
+@pytest.mark.parametrize("category", [k for k, v in directory.categories().items() if v.get("urgent")])
+@pytest.mark.parametrize("language", ["English", "Telugu", "Hindi"])
+def test_no_urgent_number_is_left_as_digits(category, language):
+    spoken = calls._aloud(directory.office(category, language=language)["warning"])
+    assert not any(c.isdigit() for c in spoken)
+    assert calls._slowly(directory.office(category)["urgent"]) in spoken
+
+
+def test_filing_twice_gives_the_same_reference(agent, fake_ai, monkeypatch):
+    monkeypatch.setattr(settings, "SAME_BREATH_SECONDS", 3)
     agent("tell", said="No water for three days")
     assert agent("file") == agent("file")
 
@@ -108,24 +188,37 @@ def test_nothing_is_filed_before_the_read_back(agent, fake_ai):
 
 def test_corrections_are_kept_and_ask_nothing_new(agent, fake_ai):
     agent("tell", said="No water for three days")
-    agent("tell", said="No, it is five days")
-    assert fake_ai["heard"]["answers"][-1]["answer"] == "No, it is five days"
+    agent("tell", said="Sorry, it is actually five")
+    assert fake_ai["heard"]["answers"][-1]["answer"] == "Sorry, it is actually five"
     assert fake_ai["heard"]["may_ask"] is False
 
 
 def test_emergency_takes_no_complaint(agent, fake_ai):
     fake_ai["sort"]["emergency"] = True
-    assert "112" in agent("tell", said="There is a fire and people are stuck")
+    assert "one, one, two" in agent("tell", said="There is a fire and people are stuck")
     assert store.notes("call-1") is None
     assert "Nothing is ready" in agent("file")
-    assert "112" in agent("where", said="There is a fire here")
+    assert "one, one, two" in agent("where", said="There is a fire here")
 
 
 def test_fraud_hears_1930_first_and_only_once(agent, fake_ai):
     fake_ai["sort"]["category"] = "cyber_fraud"
     fake_ai["write"]["question"] = "How much was lost?"
-    assert 'Say this clearly: "Call 1930' in agent("tell", said="Someone took my money online")
-    assert "1930" not in agent("tell", said="Ten thousand rupees")
+    fake_ai["write"]["question"] = "How much was lost?"
+    warned = agent("tell", said="Someone took my money online")
+    assert "one, nine, three, zero before anything else" in warned
+    assert "How much" not in warned  # one thing at a time
+    then = agent("tell", said="I will call them after this")
+    assert "one, nine, three, zero" not in then and "How much was lost?" in then
+
+
+def test_the_warning_does_not_use_up_a_question(agent, fake_ai):
+    fake_ai["sort"]["category"] = "cyber_fraud"
+    fake_ai["write"]["question"] = "What else?"
+    agent("tell", said="Someone took my money online")
+    asked = [agent("tell", said=f"Answer number {n}, something new") for n in range(4)]
+    assert fake_ai["heard"]["may_ask"] is False
+    assert all("What else?" in reply for reply in asked[:3])
 
 
 @pytest.mark.parametrize(
@@ -135,18 +228,18 @@ def test_fraud_hears_1930_first_and_only_once(agent, fake_ai):
 def test_warnings_are_in_the_callers_language(agent, fake_ai, said, language, word):
     fake_ai["sort"]["category"] = "cyber_fraud"
     warned = agent("tell", said=said)
-    assert warned.startswith(f"Speak {language} now.") and "1930" in warned and word in warned
+    assert warned.startswith(f"Speak {language}.") and "three, zero" in warned and word in warned
     fake_ai["sort"]["emergency"] = True
     emergency = agent("tell", call_id="call-2", said=said)
-    assert emergency.startswith(f"Speak {language} now.") and "112" in emergency and word in emergency
+    assert emergency.startswith(f"Speak {language}.") and "one, one, two" in emergency and word in emergency
 
 
 def test_short_answers_keep_the_language_of_the_call(agent, fake_ai):
     fake_ai["write"]["question"] = "कितने रुपये?"
     agent("tell", said="मेरे पैसे चले गए, धोखा हुआ")
     for short in ["80000", "OK", "PhonePe se", ""]:
-        assert agent("tell", said=short).startswith("Speak Hindi now.")
-    assert agent("tell", said="Can we please talk in English").startswith("Speak English now.")
+        assert agent("tell", said=short).startswith("Speak Hindi.")
+    assert agent("tell", said="Can we please talk in English").startswith("Speak English.")
 
 
 def test_a_caller_who_says_an_otp_is_stopped(agent, fake_ai):
@@ -156,14 +249,25 @@ def test_a_caller_who_says_an_otp_is_stopped(agent, fake_ai):
 
 def test_hidden_number_is_asked_for(agent, fake_ai):
     agent("tell", caller="", said="No water for three days")
-    assert "10-digit" in agent("file", caller="")
-    assert "saved" in agent("file", caller="", phone="98765 43210")
+    assert "which mobile number" in agent("file", caller="")
+    check = agent("file", caller="", phone="98765 43210")
+    assert "Not saved yet" in check
+    assert '"nine, eight, seven, six, five. four, three, two, one, zero"' in check
+    assert "It's saved" in agent("file", caller="", phone="98765 43210")
+
+
+def test_a_corrected_number_is_checked_again(agent, fake_ai):
+    agent("tell", caller="", said="No water for three days")
+    agent("file", caller="", phone="9876543210")
+    assert "Not saved yet" in agent("file", caller="", phone="9876543211")
+    saved = agent("file", caller="", phone="9876543211")
+    assert store.find(reference_in(saved), "+919876543211")
 
 
 def test_the_number_is_asked_for_only_when_it_is_missing(agent, fake_ai):
-    assert "10-digit" not in agent("tell", said="No water for three days")
+    assert "which mobile number" not in agent("tell", said="No water for three days")
     hidden = agent("tell", call_id="b", caller="de4c326a4bde9c3ba459693f90751ed4", said="No water today")
-    assert "10-digit" in hidden and "Repeat them back" in hidden
+    assert "which mobile number" in hidden and "Don't say it back yourself" in hidden
 
 
 def test_another_caller_cannot_hear_a_complaint(agent, fake_ai):
@@ -184,7 +288,7 @@ def test_notes_hide_secrets_and_are_cleared_after_filing(agent, fake_ai):
     agent("tell", said="A man asked and my OTP is 482913")
     assert "482913" not in str(store.notes("call-1"))
     agent("file")
-    assert set(store.notes("call-1")) == {"filed"}
+    assert set(store.notes("call-1")) == {"filed", "ending", "at"}
 
 
 def test_where_to_complain_saves_nothing(agent, fake_ai):
@@ -201,6 +305,7 @@ def test_without_a_call_id_nothing_is_kept(agent, fake_ai, missing):
 
 def test_any_kind_of_value_is_understood(agent, fake_ai):
     agent("tell", caller=None, said="No water for three days")
+    agent("file", caller=None, phone=9876543210)
     reference = reference_in(agent("file", caller=None, phone=9876543210, call_back=True))
     assert store.find(reference, CALLER)["call_back"] == 1
     assert "Filed" in agent("check", call_id="call-2", reference=int(reference))
