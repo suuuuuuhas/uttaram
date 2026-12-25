@@ -79,7 +79,7 @@ def _limit(call):
 _ASK_NUMBER = (
     "ask which mobile number to save it on, and stop there. Never guess it. People say it in "
     "bits, so let them finish all 10 digits. Don't say it back yourself. Use file_complaint with "
-    "it, and it tells you what to say."
+    "it exactly as they said it, keeping words like double and triple, and it tells you what to say."
 )
 _WORDS = "zero one two three four five six seven eight nine".split()
 

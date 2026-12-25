@@ -63,3 +63,27 @@ def test_only_the_app_is_uploaded_to_vercel():
     lines = (Path(__file__).parent.parent / ".vercelignore").read_text(encoding="utf-8").splitlines()
     rules = [line for line in lines if line and not line.startswith("#")]
     assert rules == ["/*", "!/app", "!/requirements.txt", "!/schema.sql", "!/vercel.json"]
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "9 triple 0 then 0 12345",
+        "nine triple zero zero one two three four five",
+        "90000 12345",
+        "9000012345",
+        "9, double 0, double 0, 12345",
+        "नौ ट्रिपल शून्य शून्य एक दो तीन चार पाँच",
+        "తొమ్మిది డబుల్ సున్నా డబుల్ సున్నా ఒకటి రెండు మూడు నాలుగు ఐదు",
+        "९०००० १२३४५",
+        "+91 90000-12345",
+        "it's 90000 12345, ok?",
+    ],
+)
+def test_numbers_said_the_way_people_say_them(said):
+    assert phone(said) == "+919000012345"
+
+
+@pytest.mark.parametrize("said", ["9 triple 0", "double", "triple triple", "90000", "nine nine nine", ""])
+def test_half_a_number_is_not_a_number(said):
+    assert phone(said) == ""

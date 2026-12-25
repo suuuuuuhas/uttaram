@@ -101,7 +101,7 @@ def practise(caller):
             "role": "system",
             "content": f"{caller['who']}\nYou are on a phone call. Say only your next line, the way "
             "real people speak: short, unfinished at times, never like a letter. Don't give every "
-            "detail at once. Write Indian languages in their own script. Say your phone number only "
+            "detail at once. Stay in the language described above, and write Indian languages in their own script. Say your phone number only "
             "when asked. When you have your reference number and the helper says goodbye, "
             "reply with only: BYE",
         },
