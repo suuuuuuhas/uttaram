@@ -2,6 +2,8 @@
 
 import re
 
+from .spoken import dictated
+
 HIDDEN = "[hidden]"
 
 # Words are matched in English, Hindi and Telugu, because people mix all three.
@@ -51,39 +53,9 @@ def mask(text):
     return _LONG_NUMBER.sub(long_number, text)
 
 
-_TIMES = {"double": 2, "डबल": 2, "డబుల్": 2, "triple": 3, "ट्रिपल": 3, "ట్రిపుల్": 3, "ట్రిపల్": 3}
-_DIGIT_WORDS = {
-    word: str(digit)
-    for digit, words in enumerate([
-        "zero oh शून्य ज़ीरो जीरो సున్నా జీరో", "one एक वन ఒకటి వన్", "two दो टू రెండు టూ",
-        "three तीन థ్రీ మూడు", "four चार ఫోర్ నాలుగు", "five पांच पाँच ఐదు ఫైవ్",
-        "six छह छः छे ఆరు సిక్స్", "seven सात ఏడు సెవెన్", "eight आठ ఎనిమిది ఎయిట్",
-        "nine नौ తొమ్మిది నైన్",
-    ])
-    for word in words.split()
-}  # fmt: skip
-
-
-def _dictated(text):
-    """The digits in a number said aloud, such as "9 triple 0, 0 1 2 3 double 4".
-
-    The phone agent got "9 triple 0" wrong when it worked this out itself (25 Dec 2026).
-    """
-    number, times = "", 1
-    for part in re.split(r"[\s,.+()/-]+", text.lower()):
-        if part in _TIMES:
-            times = _TIMES[part]
-            continue
-        digits = _DIGIT_WORDS.get(part) or _digits(part)
-        if digits:
-            number += digits[0] * (times - 1) + digits
-            times = 1
-    return number
-
-
 def phone(text):
     """Returns an Indian mobile number as +91XXXXXXXXXX, or an empty string."""
-    number = _dictated(text or "")
+    number = dictated(text or "")
     if len(number) == 12 and number.startswith("91"):
         number = number[2:]
     elif len(number) == 11 and number.startswith("0"):

@@ -197,6 +197,28 @@ def test_a_telugu_caller_gets_telugu_letters_and_never_telugu_digits(agent, fake
     assert not any(word in check + saved for word in ["తొమ్మిది", "సున్నా", "nine", "zero"])
 
 
+@pytest.mark.parametrize("language", ai.LANGUAGES[:12])
+@pytest.mark.parametrize("words", ["digits", "callers_say"])
+def test_numbers_are_understood_however_they_are_said(agent, fake_ai, language, words):
+    # The agent often passes the number back in the words it just heard or said
+    fake_ai["write"]["question"] = ""
+    digits = [word.split("/")[0] for word in calls.SPOKEN[language][words].split()]
+    said = ", ".join(digits[int(d)] for d in "9000012345")
+    agent("tell", caller="", said="No water for three days")
+    assert "nine, zero, zero, zero, zero. one, two, three, four, five" in agent("file", caller="", phone=said)
+    assert "It's saved" in agent("file", caller="", phone=said)
+
+
+def test_yes_is_enough_once_the_number_was_heard(agent, fake_ai):
+    fake_ai["write"]["question"] = ""
+    agent("tell", caller="", said="No water for three days")
+    assert "Nothing is saved yet" in agent("file", caller="")
+    assert "Nothing is saved yet" in agent("file", caller="", phone="90000")
+    agent("file", caller="", phone="9000012345")
+    assert "Nothing is saved yet" in agent("file", caller="", phone="no, 98765")
+    assert "It's saved" in agent("file", caller="")
+
+
 def test_a_number_given_early_is_not_asked_for_again(agent, fake_ai):
     fake_ai["write"]["question"] = ""
     story = agent("tell", caller="", said="No water in Warangal. My number is 90000 12345")

@@ -11,14 +11,13 @@ import re
 import time
 from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime
-from pathlib import Path
 
-import yaml
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, field_validator
 
 from . import ai, directory, intake, settings, store
 from .privacy import mask, phone as clean_phone
+from .spoken import SPOKEN
 
 log = logging.getLogger(__name__)
 
@@ -83,7 +82,6 @@ _ASK_NUMBER = (
     "bits, so let them finish all 10 digits. Don't say it back yourself. Use file_complaint with "
     "it exactly as they said it, keeping words like double and triple, and it tells you what to say."
 )
-SPOKEN = yaml.safe_load(Path(__file__).with_name("spoken.yaml").read_text(encoding="utf-8"))
 
 
 def _spoken(language):
@@ -305,8 +303,13 @@ def _file(call):
     if not notes.get("draft"):
         return "Nothing is ready to save yet. Ask what happened, then use tell_problem."
     number = clean_phone(call.caller) or clean_phone(call.phone)
+    if not number and not call.phone.strip():
+        number = notes.get("number", "")  # "yes" to the number they just heard
     if not number:
-        return f"{_speak(notes['language'])}Kindly {_ASK_NUMBER}"
+        return (
+            f"{_speak(notes['language'])}Nothing is saved yet, so don't say it is. That wasn't a "
+            f"full 10-digit number. In a few kind words, {_ASK_NUMBER}"
+        )
     if not clean_phone(call.caller):
         # Saving under a wrong number would lock the caller out, so they hear it once first.
         again = notes.get("number") == number

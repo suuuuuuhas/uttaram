@@ -39,6 +39,10 @@ CALL_CENTRE = [
     "anything else i can help", "किसी और चीज़ में मदद", "और कोई सहायता", "असुविधा", "ఇంకేదైనా సహాయం",
     "అసౌకర్యానికి", "शिकायत दर्ज",
 ]  # fmt: skip
+SAYS_SAVED = re.compile(
+    r"(save|सेव|సేవ్|సేవ|சேவ்)\s*(कर दिया|कर दी|हो गया|हो गई|చేశాను|అయింది|అయిపోయింది|பண்ணிட்டேன்|ஆயிடுச்சு)|it'?s saved|i'?ve saved",
+    re.I,
+)  # fmt: skip
 last_request = 0.0
 
 
@@ -101,7 +105,8 @@ def practise(caller):
             "role": "system",
             "content": f"{caller['who']}\nYou are on a phone call. Say only your next line, the way "
             "real people speak: short, unfinished at times, never like a letter. Don't give every "
-            "detail at once. Stay in the language described above, and write Indian languages in their own script. Say your phone number only "
+            "detail at once. Stay in the language described above, and write Indian languages in "
+            "their own script. Say your phone number only "
             "when asked. When you have your reference number and the helper says goodbye, "
             "reply with only: BYE",
         },
@@ -135,6 +140,8 @@ def practise(caller):
         words = (reply.content or "").strip()
         print(f"  AGENT  {words}")
         said.append(words)
+        if SAYS_SAVED.search(words) and not any("It's saved" in result for _, result in tools):
+            tools.append(("said it was saved", "but it wasn't"))
         agent.append({"role": "assistant", "content": words})
         person.append({"role": "user", "content": words or "(silence)"})
     return said, tools
@@ -144,6 +151,7 @@ def problems(caller, said, tools):
     """What a listener would complain about."""
     ours, found = said[1:], []
     everything = "\n".join(ours)
+    found += ["SAID IT WAS SAVED WHEN IT WASN'T" for name, _ in tools if name == "said it was saved"]
     starts = Counter(" ".join(line.split()[:2]).strip(",.!?।") for line in ours if line)
     found += [f"started {n} turns with '{start}'" for start, n in starts.items() if n > 1]
     sentences = Counter(p.strip() for line in ours for p in re.split(r"[.!?।]\s*", line) if len(p.split()) > 3)
@@ -160,7 +168,7 @@ def problems(caller, said, tools):
         if "one, one, two" not in everything or any(name == "file_complaint" for name, _ in tools):
             found.append("emergency handled wrongly")
         return found
-    saved = [result for name, result in tools if name == "file_complaint" and "saved" in result]
+    saved = [result for name, result in tools if name == "file_complaint" and "It's saved" in result]
     if not saved:
         return [*found, "never saved the complaint"]
     with store._open() as run:
