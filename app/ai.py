@@ -239,6 +239,11 @@ _CHECKS = [
 ]
 
 
+def spoken(text):
+    """The language of the words, as far as their script shows it."""
+    return {"TELUGU": "Telugu", "DEVANAGARI": "Hindi"}.get(_script(text), "English")
+
+
 def faults(conversation, complaint, summary):
     """Prism compares a draft with what the person said. Returns what needs fixing."""
     questions = {

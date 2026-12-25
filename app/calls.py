@@ -90,8 +90,17 @@ def _where(office):
     return " ".join(part.strip() for part in parts if part.strip())
 
 
-def _emergency(message):
-    return f"Say this at once: {message} Don't take a complaint. End the call so they can dial."
+def _speak(language):
+    """The agent slips back into English unless each reply names the language."""
+    return f"Speak {language} now. "
+
+
+def _emergency(language):
+    message = directory.emergency(language)["message"]
+    return (
+        f"{_speak(language)}Say this at once: \"{message}\" "
+        "Don't take a complaint. End the call so they can dial."
+    )
 
 
 @router.post("/start")
@@ -122,15 +131,21 @@ def _tell(call):
         question = notes["asked"] or "Is this right?"
         notes["turns"].append({"question": question, "answer": said or "I don't know"})
 
+    language = ai.spoken(said)
+    if language == "English" and len(said.split()) < 4:
+        language = notes.get("language", language)  # "80000" or "OK" doesn't mean they switched
+    notes["language"] = language
     first_time = not notes["turns"]
     step = intake.assist(notes["problem"], notes["turns"], ask_more=not notes["draft"])
     if step["step"] == "emergency":
         store.forget(call.call_id)
-        return _emergency(step["message"])
+        return _emergency(language)
 
-    warning = ""
+    before = _speak(language)
+    if said != call.said.strip():
+        before += "First tell them never to share an OTP, PIN or card number, not even with you. "
     if first_time and step["office"]["urgent"]:
-        warning = f"First say this, clearly: {step['office']['first_step']} Then go on. "
+        before += f"Say this clearly: \"{step['office']['warning']}\" Then go on. "
     notes["asked"] = step["question"]
     if not step["question"]:
         notes["draft"] = {
@@ -143,10 +158,10 @@ def _tell(call):
         }
     store.note(call.call_id, notes)
     if step["question"]:
-        return f"{warning}Ask only this, in the caller's language: {step['question']}"
+        return f"{before}Ask only this: \"{step['question']}\""
     return (
-        f"{warning}Say that this is what you wrote for them, then read it out word for word, in "
-        f"the caller's language: \"{step['summary']}\" "
+        f"{before}Say that this is what you wrote for them, then read it out word for word: "
+        f"\"{step['summary']}\" "
         "Then ask if it is right, and if you may save it with their phone number. "
         "If they say yes to both, use file_complaint. If something is wrong, ask what to change "
         "and use tell_problem with their correction."
@@ -176,7 +191,7 @@ def _file(call):
         source_id=call.call_id,
     )
     result = (
-        f"It is saved. The reference number is {_digits(saved['reference'])}. Say it slowly, one "
+        f"{_speak(notes['language'])}It is saved. The reference number is {_digits(saved['reference'])}. Say it slowly, one "
         "digit at a time, twice, and ask them to write it down. Then explain that this is a demo, "
         "so nothing was sent to the government, and tell them how to complain officially: "
         f"{_where(saved['office'])}"
@@ -212,6 +227,6 @@ def _place(call):
         return "Ask what their problem is about."
     found = ai.sort(said)
     if found["emergency"]:
-        return _emergency(directory.emergency()["message"])
+        return _emergency(ai.spoken(said))
     office = directory.office(found["category"], call.state)
-    return f"Tell them, briefly: {_where(office)} Then ask if they want help writing the complaint."
+    return f"{_speak(ai.spoken(said))}Tell them, briefly: {_where(office)} Then ask if they want help writing the complaint."

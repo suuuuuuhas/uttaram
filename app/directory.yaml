@@ -4,7 +4,10 @@
 
 emergency:
   number: "112"
-  message: "This sounds like an emergency. Please call 112 right now."
+  message:
+    English: This sounds like an emergency. Please call 112 right now.
+    Telugu: ఇది అత్యవసర పరిస్థితిలా ఉంది. దయచేసి వెంటనే 112కి కాల్ చేయండి.
+    Hindi: यह आपात स्थिति लगती है। कृपया अभी 112 पर कॉल करें।
 
 categories:
   shopping:
@@ -37,6 +40,10 @@ categories:
     helpline_note: Call at once. Quick reporting can help freeze the money.
     link: https://cybercrime.gov.in
     first_step: Call 1930 before anything else, then tell your bank to block the account or card.
+    warning:
+      English: Call 1930 before anything else, then tell your bank to block the account or card.
+      Telugu: అన్నింటికంటే ముందు 1930కి కాల్ చేయండి. తర్వాత మీ బ్యాంక్‌కి చెప్పి ఖాతా లేదా కార్డును బ్లాక్ చేయించండి.
+      Hindi: सबसे पहले 1930 पर कॉल करें। फिर अपने बैंक से खाता या कार्ड ब्लॉक करवाएँ।
     ask: [how the fraud happened, date and time, amount lost, bank or app used]
     urgent: "1930"
     source: https://i4c.mha.gov.in/ncrp.aspx
@@ -233,6 +240,10 @@ categories:
     helpline_note: Open day and night.
     link: https://ncwapps.nic.in/onlinecomplaintsv2/
     first_step: If there is danger now, call 112.
+    warning:
+      English: If there is danger now, call 112.
+      Telugu: ఇప్పుడు ప్రమాదం ఉంటే వెంటనే 112కి కాల్ చేయండి.
+      Hindi: अगर अभी खतरा है, तो तुरंत 112 पर कॉल करें।
     ask: [what the problem is, since when, town]
     urgent: "112"
     source: https://www.ncw.gov.in

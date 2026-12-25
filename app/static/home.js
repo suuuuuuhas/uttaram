@@ -90,7 +90,7 @@ async function next() {
   }
   draft = reply;
   address(reply.office);
-  const callFirst = urgent(reply.office.urgent && reply.office.first_step, reply.office.urgent);
+  const callFirst = urgent(reply.office.warning, reply.office.urgent);
   const lang = LANG[reply.language] || "en";
   if (reply.step === "question") {
     $("question").textContent = reply.question;

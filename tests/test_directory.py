@@ -18,8 +18,9 @@ def test_every_office_is_complete(key):
     for field in ["name", "when", "department", "first_step"]:
         assert entry[field].strip()
     if "urgent" in entry:
-        # The red panel shows first_step beside a button that calls this number.
-        assert entry["urgent"] in entry["first_step"]
+        # The red panel shows the warning beside a button that calls this number.
+        for language in ["English", "Telugu", "Hindi"]:
+            assert entry["urgent"] in entry["warning"][language]
     if "helpline" in entry:
         assert re.fullmatch(r"[\d -]{3,14}", entry["helpline"])
 
@@ -43,7 +44,8 @@ def test_fraud_goes_to_1930_first():
 
 def test_emergency_is_112():
     assert directory.emergency()["number"] == "112"
-    assert "112" in directory.emergency()["message"]
+    for language in ["English", "Telugu", "Hindi", "Tamil"]:
+        assert "112" in directory.emergency(language)["message"]
 
 
 def test_local_problems_use_the_state_portal():

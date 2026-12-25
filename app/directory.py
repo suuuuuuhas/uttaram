@@ -15,11 +15,16 @@ def categories():
     return load()["categories"]
 
 
-def emergency():
-    return load()["emergency"]
+def _in(language, messages):
+    return messages.get(language, messages["English"])
 
 
-def office(category, state=""):
+def emergency(language="English"):
+    found = load()["emergency"]
+    return {"number": found["number"], "message": _in(language, found["message"])}
+
+
+def office(category, state="", language="English"):
     """Everything a person needs to complain officially about this kind of problem."""
     entry = categories()[category]
     local = load()["states"].get(state) if entry.get("local") else None
@@ -32,6 +37,7 @@ def office(category, state=""):
         "link": entry["link"],
         "first_step": entry["first_step"],
         "urgent": entry.get("urgent", ""),  # the number to call before anything else
+        "warning": _in(language, entry["warning"]) if entry.get("urgent") else "",
         "state_portal": {
             "name": local["portal"],
             "link": local["link"],

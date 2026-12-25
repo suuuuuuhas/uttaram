@@ -80,8 +80,34 @@ def test_emergency_takes_no_complaint(agent, fake_ai):
 def test_fraud_hears_1930_first_and_only_once(agent, fake_ai):
     fake_ai["sort"]["category"] = "cyber_fraud"
     fake_ai["write"]["question"] = "How much was lost?"
-    assert agent("tell", said="Someone took my money online").startswith("First say this, clearly: Call 1930")
-    assert "First say this" not in agent("tell", said="Ten thousand rupees")
+    assert 'Say this clearly: "Call 1930' in agent("tell", said="Someone took my money online")
+    assert "1930" not in agent("tell", said="Ten thousand rupees")
+
+
+@pytest.mark.parametrize(
+    "said, language, word",
+    [("నా డబ్బులు పోయాయి, మోసం చేశారు", "Telugu", "కాల్"), ("मेरे पैसे चले गए, धोखा हुआ", "Hindi", "कॉल")],
+)
+def test_warnings_are_in_the_callers_language(agent, fake_ai, said, language, word):
+    fake_ai["sort"]["category"] = "cyber_fraud"
+    warned = agent("tell", said=said)
+    assert warned.startswith(f"Speak {language} now.") and "1930" in warned and word in warned
+    fake_ai["sort"]["emergency"] = True
+    emergency = agent("tell", call_id="call-2", said=said)
+    assert emergency.startswith(f"Speak {language} now.") and "112" in emergency and word in emergency
+
+
+def test_short_answers_keep_the_language_of_the_call(agent, fake_ai):
+    fake_ai["write"]["question"] = "कितने रुपये?"
+    agent("tell", said="मेरे पैसे चले गए, धोखा हुआ")
+    for short in ["80000", "OK", "PhonePe se", ""]:
+        assert agent("tell", said=short).startswith("Speak Hindi now.")
+    assert agent("tell", said="Can we please talk in English").startswith("Speak English now.")
+
+
+def test_a_caller_who_says_an_otp_is_stopped(agent, fake_ai):
+    assert "never to share an OTP" in agent("tell", said="A man took money and my OTP is 482913")
+    assert "never to share an OTP" not in agent("tell", said="It was yesterday")
 
 
 def test_hidden_number_is_asked_for(agent, fake_ai):
