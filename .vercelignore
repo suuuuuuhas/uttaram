@@ -1,0 +1,6 @@
+# Vercel's tool doesn't read .gitignore, so this lists the only things it may upload.
+/*
+!/app
+!/requirements.txt
+!/schema.sql
+!/vercel.json

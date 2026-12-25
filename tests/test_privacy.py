@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from app.privacy import HIDDEN, mask, phone
@@ -54,3 +56,10 @@ def test_reads_mobile_numbers(typed):
 @pytest.mark.parametrize("typed", ["", "12345", "1234567890", "987654321", "98765432101", "hello"])
 def test_refuses_other_numbers(typed):
     assert phone(typed) == ""
+
+
+def test_only_the_app_is_uploaded_to_vercel():
+    """Vercel's tool ignores .gitignore. Without this list it uploads .env and local.db too."""
+    lines = (Path(__file__).parent.parent / ".vercelignore").read_text(encoding="utf-8").splitlines()
+    rules = [line for line in lines if line and not line.startswith("#")]
+    assert rules == ["/*", "!/app", "!/requirements.txt", "!/schema.sql", "!/vercel.json"]
