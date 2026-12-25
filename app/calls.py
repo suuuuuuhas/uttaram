@@ -10,7 +10,7 @@ import logging
 from concurrent.futures import ThreadPoolExecutor, wait
 
 from fastapi import APIRouter, Depends, Header, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, field_validator
 
 from . import ai, directory, intake, settings, store
 from .privacy import mask, phone as clean_phone
@@ -32,21 +32,31 @@ router = APIRouter(prefix="/api/call", dependencies=[Depends(only_our_agent)])
 
 
 class Call(BaseModel):
-    """Sarvam fills in the first two. The rest comes from the agent, always as text."""
+    """Sarvam fills in the first two. The rest comes from the agent."""
 
-    call_id: str = Field(min_length=1, max_length=100)
-    caller: str = Field(default="", max_length=40)
-    said: str = Field(default="", max_length=settings.MAX_TEXT)
-    state: str = Field(default="", max_length=40)
-    reference: str = Field(default="", max_length=40)
-    phone: str = Field(default="", max_length=40)
-    call_back: str = Field(default="", max_length=10)
+    call_id: str = ""
+    caller: str = ""
+    said: str = ""
+    state: str = ""
+    reference: str = ""
+    phone: str = ""
+    call_back: str = ""
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def as_text(cls, value):
+        """Takes a number, true or nothing too. Refusing it would leave the agent with no words."""
+        return "" if value is None else str(value)[: settings.MAX_TEXT]
 
 
-def _result(work, *values):
+def _result(work, call):
     """The agent must always get something it can say, so problems become words too."""
+    if not call.call_id.strip():
+        # Without an ID, two callers could end up in each other's notes.
+        log.warning("%s was asked for without a call ID", work.__name__)
+        return {"result": TROUBLE}
     try:
-        return {"result": work(*values)}
+        return {"result": work(call)}
     except intake.Problem as problem:
         return {"result": f"Tell the caller: {problem}"}
     except Exception as error:

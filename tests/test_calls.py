@@ -117,6 +117,19 @@ def test_where_to_complain_saves_nothing(agent, fake_ai):
     assert store.notes("call-1") is None
 
 
+@pytest.mark.parametrize("missing", [None, "", "  "])
+def test_without_a_call_id_nothing_is_kept(agent, fake_ai, missing):
+    assert "technical problem" in agent("tell", call_id=missing, said="No water for three days")
+    assert not fake_ai["heard"]
+
+
+def test_any_kind_of_value_is_understood(agent, fake_ai):
+    agent("tell", caller=None, said="No water for three days")
+    reference = reference_in(agent("file", caller=None, phone=9876543210, call_back=True))
+    assert store.find(reference, CALLER)["call_back"] == 1
+    assert "Filed" in agent("check", call_id="call-2", reference=int(reference))
+
+
 def test_trouble_is_said_out_loud(agent, fake_ai, monkeypatch):
     def down(text):
         raise ai.Unavailable
