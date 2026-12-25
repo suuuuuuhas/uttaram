@@ -37,11 +37,11 @@ Phone calls are the main goal, because an ordinary call needs no app, typing or 
 
 | Model | Job |
 |---|---|
-| Prism (`sarvam-prism`) | Picks the office and urgency, and spots emergencies |
+| Prism (`sarvam-prism`) | Picks the office and urgency, spots emergencies, and finds which detail is still missing |
 | Sarvam 105B (`sarvam-105b-conversations`) | Writes the complaint, the read-back and the next question |
-| Prism again | Compares the complaint with what you said. If something was added or left out, 105B rewrites it |
+| Prism again | Compares the draft with what you said. If a fact was added or lost, or it mixed up who did what, 105B repairs it |
 
-The writing step never sees the list of details an office wants. When it did, items from that list turned up in complaints as if the person had said them. A separate call uses the list to choose the next question.
+The writing step never sees the list of details an office wants. When it did, items from that list turned up in complaints as if the person had said them. So Prism checks the list, and 105B only words the question.
 
 If Sarvam 105B is down, Gemini can take over the writing. This only happens when a Gemini key is set.
 

@@ -37,7 +37,9 @@ def _ask_sarvam(messages, name, schema):
         model=WRITER_MODEL,
         messages=messages,
         temperature=0.2,
-        max_tokens=2000,
+        # Now and then the model prints blank space until it runs out. A short limit on
+        # questions makes that fail quickly, and _ask then tries again.
+        max_tokens=300 if name == "question" else 2000,
         response_format={
             "type": "json_schema",
             "json_schema": {"name": name, "schema": schema, "strict": True},
@@ -160,18 +162,16 @@ Use only what the person stated, and use all of it. Every sentence must come fro
 
 Fields:
 - language: the language the person wrote in.
-- summary_for_person: read the facts back to the person in 2 or 3 short, simple sentences, addressed to them as "you". Don't comment on what they left out.
+- summary_for_person: read the facts back to the person in 2 or 3 short, simple sentences, addressed to them as "you". Keep who did what exactly the same: if someone took money from them, say someone took money from you. Only the facts, nothing about this service or what they left out.
 - title_in_english: the problem in at most 10 words, in English.
 - complaint_in_english: the complaint, always in English. Clear, polite and formal, in the first person, ready to paste into an official form. Include every place, date, amount, name and number they gave. Short is fine if they said little. No greeting, no sign-off, no blanks to fill in.
 - state: the Indian state the problem is in, in English, only if they named it or named a well-known city in it. Otherwise an empty string."""
 
-_ASKER = f"""You help a person in India complain to an office. Decide the one thing to ask them next.
+_ASKER = f"""You help a person in India complain to an office. You are told which detail is missing. Ask for it in one short, simple, friendly question about their own problem.
 
 {_RULES}
 
-First name the language and script the person wrote in. The question must be in exactly that language and script.
-
-Go through the list of details in order. Ask for the first one the person hasn't given, as one short, simple, friendly question. Never ask for something they already said, already answered, or said they don't know. If nothing important is missing, use an empty string."""
+First name the language and script the person wrote in. The question must be in exactly that language and script."""
 
 LANGUAGES = [
     "English", "Hindi", "Telugu", "Tamil", "Kannada", "Malayalam", "Marathi", "Gujarati",
@@ -198,52 +198,72 @@ def _script(text):
     return scripts.most_common(1)[0][0] if scripts else ""
 
 
-def faults(conversation, complaint):
-    """Prism compares the complaint with the conversation. Returns what needs fixing."""
-    checks = {
-        "It adds something the person never said. Remove it.": {
-            "type": "noul",
-            "instructions": "Does the complaint state a fact about the case that the person did not say?",
-            "criteria": {
-                "true": "It adds a detail, such as a number, date, person, place, cause or earlier action",
-                "false": "It only rewords or translates what they said, or politely asks for action",
-            },
-        },
-        "It leaves out something the person said. Put it back.": {
-            "type": "noul",
-            "instructions": "Is a fact the person gave missing from the complaint?",
-            "criteria": {
-                "true": "A place, date, amount, name, number or event they gave is not in the complaint",
-                "false": "Every fact they gave is there. Answers like \"I don't know\" are not facts",
-            },
-        },
+# What Prism checks in every draft: the fix to ask for, the score that counts as a fault, the
+# question, and what yes and no mean. The scores were measured on 25 Dec 2026:
+# - Added facts: 22 faithful complaints scored up to 0.10. With a made-up place put in, 18 of
+#   the 22 scored above 0.12, but only 4 above 0.5.
+# - Swapped roles: 6 correct read-backs scored up to 0.15, and 6 swapped ones 0.44 or more.
+_CHECKS = [
+    (
+        "complaint_in_english adds something the person never said. Remove it.",
+        0.12,
+        "Does the complaint state a fact about the case that the person did not say?",
+        "It adds a detail, such as a number, date, person, place, cause or earlier action",
+        "It only rewords or translates what they said, or politely asks for action",
+    ),
+    (
+        "complaint_in_english leaves out something the person said. Put it back.",
+        0.5,
+        "Is a fact the person gave missing from the complaint?",
+        "A place, date, amount, name, number or event they gave is not in the complaint",
+        "Every fact they gave is there. Answers like \"I don't know\" are not facts",
+    ),
+    (
+        "summary_for_person gets wrong who did what to whom. Correct it.",
+        0.3,
+        "The summary is read back to the person, so 'you' in it means the person. Does it get "
+        "wrong who did what to whom?",
+        "It blames the person for what someone else did, or swaps who paid, took, cheated, "
+        "harmed or refused",
+        "The same people do the same things as in what the person said",
+    ),
+]
+
+
+def faults(conversation, complaint, summary):
+    """Prism compares a draft with what the person said. Returns what needs fixing."""
+    questions = {
+        f"check{i}": {"type": "noul", "instructions": ask, "criteria": {"true": yes, "false": no}}
+        for i, (_, _, ask, yes, no) in enumerate(_CHECKS)
     }
+    state = {"conversation": conversation, "complaint": complaint, "summary": summary}
     try:
         answers = (
             _sarvam()
-            .decisions.create(
-                model=SORTER_MODEL,
-                state={"conversation": conversation, "complaint": complaint},
-                questions={f"check{i}": check for i, check in enumerate(checks.values())},
-            )
+            .decisions.create(model=SORTER_MODEL, state=state, questions=questions)
             .answers
         )
     except Exception as error:
         log.warning("Prism check failed: %s", type(error).__name__)
         return []  # The person still reads and corrects the complaint before filing.
-    return [fault for i, fault in enumerate(checks) if answers[f"check{i}"].noul > 0.5]
+    return [
+        fix for i, (fix, limit, *_) in enumerate(_CHECKS) if answers[f"check{i}"].noul > limit
+    ]
 
 
 def _write_complaint(conversation, script):
-    def usable(draft):
-        english = [draft["title_in_english"], draft["complaint_in_english"]]
-        return draft["summary_for_person"].strip() and all(_script(t) == "LATIN" for t in english)
+    english = ["title_in_english", "complaint_in_english"]
+
+    def filled(draft):
+        return all(draft[field].strip() for field in [*english, "summary_for_person"])
 
     def to_fix(draft):
-        found = [f"complaint_in_english: {f}" for f in faults(conversation, draft["complaint_in_english"])]
+        found = [f"{f} must be in English." for f in english if _script(draft[f]) != "LATIN"]
         if script and _script(draft["summary_for_person"]) != script:
-            found.append(f"summary_for_person: Write it in {script.title()} script.")
-        return found
+            found.append(f"summary_for_person must be in {script.title()} script.")
+        return found + faults(
+            conversation, draft["complaint_in_english"], draft["summary_for_person"]
+        )
 
     # The read-back comes before the English fields. With it after them, the model carried on
     # in English for people who had written in Telugu or Hindi.
@@ -262,32 +282,72 @@ def _write_complaint(conversation, script):
             f"summary_for_person in {script.title()} script.",
         },
     ]
-    draft = _ask(messages, "complaint", form, usable)
+    draft = _ask(messages, "complaint", form, filled)
     wrong = to_fix(draft)
-    if wrong:
-        messages += [
+    # About 1 draft in 10 has a field in the wrong language. Asking again the same way can fail
+    # the same way, so say what is wrong and let the model repair its own draft.
+    for _ in range(2):
+        if not wrong:
+            break
+        repair = [
             {"role": "assistant", "content": json.dumps(draft, ensure_ascii=False)},
             {"role": "user", "content": "Fix this and send the whole form again.\n" + "\n".join(wrong)},
         ]
         try:
-            better = _ask(messages, "complaint", form, usable)
+            better = _ask(messages + repair, "complaint", form, filled)
         except Unavailable:
-            return draft  # The person still reads and corrects it before filing.
-        if len(to_fix(better)) < len(wrong):
-            return better
-    return draft
+            break
+        still_wrong = to_fix(better)
+        if len(still_wrong) < len(wrong):
+            draft, wrong = better, still_wrong
+    if any(_script(draft[field]) != "LATIN" for field in english):
+        raise Unavailable("complaint")
+    return draft  # The person still reads and corrects it before filing.
+
+
+def _missing(conversation, details, asked):
+    """Prism finds the first detail that wasn't given and wasn't asked about. "" if none is left."""
+    questions = {}
+    for i, detail in enumerate(details):
+        questions[f"told{i}"] = {
+            "type": "noul",
+            "instructions": f"Has the person already told this detail: {detail}?",
+            "criteria": {"true": "They told it, even in passing", "false": "They haven't told it"},
+        }
+        if asked:
+            questions[f"asked{i}"] = {
+                "type": "noul",
+                "instructions": f"Has the helper already asked for this detail: {detail}?",
+                "criteria": {
+                    "true": "One of the helper's questions asks for it",
+                    "false": "None of the helper's questions asks for it",
+                },
+            }
+    try:
+        found = (
+            _sarvam()
+            .decisions.create(model=SORTER_MODEL, state=conversation, questions=questions)
+            .answers
+        )
+    except Exception as error:
+        log.warning("Prism couldn't check the details: %s", type(error).__name__)
+        return ""
+    for i, detail in enumerate(details):
+        if found[f"told{i}"].noul < 0.3 and not (asked and found[f"asked{i}"].noul > 0.5):
+            return detail
+    return ""
 
 
 def _next_question(conversation, script, category, asked):
-    entry = directory.categories()[category]
-    details = "\n".join(f"{i}. {detail}" for i, detail in enumerate(entry["ask"], 1))
+    """Prism picks what to ask for, 105B words it. When 105B did both, it asked for things
+    the person had already said in 4 of 12 tries."""
+    detail = _missing(conversation, directory.categories()[category]["ask"], asked)
+    if not detail:
+        return ""
     answer = _ask(
         [
             {"role": "system", "content": _ASKER},
-            {
-                "role": "user",
-                "content": f"The office is {entry['department']}.\nDetails:\n{details}\n\n{conversation}",
-            },
+            {"role": "user", "content": f"Missing detail: {detail}\n\n{conversation}"},
         ],
         "question",
         _form(person_wrote_in=TEXT, question=TEXT),
@@ -297,23 +357,40 @@ def _next_question(conversation, script, category, asked):
     return "" if question in asked else question
 
 
+# Ways of saying "I don't know" in Telugu, Hindi and English
+_NO_ANSWER = {
+    "i don't know", "i dont know", "don't know", "dont know", "not sure", "no idea",
+    "पता नहीं", "मुझे पता नहीं", "नहीं पता", "मुझे नहीं पता", "मालूम नहीं", "याद नहीं",
+    "pata nahi", "mujhe nahi pata", "nahi pata", "malum nahi", "yaad nahi",
+    "తెలియదు", "నాకు తెలియదు", "తెలీదు", "నాకు తెలీదు", "గుర్తు లేదు",
+    "teliyadu", "naaku teliyadu", "naku teliyadu", "teledu", "gurthu ledu",
+}  # fmt: skip
+
+
+def _knows(answer):
+    return answer.lower().replace("’", "'").strip(" .,!।") not in _NO_ANSWER
+
+
+def _conversation(problem, answers):
+    lines = [f"Person: {problem}"]
+    for turn in answers:
+        lines += [f"Helper: {turn['question']}", f"Person: {turn['answer']}"]
+    return "Conversation:\n" + "\n".join(lines)
+
+
 def write(problem, answers, category, may_ask):
     """Writes the complaint, a read-back and, if allowed, one follow-up question.
 
     Two separate calls, because the writer must never see the list of details an office
-    wants. When it did, some of that list ended up in the complaint as if it were fact.
+    wants, or the questions nobody could answer. When it did, they ended up in the complaint.
     """
-    lines = [f"Person: {problem}"]
-    for turn in answers:
-        lines += [f"Helper: {turn['question']}", f"Person: {turn['answer']}"]
-    conversation = "Conversation:\n" + "\n".join(lines)
     asked = [turn["question"] for turn in answers]
     script = _script(problem)
     with ThreadPoolExecutor(2) as pool:
-        writing = pool.submit(_write_complaint, conversation, script)
-        asking = (
-            pool.submit(_next_question, conversation, script, category, asked) if may_ask else None
-        )
+        known = _conversation(problem, [turn for turn in answers if _knows(turn["answer"])])
+        writing = pool.submit(_write_complaint, known, script)
+        said = _conversation(problem, answers)
+        asking = pool.submit(_next_question, said, script, category, asked) if may_ask else None
         draft = writing.result()
         try:
             question = asking.result() if asking else ""

@@ -55,3 +55,4 @@
   want: [railways]
   keep: ["12723", food|meal]
 - {say: "mera PNR confirm nahi hua aur refund bhi nahi mila, train cancel ho gayi thi", want: [railways]}
+- {say: "वीडियो कॉल पर सीबीआई बनकर किसी ने मुझसे 80000 रुपये ट्रांसफर करवा लिए", want: [cyber_fraud], keep: [CBI, "80,?000"]}

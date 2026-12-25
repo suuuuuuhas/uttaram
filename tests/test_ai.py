@@ -54,10 +54,36 @@ def test_writer_never_sees_what_the_office_wants(monkeypatch):
     sarvam = use(monkeypatch, FakeSarvam([GOOD], [{"question": "ఏ ఊరు?"}]))
     draft = ai.write("నీళ్లు లేవు", [], "water", may_ask=True)
     assert draft["question"] == "ఏ ఊరు?"
-    wanted = directory.categories()["water"]["ask"][-1]
+    wanted = directory.categories()["water"]["ask"][0]
     sent = dict(sarvam.sent)
     assert wanted in sent["question"]
     assert wanted not in sent["complaint"]
+
+
+def test_skips_details_already_told_or_already_asked(monkeypatch):
+    details = directory.categories()["water"]["ask"]
+    found = {f"{what}{i}": Obj(noul=0.0) for i in range(len(details)) for what in ["told", "asked"]}
+    found["told0"] = Obj(noul=0.9)
+    found["asked1"] = Obj(noul=0.9)
+    faithful = {f"check{i}": Obj(noul=0.0) for i in range(3)}
+
+    class Sorted(FakeSarvam):
+        def _decide(self, questions, **_):
+            return Obj(answers=faithful if "check0" in questions else found)
+
+    sarvam = use(monkeypatch, Sorted([GOOD], [{"question": "ఎప్పటి నుంచి?"}]))
+    ai.write("నీళ్లు లేవు", [{"question": "?", "answer": "తెలియదు"}], "water", may_ask=True)
+    assert f"Missing detail: {details[2]}" in dict(sarvam.sent)["question"]
+
+
+@pytest.mark.parametrize("words", ["I don't know", "I don’t know.", "पता नहीं", "తెలియదు", "pata nahi"])
+def test_unanswered_questions_never_reach_the_writer(monkeypatch, words):
+    sarvam = use(monkeypatch, FakeSarvam([GOOD]))
+    answers = [{"question": "Which town?", "answer": "Warangal"}, {"question": "Which coach?", "answer": words}]
+    ai.write("నీళ్లు లేవు", answers, "water", may_ask=False)
+    sent = dict(sarvam.sent)["complaint"]
+    assert "Warangal" in sent
+    assert "Which coach?" not in sent
 
 
 def test_asks_nothing_when_out_of_questions(monkeypatch):
@@ -103,11 +129,20 @@ def test_a_failed_question_does_not_lose_the_complaint(monkeypatch):
 
 def test_rewrites_when_prism_finds_an_added_fact(monkeypatch):
     invented = {**GOOD, "complaint_in_english": "Many homes have no water."}
-    found = {"check0": Obj(noul=0.9), "check1": Obj(noul=0.1)}
-    clean = {"check0": Obj(noul=0.1), "check1": Obj(noul=0.1)}
+    found = {"check0": Obj(noul=0.2), "check1": Obj(noul=0.1), "check2": Obj(noul=0.1)}
+    clean = {"check0": Obj(noul=0.1), "check1": Obj(noul=0.1), "check2": Obj(noul=0.1)}
     use(monkeypatch, FakeSarvam([invented, GOOD], decisions=[found, clean]))
     draft = ai.write("నీళ్లు లేవు", [], "water", may_ask=False)
     assert draft["complaint"] == GOOD["complaint_in_english"]
+
+
+def test_rewrites_a_read_back_that_blames_the_person(monkeypatch):
+    blaming = {**GOOD, "summary_for_person": "మీరు నీళ్లు ఆపేశారు."}
+    found = {"check0": Obj(noul=0.1), "check1": Obj(noul=0.1), "check2": Obj(noul=0.7)}
+    clean = {"check0": Obj(noul=0.1), "check1": Obj(noul=0.1), "check2": Obj(noul=0.1)}
+    use(monkeypatch, FakeSarvam([blaming, GOOD], decisions=[found, clean]))
+    draft = ai.write("నీళ్లు లేవు", [], "water", may_ask=False)
+    assert draft["summary"] == GOOD["summary_for_person"]
 
 
 def test_reads_back_in_the_language_the_person_used(monkeypatch):

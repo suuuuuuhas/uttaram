@@ -37,7 +37,9 @@ def run(sample):
         sample,
         result["office"]["category"],
         result["complaint"],
-        ai.faults(str([sample["say"], *sample.get("answers", [])]), result["complaint"]),
+        ai.faults(
+            str([sample["say"], *sample.get("answers", [])]), result["complaint"], result["summary"]
+        ),
         seconds,
     )
 
@@ -61,7 +63,7 @@ lost = [
 for sample, got, *_ in wrong:
     print(f"WRONG OFFICE  got {got}, wanted {' or '.join(sample['want'])}: {sample['say']}")
 for sample, _, complaint, faults, _ in doubtful:
-    print(f"PRISM SAYS: {' '.join(faults)}  {sample['say']}\n    {complaint}")
+    print(f"PRISM SAYS: {' '.join(faults)}\n    {sample['say']}\n    {complaint}")
 for (sample, _, complaint, *_), group in lost:
     print(f"LOST A FACT ({group})  {sample['say']}\n    {complaint}")
 times = sorted(r[4] for r in results)

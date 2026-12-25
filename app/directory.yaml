@@ -49,7 +49,7 @@ categories:
     helpline_note: 8 AM to 8 PM, Monday to Saturday. Also 1800 4254 732.
     link: https://bimabharosa.irdai.gov.in
     first_step: Complain to the insurer's grievance cell first.
-    ask: [insurance company, type of policy, what went wrong, date of the claim]
+    ask: [insurance company, type of policy, what the problem is, date of the claim]
     source: https://policyholder.gov.in/irda-grievance-call-centre
 
   provident_fund:
@@ -59,7 +59,7 @@ categories:
     helpline: "14470"
     link: https://epfigms.gov.in
     first_step: Keep your UAN ready. Enter it only on the official site.
-    ask: [employer name, type of PF problem, when the claim was made, any message received]
+    ask: [employer name, what the problem is, when the claim was made, any message received]
     source: https://epfigms.gov.in
 
   pension:
@@ -69,7 +69,7 @@ categories:
     helpline: "1800-11-1960"
     link: https://pgportal.gov.in/pension/
     first_step: Keep the pension payment order (PPO) with you.
-    ask: [department retired from, what is wrong with the pension, since when]
+    ask: [department retired from, what the problem is, since when]
     source: https://pgportal.gov.in/pension/
 
   income_tax:
@@ -79,7 +79,7 @@ categories:
     helpline: "1800 103 0025"
     link: https://www.incometax.gov.in
     first_step: Sign in to the income tax site and open Grievances.
-    ask: [which assessment year, what went wrong, any notice received]
+    ask: [which assessment year, what the problem is, any notice received]
     source: https://www.incometax.gov.in/iec/foportal/contact-us
 
   aadhaar:
@@ -89,7 +89,7 @@ categories:
     helpline: "1947"
     link: https://myaadhaar.uidai.gov.in/file-complaint
     first_step: Keep the enrolment slip. Never share the Aadhaar number on a call.
-    ask: [what needs fixing, enrolment centre and date, what reply was given]
+    ask: [what the problem is, enrolment centre and date, what reply was given]
     source: https://uidai.gov.in/en/crm-division
 
   passport:
@@ -109,7 +109,7 @@ categories:
     helpline: "139"
     link: https://railmadad.indianrailways.gov.in
     first_step: If you are on the train now, call 139 so staff can reach you.
-    ask: [train number or station, date of travel, coach and seat, what happened]
+    ask: [train number or station, date of travel, coach and seat, what the problem is]
     source: https://railmadad.indianrailways.gov.in
 
   airlines:
@@ -118,7 +118,7 @@ categories:
     department: AirSewa, Ministry of Civil Aviation
     link: https://airsewa.gov.in
     first_step: Complain to the airline first and keep the booking number.
-    ask: [airline, flight number and date, what happened, what the airline said]
+    ask: [airline, flight number and date, what the problem is, what the airline said]
     source: https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=1895740
 
   highways:
@@ -129,7 +129,7 @@ categories:
     helpline_note: 24x7
     link: https://pgportal.gov.in
     first_step: For an accident or breakdown on a national highway, call 1033.
-    ask: [highway or toll plaza name, date and time, vehicle type, what happened]
+    ask: [highway or toll plaza name, date and time, vehicle type, what the problem is]
     source: https://ihmcl.co.in/24x7-national-highways-helpline-1033/
 
   telecom:
@@ -182,7 +182,7 @@ categories:
     helpline: "1967"
     link: https://nfsa.gov.in
     first_step: Note the ration shop's number or location.
-    ask: [ration shop area, what was refused or wrong, since when]
+    ask: [ration shop area, what the problem is, since when]
     local: true
     source: https://dfpd.gov.in/implementation-of-nfsa/en
 
@@ -194,7 +194,7 @@ categories:
     helpline_note: For a gas leak, call 1906 at once.
     link: https://pgportal.gov.in
     first_step: "If you smell gas: open the windows, touch no switches, go outside and call 1906."
-    ask: [gas company and dealer, booking date, what went wrong]
+    ask: [gas company and dealer, booking date, what the problem is]
     source: https://mopng.gov.in/en/marketing/emergency-helpline
 
   post_office:
@@ -203,7 +203,7 @@ categories:
     department: India Post
     link: https://www.indiapost.gov.in/grievance-redressal/file-a-complaint
     first_step: Keep the tracking number and receipt.
-    ask: [tracking number, date sent, from and to places, what went wrong]
+    ask: [tracking number, date sent, from and to places, what the problem is]
     source: https://www.indiapost.gov.in/grievance-redressal/file-a-complaint
 
   health_scheme:
@@ -233,7 +233,7 @@ categories:
     helpline_note: Open day and night.
     link: https://ncwapps.nic.in/onlinecomplaintsv2/
     first_step: If there is danger now, call 112.
-    ask: [what is happening, since when, town]
+    ask: [what the problem is, since when, town]
     urgent: "112"
     source: https://www.ncw.gov.in
 
@@ -243,7 +243,7 @@ categories:
     department: Your local police station
     link: https://pgportal.gov.in
     first_step: Report the crime at your police station first. If they refuse, complain online.
-    ask: [what happened, date and place, police station]
+    ask: [what the problem is, date and place, police station]
     local: true
     source: https://pgportal.gov.in/Home/Faq
 
