@@ -28,6 +28,7 @@ def agent(monkeypatch):
 def reference_in(result, language="English"):
     spoken = result.split('exactly: "')[1].split('"')[0]
     words = spoken.replace(".", "").replace(",", "").split()
+    words.remove(calls.SPOKEN[language]["then"])
     return "".join(str(calls.SPOKEN[language]["digits"].split().index(word)) for word in words)
 
 
@@ -143,7 +144,7 @@ def test_speaks_the_language_it_hears(agent, fake_ai, said, heard, speak):
 @pytest.mark.parametrize(
     "category, state, step",
     [
-        ("shopping", "", "call National Consumer Helpline on one, nine. one, five"),
+        ("shopping", "", "call National Consumer Helpline on one. nine. one. five"),
         ("water", "Telangana", "use Prajavani"),
         ("water", "Kerala", "go to Your municipality"),
     ],
@@ -160,13 +161,15 @@ def test_the_ending_is_short(agent, fake_ai, category, state, step):
 
 
 def test_numbers_are_read_slowly_in_english_words():
-    # Each line break is a pause. Commas alone turned out to be nearly as fast as before.
-    assert calls._slowly("535835", dictate=True) == "five. three. five. eight. three. five"
-    assert calls._slowly("9000012345") == "nine, zero. zero, zero. zero, one. two, three. four, five"
-    assert calls._slowly("14416") == "one, four. four, one. six"
+    # A stop after every digit is a pause. Commas turned out to be nearly as fast as before, and
+    # Sarvam's agent drops line breaks.
+    assert calls._slowly("535835") == "five. three. five. then eight. three. five"
+    assert calls._slowly("9000012345") == "nine. zero. zero. zero. zero. then one. two. three. four. five"
+    assert calls._slowly("14416") == "one. four. four. one. six"
+    assert "\n" not in calls._slowly("9000012345", "Telugu")
     assert calls._slowly("112") == "one, one, two"  # never slow this one down
-    assert calls._slowly("1930", "Telugu") == "వన్, నైన్. త్రీ, జీరో"
-    assert calls._aloud("ముందు 1930కి కాల్ చేయండి", "Telugu") == "ముందు వన్, నైన్. త్రీ, జీరో కి కాల్ చేయండి"
+    assert calls._slowly("1930", "Telugu") == "వన్. నైన్. త్రీ. జీరో"
+    assert calls._aloud("ముందు 1930కి కాల్ చేయండి", "Telugu") == "ముందు వన్. నైన్. త్రీ. జీరో కి కాల్ చేయండి"
     assert "zero, four, zero. two" not in calls._aloud("open 8 AM to 8 PM")
 
 
@@ -194,7 +197,7 @@ def test_a_telugu_caller_gets_telugu_letters_and_never_telugu_digits(agent, fake
     story = agent("tell", caller="", said="మా వీధిలో లైట్లు వెలగట్లేదు, వరంగల్")
     assert "సరే, అయితే" in story and "save చేయనా?" in story
     check = agent("file", caller="", phone="9 triple 0, 0 12345")
-    assert "నైన్, జీరో. జీరో, జీరో. జీరో, వన్. టూ, త్రీ. ఫోర్, ఫైవ్" in check
+    assert "నైన్. జీరో. జీరో. జీరో. జీరో. తర్వాత వన్. టూ. త్రీ. ఫోర్. ఫైవ్" in check
     saved = agent("file", caller="", phone="9000012345")
     assert store.find(reference_in(saved, "Telugu"), "+919000012345")
     spoken = (check + saved).replace("(నైన్, never తొమ్మిది)", "")  # the reminder itself
@@ -209,7 +212,7 @@ def test_numbers_are_understood_however_they_are_said(agent, fake_ai, language, 
     digits = [word.split("/")[0] for word in calls.SPOKEN[language][words].split()]
     said = ", ".join(digits[int(d)] for d in "9000012345")
     agent("tell", caller="", said="No water for three days")
-    assert "nine, zero. zero, zero. zero, one. two, three. four, five" in agent("file", caller="", phone=said)
+    assert "nine. zero. zero. zero. zero. then one. two. three. four. five" in agent("file", caller="", phone=said)
     assert "It's saved" in agent("file", caller="", phone=said)
 
 
@@ -311,7 +314,7 @@ def test_someone_in_despair_is_not_asked_for_a_complaint(agent, fake_ai):
     fake_ai["sort"]["crisis"] = True
     caring = agent("tell", said="సబ్ పోయింది, చచ్చిపోవాలనిపిస్తోంది")
     assert caring.startswith("Speak Telugu.") and "Forget the complaint" in caring
-    assert "వన్, ఫోర్. ఫోర్, వన్. సిక్స్" in caring and "వన్, వన్, టూ" in caring
+    assert "వన్. ఫోర్. ఫోర్. వన్. సిక్స్" in caring and "వన్, వన్, టూ" in caring
     assert store.notes("call-1") is None
     assert "Forget the complaint" in agent("where", said="I don't want to live anymore")
     fake_ai["sort"]["emergency"] = True  # in danger right now comes first
@@ -323,13 +326,13 @@ def test_fraud_hears_1930_first_and_only_once(agent, fake_ai):
     fake_ai["write"]["question"] = "How much was lost?"
     fake_ai["write"]["question"] = "How much was lost?"
     warned = agent("tell", said="Someone took my money online")
-    assert "one, nine. three, zero before anything else" in warned
+    assert "one. nine. three. zero before anything else" in warned
     assert "How much" not in warned  # one thing at a time
     assert "Don't say the number again" in warned and "you do the writing" in warned
     # "You write it" adds nothing new, but the call must still move on
     assert "How much was lost?" in agent("tell", said="Someone took my money online")
     then = agent("tell", said="I will call them after this")
-    assert "one, nine. three, zero" not in then and "How much was lost?" in then
+    assert "one. nine. three. zero" not in then and "How much was lost?" in then
 
 
 def test_the_warning_does_not_use_up_a_question(agent, fake_ai):
@@ -373,7 +376,7 @@ def test_hidden_number_is_asked_for(agent, fake_ai):
     assert "which mobile number" in agent("file", caller="")
     check = agent("file", caller="", phone="98765 43210")
     assert "Nothing is saved yet" in check
-    assert '"nine, eight. seven, six. five, four. three, two. one, zero"' in check
+    assert '"nine. eight. seven. six. five. then four. three. two. one. zero"' in check
     assert "It's saved" in agent("file", caller="", phone="98765 43210")
 
 

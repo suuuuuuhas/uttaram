@@ -89,18 +89,23 @@ def _spoken(language):
     return SPOKEN.get(language, SPOKEN["English"])
 
 
-def _slowly(number, language="English", dictate=False):
-    """A number the way people read it out: English words, two at a time, with real pauses.
+def _slowly(number, language="English"):
+    """A number the way people dictate one: "four. seven. eight. then four. six. six".
 
-    The line breaks do the work. With commas alone the voice took 0.46 to 0.67 seconds per digit,
-    whatever the punctuation. A line break after each pair gives about 0.85, and after every digit
-    1.0, which is slow enough to write down (Bulbul v4 at speed 0.9, 25 Dec 2026).
+    Measured on 25 Dec 2026 with Bulbul v4 at speed 0.9. Commas gave 0.46 to 0.67 seconds per
+    digit, hardly slower than before. A stop after every digit gives about 0.72, and with "then" in
+    the middle 0.76 to 0.92. Line breaks would give 1.0, but Sarvam's agent drops them, and digits
+    joined up without a space come out at 0.4.
     """
-    words = _spoken(language)["digits"].split()
-    digits = [c for c in str(number) if c.isdigit()]
-    size = 1 if dictate else 2 if len(digits) > 3 else 3  # 112 has to be quick
-    groups = [digits[i : i + size] for i in range(0, len(digits), size)]
-    return ". ".join(", ".join(words[int(d)] for d in group) for group in groups)
+    spoken = _spoken(language)
+    words = spoken["digits"].split()
+    said = [words[int(c)] for c in str(number) if c.isdigit()]
+    if len(said) < 4:
+        return ", ".join(said)  # 112 has to be quick
+    if len(said) < 6:
+        return ". ".join(said)
+    half = len(said) // 2
+    return f"{'. '.join(said[:half])}. {spoken['then']} {'. '.join(said[half:])}"
 
 
 def _aloud(text, language="English"):
@@ -170,7 +175,7 @@ def _speak(language, numbers=False):
         f"Say numbers word for word as written here ({say}, never {never}). "
         if language != "English"
         else ""
-    ) + "Keep the full stops and spaces inside a number, each one is a pause. "
+    ) + "Keep every full stop inside a number, each one is a pause. "
     return f"Speak {language}. {digits if numbers else ''}"
 
 
@@ -394,7 +399,7 @@ def _file(call):
     result = (
         f"{speak}It's saved. One short, happy turn: a word or two that it's done, then their "
         "complaint number (call it that) to write down, copying these words exactly: "
-        f"\"{_slowly(saved['reference'], notes['language'], dictate=True)}.\" Then ask if they got it. Say "
+        f"\"{_slowly(saved['reference'], notes['language'])}.\" Then ask if they got it. Say "
         "nothing else and wait. Say it again only if they want. "
         "Once they have it, use file_complaint one more time to learn how to end the call."
     )

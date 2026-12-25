@@ -5,53 +5,66 @@
 #   The voice reads all of these correctly (checked 25 Dec 2026 by listening back with Saaras).
 #   Assamese couldn't be checked that way.
 # callers_say: the caller's own words for zero to nine, so a number said aloud is understood.
+# then: said between the two halves of a long number, the way people dictate one.
 # story: how a friend starts summing up, and how they check it at the end.
 
 English:
   digits: zero one two three four five six seven eight nine
   callers_say: zero/oh one two three four five six seven eight nine
+  then: then
   story: ["Okay, so", "Right? Want me to save it?"]
 Hindi:
   digits: ज़ीरो वन टू थ्री फ़ोर फ़ाइव सिक्स सेवन एट नाइन
   callers_say: शून्य/जीरो एक दो तीन चार पांच/पाँच छह/छः/छे सात आठ नौ
+  then: फिर
   story: ["अच्छा, तो", "सही है ना? save कर दूँ?"]
 Telugu:
   digits: జీరో వన్ టూ త్రీ ఫోర్ ఫైవ్ సిక్స్ సెవెన్ ఎయిట్ నైన్
   callers_say: సున్నా/సున్న ఒకటి రెండు మూడు నాలుగు ఐదు/అయిదు ఆరు ఏడు ఎనిమిది తొమ్మిది
+  then: తర్వాత
   story: ["సరే, అయితే", "కరెక్టేనా? save చేయనా?"]
 Tamil:
   digits: ஜீரோ ஒன் டூ த்ரீ ஃபோர் ஃபைவ் சிக்ஸ் செவன் எயிட் நைன்
   callers_say: பூஜ்ஜியம்/சைபர் ஒன்று/ஒண்ணு இரண்டு/ரெண்டு மூன்று/மூணு நான்கு/நாலு ஐந்து/அஞ்சு ஆறு ஏழு எட்டு ஒன்பது/ஒம்பது
+  then: அப்புறம்
   story: ["சரி, அப்போ", "சரியா? save பண்ணட்டுமா?"]
 Kannada:
   digits: ಝೀರೋ ಒನ್ ಟೂ ತ್ರೀ ಫೋರ್ ಫೈವ್ ಸಿಕ್ಸ್ ಸೆವೆನ್ ಎಯ್ಟ್ ನೈನ್
   callers_say: ಸೊನ್ನೆ ಒಂದು ಎರಡು ಮೂರು ನಾಲ್ಕು ಐದು ಆರು ಏಳು ಎಂಟು ಒಂಬತ್ತು
+  then: ಆಮೇಲೆ
   story: ["ಸರಿ, ಅಂದ್ರೆ", "ಸರಿನಾ? save ಮಾಡ್ಲಾ?"]
 Malayalam:
   digits: സീറോ വൺ ടൂ ത്രീ ഫോർ ഫൈവ് സിക്സ് സെവൻ എയ്റ്റ് നയൻ
   callers_say: പൂജ്യം ഒന്ന് രണ്ട് മൂന്ന് നാല് അഞ്ച് ആറ് ഏഴ് എട്ട് ഒമ്പത്/ഒൻപത്
+  then: പിന്നെ
   story: ["ശരി, അപ്പോ", "ശരിയല്ലേ? save ചെയ്യട്ടെ?"]
 Marathi:
   digits: झिरो वन टू थ्री फोर फाइव्ह सिक्स सेव्हन एट नाइन
   callers_say: शून्य एक दोन तीन चार पाच सहा सात आठ नऊ
+  then: मग
   story: ["बरं, म्हणजे", "बरोबर ना? save करू का?"]
 Gujarati:
   digits: ઝીરો વન ટૂ થ્રી ફોર ફાઇવ સિક્સ સેવન એઇટ નાઇન
   callers_say: શૂન્ય/મીંડું એક બે ત્રણ ચાર પાંચ છ સાત આઠ નવ
+  then: પછી
   story: ["સારું, તો", "બરાબર ને? save કરી દઉં?"]
 Bengali:
   digits: জিরো ওয়ান টু থ্রি ফোর ফাইভ সিক্স সেভেন এইট নাইন
   callers_say: শূন্য এক দুই তিন চার পাঁচ ছয়/ছয় সাত আট নয়/নয়
+  then: তারপর
   story: ["আচ্ছা, তাহলে", "ঠিক আছে তো? save করে দিই?"]
 Punjabi:
   digits: ਜ਼ੀਰੋ ਵਨ ਟੂ ਥ੍ਰੀ ਫੋਰ ਫਾਈਵ ਸਿਕਸ ਸੇਵਨ ਏਟ ਨਾਈਨ
   callers_say: ਸਿਫ਼ਰ/ਸਿਫਰ ਇੱਕ/ਇਕ ਦੋ ਤਿੰਨ ਚਾਰ ਪੰਜ ਛੇ ਸੱਤ ਅੱਠ ਨੌਂ/ਨੌ
+  then: ਫਿਰ
   story: ["ਅੱਛਾ, ਤਾਂ", "ਠੀਕ ਹੈ ਨਾ? save ਕਰ ਦਿਆਂ?"]
 Odia:
   digits: ଜିରୋ ୱାନ୍ ଟୁ ଥ୍ରୀ ଫୋର୍ ଫାଇଭ୍ ସିକ୍ସ ସେଭେନ୍ ଏଟ୍ ନାଇନ୍
   callers_say: ଶୂନ/ଶୂନ୍ୟ ଏକ ଦୁଇ ତିନି ଚାରି ପାଞ୍ଚ ଛଅ ସାତ ଆଠ ନଅ
+  then: ତାପରେ
   story: ["ଆଚ୍ଛା, ତାହେଲେ", "ଠିକ୍ ଅଛି ନା? save କରିଦେବି?"]
 Assamese:
   digits: জিৰো ৱান টু থ্ৰী ফোৰ ফাইভ ছিক্স ছেভেন এইট নাইন
   callers_say: শূন্য এক দুই তিনি চাৰি পাঁচ ছয় সাত আঠ ন
+  then: তাৰপিছত
   story: ["বাৰু, তেন্তে", "ঠিক আছে নে? save কৰি দিওঁ নে?"]
