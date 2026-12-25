@@ -226,14 +226,21 @@ def test_a_hiccup_does_not_end_the_call(agent, fake_ai, monkeypatch):
     assert fake_ai["write"]["summary"] in agent("tell", said="No water for three days in Warangal")
 
 
-def test_a_question_asked_while_saving_gets_an_answer(agent, fake_ai):
+def test_a_question_asked_while_saving_gets_a_turn_of_its_own(agent, fake_ai):
     fake_ai["write"]["question"] = ""
-    first_step = directory.office("water")["first_step"]
     agent("tell", caller="", said="No water for three days")
-    check = agent("file", caller="", phone="9000012345", asked="What do I do till then?")
-    assert check.index("What do I do till then?") < check.index(first_step) < check.index("Check the number")
-    saved = agent("file", caller="", phone="9000012345", asked="What do I do till then?")
-    assert "they asked" not in saved and "It's saved" in saved  # answered once is enough
+    ask = dict(caller="", phone="9000012345", asked="What do I do till then?")
+    answer = agent("file", **ask)
+    assert ask["asked"] in answer and directory.office("water")["first_step"] in answer
+    assert "Nothing is saved yet" in answer and "nine, zero" not in answer
+    assert "Check the number" in agent("file", **ask)  # answered once is enough
+    assert "It's saved" in agent("file", **ask)
+
+
+def test_yes_is_not_a_question(agent, fake_ai):
+    fake_ai["write"]["question"] = ""
+    agent("tell", caller="", said="No water for three days")
+    assert "Check the number" in agent("file", caller="", phone="9000012345", asked="yes")
 
 
 def test_yes_is_enough_once_the_number_was_heard(agent, fake_ai):

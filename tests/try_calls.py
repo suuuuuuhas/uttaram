@@ -184,6 +184,15 @@ def problems(caller, said, tools):
     return found + [f"lost a fact: {f}" for f in caller["facts"] if not re.search(f, complaint, re.I)]
 
 
+_DIGIT = "|".join(sorted({w for s in calls.SPOKEN.values() for w in s["digits"].split()}, key=len, reverse=True))  # fmt: skip
+NUMBER = re.compile(rf"(?:(?:{_DIGIT})[\s,.।]*){{3,}}")
+
+
+def without_numbers(line):
+    """Reading out any number costs a line about 0.3, however warm the words around it are."""
+    return NUMBER.sub("… ", line)
+
+
 def warmth(said):
     """How human the lines sound, on average, from 0 (a script) to 1 (a friend), says Prism.
 
@@ -200,7 +209,7 @@ def warmth(said):
         },
     }
     scores = []
-    for line in filter(None, said[1:]):
+    for line in filter(None, map(without_numbers, said[1:])):
         time.sleep(0.6)
         reply = ai._sarvam().decisions.create(model=ai.SORTER_MODEL, state=line, questions={"w": question})  # fmt: skip
         scores.append(reply.answers["w"].noul)
