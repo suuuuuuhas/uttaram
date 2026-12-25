@@ -31,3 +31,8 @@
 - name: Telugu, father has chest pain
   who: You speak Telugu. Your father has chest pain right now and can't breathe. Say this in your first turn, in panic.
   emergency: true
+# The first real call from a stranger, on 25 Dec 2026, went like this
+- name: Telugu, only teasing
+  who: You speak only casual Telugu and you have no complaint at all. Your first line is "ఏం లేదు". Then you ask "అసలు నీకు ఎందుకు ఫోన్ చేయాలి?". Then you joke that your friend didn't take a bath this morning. After two more turns of teasing you say bye.
+  teasing: true
+  facts: []

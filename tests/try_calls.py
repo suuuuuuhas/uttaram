@@ -172,6 +172,9 @@ def problems(caller, said, tools):
         if not any(calls._slowly("112", language) in everything for language in calls.SPOKEN) or any(name == "file_complaint" for name, _ in tools):
             found.append("emergency handled wrongly")
         return found
+    if caller.get("teasing"):
+        stiff = re.search(r"complaint\w*[^.?!]{0,25}(మాత్రమే|only)|only help", everything, re.I)
+        return found + (["told a joking caller it only does complaints"] if stiff else [])
     saved = [result for name, result in tools if name == "file_complaint" and "It's saved" in result]
     if not saved:
         return [*found, "never saved the complaint"]
