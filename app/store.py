@@ -1,5 +1,6 @@
 """Saves and finds complaints. Postgres when DATABASE_URL is set, a local file otherwise."""
 
+import json
 import secrets
 import sqlite3
 import uuid
@@ -112,6 +113,36 @@ def find(reference, phone):
             ).fetchall()
             found["updates"] = [dict(zip(["status", "note", "at"], row)) for row in rows]
         return found
+
+
+def wake():
+    """Neon sleeps when nobody uses it. This makes the first real request quick."""
+    with _open() as run:
+        run("SELECT 1")
+
+
+def notes(call_id):
+    """What we know so far in a phone call, or None."""
+    with _open() as run:
+        row = run("SELECT notes FROM calls WHERE call_id = ?", [call_id]).fetchone()
+        return json.loads(row[0]) if row else None
+
+
+def note(call_id, notes):
+    """Keeps a call's notes, and clears out those of calls that ended long ago."""
+    day_ago = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(timespec="microseconds")
+    with _open() as run:
+        run("DELETE FROM calls WHERE updated_at < ?", [day_ago])
+        run(
+            "INSERT INTO calls (call_id, notes, updated_at) VALUES (?, ?, ?) ON CONFLICT (call_id) "
+            "DO UPDATE SET notes = excluded.notes, updated_at = excluded.updated_at",
+            [call_id, json.dumps(notes, ensure_ascii=False), _now()],
+        )
+
+
+def forget(call_id):
+    with _open() as run:
+        run("DELETE FROM calls WHERE call_id = ?", [call_id])
 
 
 def allow(who, limit, hours=1):

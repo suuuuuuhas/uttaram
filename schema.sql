@@ -28,3 +28,8 @@ CREATE TABLE IF NOT EXISTS hits (
     at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS hits_by_who ON hits (who, at);
+CREATE TABLE IF NOT EXISTS calls (
+    call_id    TEXT PRIMARY KEY,
+    notes      TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);

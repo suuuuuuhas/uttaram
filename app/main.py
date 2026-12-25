@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
-from . import ai, directory, intake, settings, store
+from . import ai, calls, directory, intake, settings, store
 
 log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
@@ -30,6 +30,7 @@ async def lifespan(_):
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(calls.router)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 pages = Jinja2Templates(directory=HERE / "templates")
 pages.env.globals.update(app_name=settings.APP_NAME, phone_number=settings.PHONE_NUMBER)

@@ -8,14 +8,14 @@ class Problem(Exception):
     """Something the person can fix. The message is shown to them."""
 
 
-def assist(problem, answers=()):
+def assist(problem, answers=(), ask_more=True):
     """Looks at what was said so far and decides the next step: emergency, question or review."""
     problem = mask(problem.strip())[: settings.MAX_TEXT]
     if len(problem) < 8:
         raise Problem("Please say a little more about what happened.")
     answers = [
         {"question": a["question"][:500], "answer": mask(a["answer"].strip())[:1000]}
-        for a in answers[: settings.MAX_QUESTIONS]
+        for a in answers[-settings.MAX_TURNS :]
     ]
     everything = "\n".join([problem, *(a["answer"] for a in answers)])
 
@@ -23,9 +23,8 @@ def assist(problem, answers=()):
     if sorted_["emergency"]:
         return {"step": "emergency", **directory.emergency()}
 
-    draft = ai.write(
-        problem, answers, sorted_["category"], may_ask=len(answers) < settings.MAX_QUESTIONS
-    )
+    may_ask = ask_more and len(answers) < settings.MAX_QUESTIONS
+    draft = ai.write(problem, answers, sorted_["category"], may_ask)
     return {
         "step": "question" if draft["question"] else "review",
         "question": draft["question"],

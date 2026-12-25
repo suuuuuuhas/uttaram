@@ -1,5 +1,6 @@
 """Every setting in one place. Change APP_NAME once and the whole app follows."""
 
+import hashlib
 import os
 import secrets
 from pathlib import Path
@@ -32,12 +33,16 @@ SARVAM_API_KEY = _get("SARVAM_API_KEY")
 GEMINI_API_KEY = _get("GEMINI_API_KEY")
 GEMINI_MODEL = _get("GEMINI_MODEL", "gemini-3.8-flash")
 APP_SECRET = _get("APP_SECRET") or secrets.token_hex(16)
+# The phone agent's password. Worked out from APP_SECRET, so there is one secret fewer to set up.
+CALL_TOKEN = hashlib.sha256(f"phone-agent:{APP_SECRET}".encode()).hexdigest()
 ON_VERCEL = bool(_get("VERCEL"))
 
 MAX_QUESTIONS = 3
+MAX_TURNS = 8  # questions plus corrections in one phone call
 MAX_TEXT = 3000
 
 # Limits, so nobody can use up the Sarvam credits
 ASSISTS_PER_VISITOR_PER_HOUR = 30
 ASSISTS_PER_DAY = 600
 LOOKUPS_PER_HOUR = 10
+TURNS_PER_CALL = 20

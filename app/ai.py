@@ -32,6 +32,13 @@ def _sarvam():
     return SarvamAI(api_subscription_key=settings.SARVAM_API_KEY, timeout=25)
 
 
+def wake():
+    """The first Prism call takes 4 to 5 seconds, later ones about 0.1."""
+    question = {"type": "noul", "instructions": "Is this a greeting?"}
+    question["criteria"] = {"true": "Yes", "false": "No"}
+    _sarvam().decisions.create(model=SORTER_MODEL, state="hello", questions={"hi": question})
+
+
 def _ask_sarvam(messages, name, schema):
     reply = _sarvam().chat.completions_v2(
         model=WRITER_MODEL,
@@ -162,7 +169,7 @@ Use only what the person stated, and use all of it. Every sentence must come fro
 
 Fields:
 - language: the language the person wrote in.
-- summary_for_person: read the facts back to the person in 2 or 3 short, simple sentences, addressed to them as "you". Keep who did what exactly the same: if someone took money from them, say someone took money from you. Only the facts, nothing about this service or what they left out.
+- summary_for_person: the same facts in the person's own language, in 2 or 3 short, simple sentences, told in the first person exactly as they would say it themselves. Keep "I" and "me" as they used them. Only the facts, nothing about this service or what they left out.
 - title_in_english: the problem in at most 10 words, in English.
 - complaint_in_english: the complaint, always in English. Clear, polite and formal, in the first person, ready to paste into an official form. Include every place, date, amount, name and number they gave. Short is fine if they said little. No greeting, no sign-off, no blanks to fill in.
 - state: the Indian state the problem is in, in English, only if they named it or named a well-known city in it. Otherwise an empty string."""
@@ -202,7 +209,9 @@ def _script(text):
 # question, and what yes and no mean. The scores were measured on 25 Dec 2026:
 # - Added facts: 22 faithful complaints scored up to 0.10. With a made-up place put in, 18 of
 #   the 22 scored above 0.12, but only 4 above 0.5.
-# - Swapped roles: 6 correct read-backs scored up to 0.15, and 6 swapped ones 0.44 or more.
+# - Swapped roles: of 21 read-backs, 20 were right and scored up to 0.07. The wrong one scored
+#   0.91. (Read-backs that said "you" instead of "I" swapped roles in 3 of 21.)
+_SWAPPED = "summary_for_person gets wrong who did what to whom. Correct it."
 _CHECKS = [
     (
         "complaint_in_english adds something the person never said. Remove it.",
@@ -219,10 +228,10 @@ _CHECKS = [
         "Every fact they gave is there. Answers like \"I don't know\" are not facts",
     ),
     (
-        "summary_for_person gets wrong who did what to whom. Correct it.",
+        _SWAPPED,
         0.3,
-        "The summary is read back to the person, so 'you' in it means the person. Does it get "
-        "wrong who did what to whom?",
+        "The summary is told by the person themselves, so 'I' in it means the person. Does it "
+        "get wrong who did what to whom?",
         "It blames the person for what someone else did, or swaps who paid, took, cheated, "
         "harmed or refused",
         "The same people do the same things as in what the person said",
@@ -251,7 +260,7 @@ def faults(conversation, complaint, summary):
     ]
 
 
-def _write_complaint(conversation, script):
+def _write_complaint(conversation, script, own_words):
     english = ["title_in_english", "complaint_in_english"]
 
     def filled(draft):
@@ -302,6 +311,8 @@ def _write_complaint(conversation, script):
             draft, wrong = better, still_wrong
     if any(_script(draft[field]) != "LATIN" for field in english):
         raise Unavailable("complaint")
+    if _SWAPPED in wrong:
+        draft["summary_for_person"] = own_words  # Never tell a victim that they did it.
     return draft  # The person still reads and corrects it before filing.
 
 
@@ -387,8 +398,10 @@ def write(problem, answers, category, may_ask):
     asked = [turn["question"] for turn in answers]
     script = _script(problem)
     with ThreadPoolExecutor(2) as pool:
-        known = _conversation(problem, [turn for turn in answers if _knows(turn["answer"])])
-        writing = pool.submit(_write_complaint, known, script)
+        useful = [turn for turn in answers if _knows(turn["answer"])]
+        known = _conversation(problem, useful)
+        own_words = ". ".join([problem, *(turn["answer"] for turn in useful)])
+        writing = pool.submit(_write_complaint, known, script, own_words)
         said = _conversation(problem, answers)
         asking = pool.submit(_next_question, said, script, category, asked) if may_ask else None
         draft = writing.result()

@@ -145,6 +145,15 @@ def test_rewrites_a_read_back_that_blames_the_person(monkeypatch):
     assert draft["summary"] == GOOD["summary_for_person"]
 
 
+def test_reads_back_their_own_words_if_the_roles_stay_wrong(monkeypatch):
+    blaming = {**GOOD, "summary_for_person": "నేను నీళ్లు ఆపేశాను."}
+    found = {"check0": Obj(noul=0.1), "check1": Obj(noul=0.1), "check2": Obj(noul=0.9)}
+    use(monkeypatch, FakeSarvam([blaming] * 3, decisions=[found] * 3))
+    answers = [{"question": "ఏ ఊరు?", "answer": "వరంగల్"}, {"question": "ఎప్పుడు?", "answer": "తెలియదు"}]
+    draft = ai.write("నీళ్లు లేవు", answers, "water", may_ask=False)
+    assert draft["summary"] == "నీళ్లు లేవు. వరంగల్"
+
+
 def test_reads_back_in_the_language_the_person_used(monkeypatch):
     in_english = {**GOOD, "summary_for_person": "You have no water."}
     use(monkeypatch, FakeSarvam([in_english, GOOD]))
