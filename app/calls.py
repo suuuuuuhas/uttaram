@@ -100,7 +100,7 @@ def _slowly(number, language="English", dictate=False):
     digits = [c for c in str(number) if c.isdigit()]
     size = 1 if dictate else 2 if len(digits) > 3 else 3  # 112 has to be quick
     groups = [digits[i : i + size] for i in range(0, len(digits), size)]
-    return ".\n".join(", ".join(words[int(d)] for d in group) for group in groups)
+    return ". ".join(", ".join(words[int(d)] for d in group) for group in groups)
 
 
 def _aloud(text, language="English"):
@@ -170,7 +170,7 @@ def _speak(language, numbers=False):
         f"Say numbers word for word as written here ({say}, never {never}). "
         if language != "English"
         else ""
-    ) + "Keep the line breaks inside a number, each one is a pause. "
+    ) + "Keep the full stops and spaces inside a number, each one is a pause. "
     return f"Speak {language}. {digits if numbers else ''}"
 
 
