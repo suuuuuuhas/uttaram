@@ -1,6 +1,8 @@
 # Uttaram
 
-Say what went wrong, in Telugu, Hindi or English. Uttaram writes the complaint, finds the right office in India and tells you how to send it.
+Ring a number and say what went wrong, in your own language. Uttaram writes the complaint, finds the right office in India and tells you how to send it. You can also type it on the website.
+
+**Try it:** https://uttaram.vercel.app
 
 *Uttaram* is Sanskrit for "answer". In Telugu it also means "letter".
 
@@ -26,22 +28,38 @@ It covers 25 kinds of problem, from local (water, roads, ration) to national (PF
 
 | Part | Status on 25 December 2026 |
 |---|---|
+| Phone calls: describe a problem, file it, check an old one, ask where to complain | Working |
 | Website: write, file and track a complaint | Working |
-| Phone calls: file, check and get called back | Next |
+| Officer page and call backs when a complaint moves | Being built |
 | WhatsApp text and voice notes | Planned |
-| More Indian languages | Planned |
 
-Phone calls are the main goal, because an ordinary call needs no app, typing or internet.
+Phone calls come first, because an ordinary call needs no app, typing or internet.
+
+**Languages on a call:** Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and English. You can mix them and switch halfway. Assamese is written but waits for Sarvam's voice, which is in beta. The website's own text is in English, and you can type in Telugu, Hindi or English.
+
+## How a call goes
+
+1. You say what happened. It reacts like a person, then asks for one missing detail at a time.
+2. It tells the story back in a sentence and asks if it should save it.
+3. It checks your phone number, saves the complaint and reads out a 6-digit number, one digit at a time, so you can write it down.
+4. It tells you which real office to go to.
+
+If you're scared, it comforts you first. If you're only teasing it, it teases back.
 
 ## How it uses Sarvam
 
-| Model | Job |
+| Product | Job |
 |---|---|
-| Prism (`sarvam-prism`) | Picks the office and urgency, spots emergencies, and finds which detail is still missing |
-| Sarvam 105B (`sarvam-105b-conversations`) | Writes the complaint, the read-back and the next question |
-| Prism again | Compares the draft with what you said. If a fact was added or lost, or it mixed up who did what, 105B repairs it |
+| Voice Agents | Answers the phone. The agent's instructions are in [`agent/instructions.md`](agent/instructions.md), and it asks [`app/calls.py`](app/calls.py) what to do at each step |
+| Prism (`sarvam-prism`) | Picks the office and urgency, spots emergencies and despair, finds which detail is missing, and checks every draft for facts that were added, lost or swapped |
+| Sarvam 105B (`sarvam-105b-conversations`) | Writes the complaint, the read-back and the next question, and repairs a draft when Prism finds a fault |
+| Sarvam Translate | Puts a draft into English when 105B wrote it in the caller's language |
 
-The writing step never sees the list of details an office wants. When it did, items from that list turned up in complaints as if the person had said them. So Prism checks the list, and 105B only words the question.
+A few things we measured on the way:
+
+- **Digits.** With commas between them, Bulbul read numbers too fast to write down. A full stop after each digit and "then" in the middle fixed it. The numbers are English words in the caller's own script, so Telugu callers hear "nine", not "తొమ్మిది".
+- **Prism ignores `criteria` on yes or no questions.** With the guidance moved inside the question, it caught all 78 made-up facts we planted.
+- **The writing step never sees the list of details an office wants.** When it did, items from that list turned up in complaints as if the person had said them.
 
 If Sarvam 105B is down, Gemini can take over the writing. This only happens when a Gemini key is set.
 
@@ -49,6 +67,7 @@ If Sarvam 105B is down, Gemini can take over the writing. This only happens when
 
 - **Emergencies** get "call 112" straight away, and no complaint is taken.
 - **Online fraud** gets "call 1930" before anything else, because quick reporting can help freeze the money.
+- **Someone who may be thinking of ending their life** is pointed to Tele MANAS (14416), and the complaint waits.
 - **OTPs, PINs, Aadhaar, card and account numbers** are hidden before the text reaches the AI or the database.
 - **Looking up a complaint** needs both the reference and the phone number it was filed with.
 - **Nothing is filed** until the person has read it and agreed.
@@ -79,14 +98,17 @@ On a Mac or Linux, use `source .venv/bin/activate` and `cp` in place of the seco
 ```
 pytest
 python tests/try_samples.py
+python tests/try_calls.py
 ```
 
-`pytest` uses fake AI replies, so it is free. `try_samples.py` sends real-sounding complaints in Telugu, Hindi and English through the real models, and reports any that went to the wrong office, lost a fact or gained one.
+`pytest` uses fake AI replies, so it is free. `try_samples.py` sends real-sounding complaints in Telugu, Hindi and English through the real models, and reports any that went to the wrong office, lost a fact or gained one. `try_calls.py` has one AI play eleven callers (angry, frightened, confused, joking) against the real phone instructions, and scores how human each reply sounds.
 
 ## Where things are
 
 | File | Job |
 |---|---|
+| `agent/instructions.md` | What the phone agent is told |
+| `app/calls.py` | What the phone agent does at each step |
 | `app/intake.py` | The one path every complaint takes |
 | `app/ai.py` | All AI calls |
 | `app/directory.yaml` | Offices, helplines and official links |
