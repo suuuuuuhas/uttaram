@@ -6,8 +6,11 @@ and can't change a fact between the read-back and the filing.
 """
 
 import hmac
+import json
 import logging
+import time
 from concurrent.futures import ThreadPoolExecutor, wait
+from difflib import SequenceMatcher
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, field_validator
@@ -82,6 +85,32 @@ def _digits(text):
     return ", ".join(text)
 
 
+def _same_breath(last, said):
+    """While someone is still talking, Sarvam sends what they said so far, again and again.
+
+    On the second real call that used up all three questions before one was asked. Returns the
+    whole sentence if this is more of the last one, or "" if it's a new answer.
+    """
+    before, seconds = last["said"], time.time() - last["at"]
+    if not before or not said:
+        return ""
+    grown = SequenceMatcher(None, before, said[: len(before)]).ratio() > 0.8
+    if grown and seconds < settings.SAME_BREATH_SECONDS:
+        return max(before, said, key=len)
+    if grown and len(before) >= 15 and len(said) > len(before) and seconds < 15:
+        return said
+    return f"{before} {said}" if seconds < settings.SAME_BREATH_SECONDS else ""
+
+
+def _next_step(office):
+    """The one official step to say out loud. The rest is only for callers who ask."""
+    if office["helpline"]:
+        return f"call {office['helpline']}, {office['department']}"
+    if office["state_portal"]:
+        return f"use {office['state_portal']['name']} or go to {office['department']}"
+    return f"go to {office['department']}"
+
+
 def _where(office):
     """The official way to complain, in words that can be spoken."""
     parts = [f"The right place is {office['department']}.", office["first_step"]]
@@ -130,6 +159,11 @@ def _tell(call):
     notes = store.notes(call.call_id) or {"problem": "", "turns": [], "asked": "", "draft": None}
     if notes.get("filed"):
         return "This call's complaint is already saved. For another problem, ask them to call again."
+    last = notes.pop("last", None)
+    whole = _same_breath(last, said) if last else ""
+    if whole:
+        notes, said = last["before"], whole
+    before_this = json.loads(json.dumps(notes))
     if not notes["problem"]:
         if len(said) < 8:
             return "Ask the caller to say a little more about what happened."
@@ -163,6 +197,7 @@ def _tell(call):
             "language": step["language"],
             "urgency": step["urgency"],
         }
+    notes["last"] = {"said": said, "at": time.time(), "before": before_this}
     store.note(call.call_id, notes)
     if step["question"]:
         return f"{before}Ask only this: \"{step['question']}\""
@@ -197,11 +232,14 @@ def _file(call):
         call_back=call_back,
         source_id=call.call_id,
     )
+    office = saved["office"]
     result = (
-        f"{_speak(notes['language'])}It is saved. The reference number is {_digits(saved['reference'])}. Say it slowly, one "
-        "digit at a time, twice, and ask them to write it down. Then explain that this is a demo, "
-        "so nothing was sent to the government, and tell them how to complain officially: "
-        f"{_where(saved['office'])}"
+        f"{_speak(notes['language'])}It is saved. Say only these three short things, then stop. "
+        f"One: the reference number is {_digits(saved['reference'])}. Say it twice, slowly. "
+        "Two: this is a demo, so it hasn't gone to the government. "
+        f"Three: to complain for real, {_next_step(office)}. "
+        "Then ask if they need anything else. Don't add hours, other numbers or advice. "
+        f"Only if they ask for more, you may use this: {_where(office)}"
     )
     store.note(call.call_id, {"filed": result})  # what they said is no longer needed here
     return result
@@ -217,7 +255,7 @@ def _check(call):
     latest = found["updates"][-1]
     note = f" The latest note says: {latest['note']}" if latest["note"] else ""
     return (
-        f"Tell them: the complaint about \"{found['title']}\" was filed on {found['filed_at'][:10]}. "
+        f"Tell them, in their language: the complaint about \"{found['title']}\" was filed on {found['filed_at'][:10]}. "
         f"Its status is: {found['status']}.{note}"
     )
 
@@ -236,4 +274,8 @@ def _place(call):
     if found["emergency"]:
         return _emergency(ai.spoken(said))
     office = directory.office(found["category"], call.state)
-    return f"{_speak(ai.spoken(said))}Tell them, briefly: {_where(office)} Then ask if they want help writing the complaint."
+    return (
+        f"{_speak(ai.spoken(said))}Say this in one sentence: they can {_next_step(office)}. "
+        "Then ask if they want help writing the complaint. "
+        f"Only if they ask for more, you may use this: {_where(office)}"
+    )

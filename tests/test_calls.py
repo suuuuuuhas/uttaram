@@ -8,8 +8,9 @@ CALLER = "+919876543210"
 
 
 @pytest.fixture
-def agent():
-    """Calls our site the way Sarvam's phone agent does."""
+def agent(monkeypatch):
+    """Calls our site the way Sarvam's phone agent does. Callers here never talk in pieces."""
+    monkeypatch.setattr(settings, "SAME_BREATH_SECONDS", 0)
     with TestClient(main.app) as site:
 
         def use(tool, call_id="call-1", caller=CALLER, **said):
@@ -49,6 +50,49 @@ def test_a_whole_call(agent, fake_ai):
     filed = agent("file")
     status = agent("check", call_id="call-2", reference=reference_in(filed))
     assert "Filed" in status
+
+
+def test_a_sentence_that_grows_uses_up_no_questions(agent, fake_ai, monkeypatch):
+    # The pieces Sarvam sent while the caller was still talking, on the second real call
+    monkeypatch.setattr(settings, "SAME_BREATH_SECONDS", 3)
+    fake_ai["write"]["question"] = "किस कंपनी से?"
+    whole = "मैंने ऑनलाइन एक मिक्सर मंगवाया था। लेकिन वह खराब निकला। कंपनी पैसे वापस नहीं कर रही है।"
+    for end in [35, 56, 70, len(whole)]:
+        assert "किस कंपनी से?" in agent("tell", said=whole[:end])
+    assert fake_ai["heard"] == {"problem": whole, "answers": [], "may_ask": True}
+
+
+def test_pieces_that_come_too_fast_are_joined(agent, fake_ai, monkeypatch):
+    monkeypatch.setattr(settings, "SAME_BREATH_SECONDS", 3)
+    agent("tell", said="No water in our street")
+    agent("tell", said="for the last three days")
+    assert fake_ai["heard"]["problem"] == "No water in our street for the last three days"
+
+
+def test_the_same_short_answer_twice_is_two_answers(agent, fake_ai):
+    fake_ai["write"]["question"] = "Which town?"
+    agent("tell", said="No water for three days")
+    fake_ai["write"]["question"] = "How many homes?"
+    agent("tell", said="I don't know")
+    agent("tell", said="I don't know")
+    assert len(fake_ai["heard"]["answers"]) == 2
+
+
+@pytest.mark.parametrize(
+    "category, state, step",
+    [
+        ("shopping", "", "call 1915"),
+        ("water", "Telangana", "use Prajavani"),
+        ("water", "Kerala", "go to Your municipality"),
+    ],
+)
+def test_the_ending_is_short(agent, fake_ai, category, state, step):
+    fake_ai["sort"]["category"], fake_ai["write"]["state"] = category, state
+    agent("tell", said="Something went wrong last week")
+    must_say, only_if_asked = agent("file").split("Only if they ask for more")
+    assert step in must_say
+    assert "WhatsApp" not in must_say and "8 am" not in must_say.lower()
+    assert "Don't add hours" in must_say
 
 
 def test_filing_twice_gives_the_same_reference(agent, fake_ai):
