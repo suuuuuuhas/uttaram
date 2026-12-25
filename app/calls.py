@@ -322,9 +322,10 @@ def _answer(call, notes):
     they hadn't spoken is what makes a helper feel like a machine, and so is answering and reading
     out a number in one breath. So the answer gets a turn of its own."""
     asked = mask(call.asked.strip())
-    if "?" not in asked and len(asked.split()) < 3 or asked in notes.get("answered", []):
+    answered = notes.get("answered", [])
+    if "?" not in asked or asked in answered or len(answered) == settings.ANSWERS_PER_CALL:
         return ""
-    store.note(call.call_id, {**notes, "answered": [*notes.get("answered", []), asked]})
+    store.note(call.call_id, {**notes, "answered": [*answered, asked]})
     office = directory.office(notes["draft"]["category"], notes["draft"]["state"])
     return (
         f"{_speak(notes['language'])}Nothing is saved yet, so don't say it is. They asked: "
@@ -357,10 +358,9 @@ def _file(call):
             f"{_speak(notes['language'])}Nothing is saved yet, so don't say it is. That wasn't a "
             f"full 10-digit number. In a few kind words, {_ASK_NUMBER}"
         )
-    if notes.get("number") != number:
-        answer = _answer(call, notes)
-        if answer:
-            return answer
+    answer = _answer(call, notes)
+    if answer:
+        return answer
     if not clean_phone(call.caller):
         # Saving under a wrong number would lock the caller out, so they hear it once first.
         again = notes.get("number") == number
@@ -369,9 +369,11 @@ def _file(call):
             if not again:
                 store.note(call.call_id, {**notes, "number": number, "number_at": time.time()})
             return (
-                f"{_speak(notes['language'], numbers=True)}Not saved yet. Check the number, copying "
-                f"these words exactly: \"{_slowly(number[-10:], notes['language'])}\" and ask, in a word or two, if "
-                "that's right. If yes, use file_complaint with it again. If not, get the right one."
+                f"{_speak(notes['language'], numbers=True)}Nothing is saved yet and there is no "
+                "complaint number yet, so don't say either. This is their own phone number, read it "
+                "back so they can check it, copying these words exactly: "
+                f"\"{_slowly(number[-10:], notes['language'])}\" and ask, in a word or two, if it's "
+                "right. If yes, use file_complaint with it again. If not, get the right one."
             )
     call_back = call.call_back.strip().lower() in {"true", "yes", "1"}
     notes["draft"]["complaint"] = _without_number(notes["draft"]["complaint"], number)

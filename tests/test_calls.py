@@ -233,14 +233,31 @@ def test_a_question_asked_while_saving_gets_a_turn_of_its_own(agent, fake_ai):
     answer = agent("file", **ask)
     assert ask["asked"] in answer and directory.office("water")["first_step"] in answer
     assert "Nothing is saved yet" in answer and "nine, zero" not in answer
-    assert "Check the number" in agent("file", **ask)  # answered once is enough
+    assert "This is their own phone number" in agent("file", **ask)  # answered once is enough
+    worry = agent("file", caller="", phone="9000012345", asked="Will the police arrest me?")
+    assert "Will the police arrest me?" in worry and "It's saved" not in worry
     assert "It's saved" in agent("file", **ask)
+
+
+def test_reading_back_the_phone_number_is_not_saving(agent, fake_ai):
+    # The agent once said "saved, your reference number is" and read out the caller's own number
+    fake_ai["write"]["question"] = ""
+    agent("tell", caller="", said="No water for three days")
+    check = agent("file", caller="", phone="9000012345")
+    assert "Nothing is saved yet and there is no complaint number yet" in check
+
+
+def test_questions_cannot_hold_up_saving_for_ever(agent, fake_ai):
+    fake_ai["write"]["question"] = ""
+    agent("tell", caller="", said="No water for three days")
+    replies = [agent("file", caller="", phone="9000012345", asked=f"What about {n}?") for n in range(9)]
+    assert any("It's saved" in reply for reply in replies)
 
 
 def test_yes_is_not_a_question(agent, fake_ai):
     fake_ai["write"]["question"] = ""
     agent("tell", caller="", said="No water for three days")
-    assert "Check the number" in agent("file", caller="", phone="9000012345", asked="yes")
+    assert "This is their own phone number" in agent("file", caller="", phone="9000012345", asked="yes")
 
 
 def test_yes_is_enough_once_the_number_was_heard(agent, fake_ai):
@@ -352,7 +369,7 @@ def test_hidden_number_is_asked_for(agent, fake_ai):
     agent("tell", caller="", said="No water for three days")
     assert "which mobile number" in agent("file", caller="")
     check = agent("file", caller="", phone="98765 43210")
-    assert "Not saved yet" in check
+    assert "Nothing is saved yet" in check
     assert '"nine, eight, seven, six, five. four, three, two, one, zero"' in check
     assert "It's saved" in agent("file", caller="", phone="98765 43210")
 
@@ -360,7 +377,7 @@ def test_hidden_number_is_asked_for(agent, fake_ai):
 def test_a_corrected_number_is_checked_again(agent, fake_ai):
     agent("tell", caller="", said="No water for three days")
     agent("file", caller="", phone="9876543210")
-    assert "Not saved yet" in agent("file", caller="", phone="9876543211")
+    assert "Nothing is saved yet" in agent("file", caller="", phone="9876543211")
     saved = agent("file", caller="", phone="9876543211")
     assert store.find(reference_in(saved), "+919876543211")
 
