@@ -167,6 +167,8 @@ def test_numbers_are_read_slowly_in_english_words():
     assert calls._slowly("9000012345") == "nine. zero. zero. zero. zero. then one. two. three. four. five"
     assert calls._slowly("14416") == "one. four. four. one. six"
     assert "\n" not in calls._slowly("9000012345", "Telugu")
+    assert calls._slowly("1800-11-1960") == "one. eight. zero. zero. then one. one. then one. nine. six. zero"
+    assert not any(c.isdigit() for c in calls._aloud("Call 1800-11-1960 or 1800 103 0025 now."))
     assert calls._slowly("112") == "one, one, two"  # never slow this one down
     assert calls._slowly("1930", "Telugu") == "వన్. నైన్. త్రీ. జీరో"
     assert calls._aloud("ముందు 1930కి కాల్ చేయండి", "Telugu") == "ముందు వన్. నైన్. త్రీ. జీరో కి కాల్ చేయండి"

@@ -107,14 +107,27 @@ categories:
     source: https://epfigms.gov.in
 
   pension:
-    name: Government pension
-    when: A retired central government employee or their family has a problem with pension, arrears or family pension
+    name: Central government pension
+    when: Someone who retired from a central government office, such as a ministry, the post office or a Kendriya Vidyalaya, or their family, has a problem with pension, arrears or family pension
     department: Department of Pension (CPENGRAMS)
     helpline: "1800-11-1960"
     link: https://pgportal.gov.in/pension/
     first_step: Keep the pension payment order (PPO) with you.
     ask: [department retired from, what the problem is, "when it started or happened, such as this month or since morning"]
     source: https://pgportal.gov.in/pension/
+
+  # The helpline above is only for central government pensioners. No official helpline was found for
+  # state ones, so none is given. Checked on 25 Dec 2026 after a real caller's father, a teacher,
+  # was sent to the central one.
+  state_pension:
+    name: State government pension
+    when: Someone who retired from a state government job, such as a government school teacher, a police officer or a state office worker, or their family, has a problem with pension
+    department: The state treasury or pension office that pays the pension
+    link: https://pgportal.gov.in
+    first_step: Go with the pension payment order (PPO) and the bank passbook.
+    ask: ["which state and town the pension is paid in", what the problem is, "when it started or happened, such as this month or since morning"]
+    local: true
+    source: https://www.pib.gov.in/PressReleasePage.aspx?PRID=2065213
 
   income_tax:
     name: Income tax

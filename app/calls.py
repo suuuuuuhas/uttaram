@@ -99,6 +99,10 @@ def _slowly(number, language="English"):
     """
     spoken = _spoken(language)
     words = spoken["digits"].split()
+    parts = re.findall(r"\d+", str(number))
+    if len(parts) > 1 and "+" not in str(number):  # 1800-11-1960 is said in its own three parts
+        said = [". ".join(words[int(c)] for c in part) for part in parts]
+        return f". {spoken['then']} ".join(said)
     said = [words[int(c)] for c in str(number) if c.isdigit()]
     if len(said) < 4:
         return ", ".join(said)  # 112 has to be quick
@@ -111,7 +115,7 @@ def _slowly(number, language="English"):
 def _aloud(text, language="English"):
     """Turns helpline numbers inside a sentence into words the voice reads properly."""
     text = re.sub(r"(\d)(?=[^\W\d_])", r"\1 ", text)  # "1930కి" needs a space after the number
-    return re.sub(r"\d{3,}(?:-\d{3,})*", lambda found: _slowly(found.group(), language), text)
+    return re.sub(r"\d{3,}(?:[- ]\d{2,})*", lambda found: _slowly(found.group(), language), text)
 
 
 def _words(text):

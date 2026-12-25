@@ -1,4 +1,7 @@
 # Real-sounding complaints for trying the live AI. `want` lists every acceptable category.
+- {say: "మా నాన్నగారి పెన్షన్ మూడు నెలలుగా రావట్లేదు. ఆయన గవర్నమెంట్ స్కూల్ టీచర్", want: [state_pension]}
+- {say: "मेरे पिताजी राज्य सरकार में क्लर्क थे, पेंशन तीन महीने से बंद है", want: [state_pension]}
+- {say: "My father retired from the income tax department and his pension arrears are stuck", want: [pension]}
 - {say: "I bought a mixer from a shop in Karol Bagh, it never worked and the owner refuses a refund", want: [shopping]}
 - {say: "అమెజాన్‌లో ఫోన్ ఆర్డర్ చేస్తే ఖాళీ డబ్బా వచ్చింది, రీఫండ్ ఇవ్వడం లేదు", want: [shopping]}
 - {say: "जिम वालों ने पूरे साल की फीस ली और दो महीने में जिम बंद कर दिया", want: [shopping]}
