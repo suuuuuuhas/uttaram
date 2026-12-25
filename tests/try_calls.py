@@ -30,7 +30,7 @@ GREETING = (ROOT / "agent/greeting.md").read_text(encoding="utf-8").strip()
 INSTRUCTIONS = (ROOT / "agent/instructions.md").read_text(encoding="utf-8")
 TOOLS = {
     "tell_problem": (calls.tell, ["said"]),
-    "file_complaint": (calls.file, ["phone"]),
+    "file_complaint": (calls.file, ["phone", "asked"]),
     "check_complaint": (calls.check, ["reference", "phone"]),
     "where_to_complain": (calls.where, ["said", "state"]),
 }
@@ -62,6 +62,10 @@ def chat(messages, temperature, **options):
     raise SystemExit("Sarvam isn't answering")
 
 
+ABOUT = {
+    "phone": "The mobile number exactly as the caller said it, start to end, keeping words like double and triple. Don't work it out or shorten it.",
+    "asked": "Any question the caller asked in their last message, such as what to do now, in their own words. Empty if they asked nothing.",
+}  # fmt: skip
 SAID = (
     "Everything the caller has told you about the problem since the call began, up to now: the "
     "problem, every answer, every detail, every correction. In their own words and their own "
@@ -86,7 +90,7 @@ def specs():
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        field: {"type": "string", "description": SAID if name == "tell_problem" else field}
+                        field: {"type": "string", "description": SAID if name == "tell_problem" else ABOUT.get(field, field)}
                         for field in fields
                     },
                     "required": fields[:1],

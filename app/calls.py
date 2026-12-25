@@ -46,6 +46,7 @@ class Call(BaseModel):
     phone: str = ""
     call_back: str = ""
     language: str = ""
+    asked: str = ""
 
     @field_validator("*", mode="before")
     @classmethod
@@ -303,14 +304,17 @@ def _language(call, said, notes):
     return language
 
 
-def _asked_something(draft, language):
+def _answer_first(call, draft, language):
     """People often ask "but what do I do now?" while the number is being saved. Going on as if
-    they hadn't spoken is what makes a helper feel like a machine."""
+    they hadn't spoken is what makes a helper feel like a machine. A general reminder to answer
+    was ignored in tests, so the agent passes on the question and gets it back as step one."""
+    if len(call.asked.strip()) < 4:
+        return ""
     office = directory.office(draft["category"], draft["state"])
     return (
-        "If they just asked you something, or asked what they can do, answer that first in one "
-        f"short line, using only what fits from this: {_where(office, language)} If nothing here "
-        "answers it, say honestly that you don't know. If they asked nothing, skip this. "
+        f"First, they asked: \"{mask(call.asked.strip())}\" Answer that before anything else, in "
+        f"one short friendly line, using only what fits from this: {_where(office, language)} If "
+        "nothing here answers it, say honestly that you don't know. Then, in the same turn: "
     )
 
 
@@ -343,8 +347,8 @@ def _file(call):
             if not again:
                 store.note(call.call_id, {**notes, "number": number, "number_at": time.time()})
             return (
-                f"{_speak(notes['language'])}{_asked_something(notes['draft'], notes['language'])}"
-                "Not saved yet. Check the number, copying "
+                f"{_speak(notes['language'])}Not saved yet. "
+                f"{_answer_first(call, notes['draft'], notes['language'])}Check the number, copying "
                 f"these words exactly: \"{_slowly(number[-10:], notes['language'])}\" and ask, in a word or two, if "
                 "that's right. If yes, use file_complaint with it again. If not, get the right one."
             )
@@ -360,10 +364,10 @@ def _file(call):
     office = saved["office"]
     speak = _speak(notes["language"])
     result = (
-        f"{speak}It's saved. {_asked_something(notes['draft'], notes['language'])}"
+        f"{speak}It's saved. {_answer_first(call, notes['draft'], notes['language'])}"
         "In one short, happy turn: say it's done, the way you'd tell a friend, "
-        "not \"your complaint has been saved\". Tell them to write down their complaint number, so "
-        "they don't mix it up with their phone number, copying these "
+        "not \"your complaint has been saved\". Tell them to write down their complaint number "
+        "(call it that), copying these "
         f"words exactly: \"{_slowly(saved['reference'], notes['language'])}.\" Ask if they "
         "got it. Say nothing else and wait. Say it again only if they want. "
         "Once they have it, use file_complaint one more time to learn how to end the call."

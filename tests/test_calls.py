@@ -212,10 +212,11 @@ def test_numbers_are_understood_however_they_are_said(agent, fake_ai, language, 
 def test_a_question_asked_while_saving_gets_an_answer(agent, fake_ai):
     fake_ai["write"]["question"] = ""
     first_step = directory.office("water")["first_step"]
-    assert "one, nine, three, zero" in calls._asked_something({"category": "cyber_fraud", "state": ""}, "English")
     agent("tell", caller="", said="No water for three days")
-    for reply in [agent("file", caller="", phone="9000012345"), agent("file", caller="", phone="9000012345")]:
-        assert "answer that first" in reply and first_step in reply
+    check = agent("file", caller="", phone="9000012345", asked="What do I do till then?")
+    assert check.index("What do I do till then?") < check.index(first_step) < check.index("Check the number")
+    saved = agent("file", caller="", phone="9000012345", asked="")
+    assert "they asked" not in saved and "It's saved" in saved
 
 
 def test_yes_is_enough_once_the_number_was_heard(agent, fake_ai):
