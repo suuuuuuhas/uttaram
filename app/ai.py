@@ -39,20 +39,23 @@ def wake():
     _sarvam().decisions.create(model=SORTER_MODEL, state="hello", questions={"hi": question})
 
 
-def _ask_sarvam(messages, name, schema):
+def _chat(messages, temperature, **options):
     reply = _sarvam().chat.completions_v2(
-        model=WRITER_MODEL,
-        messages=messages,
-        temperature=0.2,
-        # Now and then the model prints blank space until it runs out. A short limit on
-        # questions makes that fail quickly, and _ask then tries again.
-        max_tokens=300 if name == "question" else 2000,
-        response_format={
-            "type": "json_schema",
-            "json_schema": {"name": name, "schema": schema, "strict": True},
-        },
+        model=WRITER_MODEL, messages=messages, temperature=temperature, **options
     )
-    return json.loads(reply.choices[0].message.content)
+    return reply.choices[0].message.content or ""
+
+
+def _ask_sarvam(messages, name, schema, temperature=0.2):
+    form = {"name": name, "schema": schema, "strict": True}
+    return json.loads(
+        _chat(
+            messages,
+            temperature,
+            max_tokens=2000,
+            response_format={"type": "json_schema", "json_schema": form},
+        )
+    )
 
 
 def _ask_gemini(messages, name, schema):
@@ -73,17 +76,25 @@ def _ask_gemini(messages, name, schema):
     return json.loads(reply.json()["choices"][0]["message"]["content"])
 
 
+# About 1 reply in 12 is unusable: the model prints blank space until it runs out of room.
+# Each new try is a little freer, because the same request tends to fail the same way.
+_TRIES = [0.2, 0.5, 0.8]
+
+
 def _ask(messages, name, schema, good=lambda answer: True):
-    """Sarvam twice, then Gemini if a Gemini key is set."""
-    for ask in [_ask_sarvam, _ask_sarvam] + ([_ask_gemini] if settings.GEMINI_API_KEY else []):
+    """Sarvam up to three times, then Gemini if a Gemini key is set."""
+    tries = [lambda t=t: _ask_sarvam(messages, name, schema, t) for t in _TRIES]
+    if settings.GEMINI_API_KEY:
+        tries.append(lambda: _ask_gemini(messages, name, schema))
+    for number, attempt in enumerate(tries, 1):
         try:
-            answer = ask(messages, name, schema)
+            answer = attempt()
             if all(field in answer for field in schema["required"]) and good(answer):
                 return answer
-            log.warning("%s gave an unusable %s", ask.__name__, name)
+            log.warning("Try %s gave an unusable %s", number, name)
         except Exception as error:
             # The error's type only: its text could repeat what the person said.
-            log.warning("%s failed: %s", ask.__name__, type(error).__name__)
+            log.warning("Try %s for the %s failed: %s", number, name, type(error).__name__)
     raise Unavailable(name)
 
 
@@ -178,7 +189,7 @@ _ASKER = f"""You help a person in India complain to an office. You are told whic
 
 {_RULES}
 
-First name the language and script the person wrote in. The question must be in exactly that language and script."""
+Reply with the question only. No quotes, no greeting, nothing else."""
 
 LANGUAGES = [
     "English", "Hindi", "Telugu", "Tamil", "Kannada", "Malayalam", "Marathi", "Gujarati",
@@ -360,17 +371,29 @@ def _next_question(conversation, script, category, asked):
     detail = _missing(conversation, directory.categories()[category]["ask"], asked)
     if not detail:
         return ""
-    answer = _ask(
-        [
-            {"role": "system", "content": _ASKER},
-            {"role": "user", "content": f"Missing detail: {detail}\n\n{conversation}"},
-        ],
-        "question",
-        _form(person_wrote_in=TEXT, question=TEXT),
-        lambda answer: _script(answer["question"]) in (script, ""),
+    language = {"TELUGU": "Telugu", "DEVANAGARI": "Hindi", "LATIN": "English letters"}.get(
+        script, f"{script.title()} script"
     )
-    question = answer["question"].strip()
-    return "" if question in asked else question
+    messages = [
+        {"role": "system", "content": _ASKER},
+        {
+            "role": "user",
+            "content": f"Missing detail: {detail}\n\n{conversation}\n\nWrite the question in "
+            f"{language}, the way the person wrote.",
+        },
+    ]
+    # Plain text, not a form: a form failed twice in a row on the first real call, so the
+    # caller was never asked which town they were in.
+    for temperature in _TRIES:
+        try:
+            question = _chat(messages, temperature, max_tokens=150).strip().strip('"“”')
+        except Exception as error:
+            log.warning("Asking for a detail failed: %s", type(error).__name__)
+            continue
+        if question and len(question) < 250 and _script(question) == script:
+            return "" if question in asked else question
+        log.warning("Got an unusable question")
+    return ""
 
 
 # Ways of saying "I don't know" in Telugu, Hindi and English

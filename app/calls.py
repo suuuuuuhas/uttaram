@@ -71,6 +71,13 @@ def _limit(call):
         raise intake.Problem("This demo has reached its limit for today. Please call tomorrow.")
 
 
+# Sarvam doesn't always pass on the caller's number.
+_ASK_NUMBER = (
+    "ask for their 10-digit mobile number. They may say it in parts, so wait until you have all "
+    "10 digits. Repeat them back once, and when they say it's right, use file_complaint with it."
+)
+
+
 def _digits(text):
     return ", ".join(text)
 
@@ -163,8 +170,8 @@ def _tell(call):
         f"{before}Say that this is what you wrote for them, then read it out word for word: "
         f"\"{step['summary']}\" "
         "Then ask if it is right, and if you may save it with their phone number. "
-        "If they say yes to both, use file_complaint. If something is wrong, ask what to change "
-        "and use tell_problem with their correction."
+        "If something is wrong, ask what to change and use tell_problem with their correction. "
+        f"If they say yes to both, {_ASK_NUMBER if not clean_phone(call.caller) else 'use file_complaint.'}"
     )
 
 
@@ -181,7 +188,7 @@ def _file(call):
         return "Nothing is ready to save yet. Ask what happened, then use tell_problem."
     number = clean_phone(call.caller) or clean_phone(call.phone)
     if not number:
-        return "Ask for their 10-digit mobile number, then use file_complaint again with it."
+        return f"{_speak(notes['language'])}Kindly {_ASK_NUMBER}"
     call_back = call.call_back.strip().lower() in {"true", "yes", "1"}
     saved = intake.file(
         **notes["draft"],

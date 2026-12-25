@@ -116,6 +116,12 @@ def test_hidden_number_is_asked_for(agent, fake_ai):
     assert "saved" in agent("file", caller="", phone="98765 43210")
 
 
+def test_the_number_is_asked_for_only_when_it_is_missing(agent, fake_ai):
+    assert "10-digit" not in agent("tell", said="No water for three days")
+    hidden = agent("tell", call_id="b", caller="de4c326a4bde9c3ba459693f90751ed4", said="No water today")
+    assert "10-digit" in hidden and "Repeat them back" in hidden
+
+
 def test_another_caller_cannot_hear_a_complaint(agent, fake_ai):
     agent("tell", said="No water for three days")
     reference = reference_in(agent("file"))

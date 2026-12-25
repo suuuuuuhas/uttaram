@@ -30,13 +30,11 @@ class FakeSarvam:
             raise reply
         return reply
 
-    def _chat(self, messages, response_format, **_):
-        name = response_format["json_schema"]["name"]
+    def _chat(self, messages, response_format=None, **_):
+        name = response_format["json_schema"]["name"] if response_format else "question"
         self.sent.append((name, json.dumps(messages, ensure_ascii=False)))
         reply = self._next(self.questions if name == "question" else self.drafts)
-        if name == "question":
-            reply = {"person_wrote_in": "", **reply}
-        content = json.dumps(reply, ensure_ascii=False)
+        content = reply if name == "question" else json.dumps(reply, ensure_ascii=False)
         return Obj(choices=[Obj(message=Obj(content=content))])
 
     def _decide(self, questions, **_):
@@ -51,7 +49,7 @@ def use(monkeypatch, sarvam):
 
 
 def test_writer_never_sees_what_the_office_wants(monkeypatch):
-    sarvam = use(monkeypatch, FakeSarvam([GOOD], [{"question": "ఏ ఊరు?"}]))
+    sarvam = use(monkeypatch, FakeSarvam([GOOD], ["ఏ ఊరు?"]))
     draft = ai.write("నీళ్లు లేవు", [], "water", may_ask=True)
     assert draft["question"] == "ఏ ఊరు?"
     wanted = directory.categories()["water"]["ask"][0]
@@ -71,7 +69,7 @@ def test_skips_details_already_told_or_already_asked(monkeypatch):
         def _decide(self, questions, **_):
             return Obj(answers=faithful if "check0" in questions else found)
 
-    sarvam = use(monkeypatch, Sorted([GOOD], [{"question": "ఎప్పటి నుంచి?"}]))
+    sarvam = use(monkeypatch, Sorted([GOOD], ["ఎప్పటి నుంచి?"]))
     ai.write("నీళ్లు లేవు", [{"question": "?", "answer": "తెలియదు"}], "water", may_ask=True)
     assert f"Missing detail: {details[2]}" in dict(sarvam.sent)["question"]
 
@@ -93,7 +91,7 @@ def test_asks_nothing_when_out_of_questions(monkeypatch):
 
 
 def test_never_repeats_a_question(monkeypatch):
-    use(monkeypatch, FakeSarvam([GOOD], [{"question": "ఏ ఊరు?"}]))
+    use(monkeypatch, FakeSarvam([GOOD], ["ఏ ఊరు?"]))
     answers = [{"question": "ఏ ఊరు?", "answer": "తెలియదు"}]
     assert ai.write("నీళ్లు లేవు", answers, "water", may_ask=True)["question"] == ""
 
@@ -115,13 +113,18 @@ def test_tries_again_after_a_bad_reply(monkeypatch, bad):
 
 def test_english_speakers_get_english_questions(monkeypatch):
     draft = {**GOOD, "summary_for_person": "You have no water."}
-    hindi, english = {"question": "कौन सा शहर?"}, {"question": "Which town?"}
+    hindi, english = "कौन सा शहर?", "Which town?"
     use(monkeypatch, FakeSarvam([draft], [hindi, english]))
     assert ai.write("No water", [], "water", may_ask=True)["question"] == "Which town?"
 
 
+def test_asks_again_after_two_broken_questions(monkeypatch):
+    use(monkeypatch, FakeSarvam([GOOD], ["", TimeoutError(), '"ఏ ఊరు?"']))
+    assert ai.write("నీళ్లు లేవు", [], "water", may_ask=True)["question"] == "ఏ ఊరు?"
+
+
 def test_a_failed_question_does_not_lose_the_complaint(monkeypatch):
-    use(monkeypatch, FakeSarvam([GOOD], [TimeoutError(), TimeoutError()]))
+    use(monkeypatch, FakeSarvam([GOOD], [TimeoutError()] * 3))
     draft = ai.write("నీళ్లు లేవు", [], "water", may_ask=True)
     assert draft["question"] == ""
     assert draft["complaint"] == GOOD["complaint_in_english"]
@@ -163,13 +166,13 @@ def test_reads_back_in_the_language_the_person_used(monkeypatch):
 
 def test_a_failed_rewrite_keeps_the_first_draft(monkeypatch):
     in_english = {**GOOD, "summary_for_person": "You have no water."}
-    use(monkeypatch, FakeSarvam([in_english, TimeoutError(), TimeoutError()]))
+    use(monkeypatch, FakeSarvam([in_english, *[TimeoutError()] * 3]))
     draft = ai.write("నీళ్లు లేవు", [], "water", may_ask=False)
     assert draft["complaint"] == GOOD["complaint_in_english"]
 
 
 def test_gemini_takes_over_when_sarvam_fails(monkeypatch):
-    use(monkeypatch, FakeSarvam([TimeoutError(), TimeoutError()]))
+    use(monkeypatch, FakeSarvam([TimeoutError()] * 3))
     monkeypatch.setattr(settings, "GEMINI_API_KEY", "test")
     reply = {"choices": [{"message": {"content": json.dumps(GOOD)}}]}
     request = httpx.Request("POST", "https://example.test")
@@ -178,7 +181,7 @@ def test_gemini_takes_over_when_sarvam_fails(monkeypatch):
 
 
 def test_says_so_when_everything_fails(monkeypatch):
-    use(monkeypatch, FakeSarvam([TimeoutError(), TimeoutError()]))
+    use(monkeypatch, FakeSarvam([TimeoutError()] * 3))
     with pytest.raises(ai.Unavailable):
         ai.write("నీళ్లు లేవు", [], "water", may_ask=False)
 
@@ -190,7 +193,7 @@ def test_105b_sorts_when_prism_is_down(monkeypatch):
 
 
 def test_errors_never_log_what_the_person_said(monkeypatch, caplog):
-    use(monkeypatch, FakeSarvam([ValueError("secret words"), ValueError("secret words")]))
+    use(monkeypatch, FakeSarvam([ValueError("secret words")] * 3))
     with pytest.raises(ai.Unavailable):
         ai.write("secret words", [], "water", may_ask=False)
     assert "ValueError" in caplog.text

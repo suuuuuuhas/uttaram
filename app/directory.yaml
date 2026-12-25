@@ -177,8 +177,8 @@ categories:
     when: Potholes, a broken local road, garbage, street lights, stray animals, parks, public toilets or encroachment
     department: Your municipality or panchayat
     link: https://pgportal.gov.in
-    first_step: Take a photo. In a city you can also send it through the government's Swachhata app.
-    ask: [exact place or landmark, area and town, what the problem is, since when]
+    first_step: Take a photo and note the exact spot. For garbage or a dirty public toilet in a city, you can also use the government's Swachhata app.
+    ask: [area and town, exact place or landmark, what the problem is, since when]
     local: true
     source: https://www.pib.gov.in/PressReleasePage.aspx?PRID=1620847
 
