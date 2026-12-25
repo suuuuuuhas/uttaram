@@ -214,7 +214,7 @@ def _tell(call):
     if urgent:
         notes["warned"] = True
     elif step["question"]:
-        notes["asked"].append(step["question"])
+        notes["asked"].append(step["detail"])
     else:
         notes["draft"] = {
             "title": step["title"],
@@ -315,9 +315,10 @@ def _file(call):
         "Once they have it, use file_complaint one more time to learn how to end the call."
     )
     ending = (
-        f"{speak}End the call in two short sentences. One: this was only a demo, so nothing went "
-        f"to the government, and for real they can {_next_step(office)}. Two: a kind goodbye that "
-        "fits their problem. Don't add hours, other numbers or advice, and don't ask if there is "
+        f"{speak}End the call in two short, easy sentences, in home words. The shape is: \"by the "
+        "way, this was just the demo, it hasn't gone to the government. For real, "
+        f"{_next_step(office)}.\" Then a kind goodbye that fits their problem, in a few words. "
+        "Don't add hours, other numbers or advice, and don't ask if there is "
         f"anything else. Only if they ask for more, you may use this: {_where(office)}"
     )
     # What they said is no longer needed here.

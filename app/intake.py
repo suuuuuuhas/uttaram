@@ -8,7 +8,7 @@ class Problem(Exception):
     """Something the person can fix. The message is shown to them."""
 
 
-def assist(problem, answers=(), ask_more=None, asked=()):
+def assist(problem, answers=(), ask_more=None, tried=()):
     """Looks at what was said so far and decides the next step: emergency, question or review."""
     problem = mask(problem.strip())[: settings.MAX_TEXT]
     if len(problem) < 8:
@@ -24,10 +24,11 @@ def assist(problem, answers=(), ask_more=None, asked=()):
         return {"step": "emergency", **directory.emergency(ai.spoken(problem))}
 
     may_ask = len(answers) < settings.MAX_QUESTIONS if ask_more is None else ask_more
-    draft = ai.write(problem, answers, sorted_["category"], may_ask, asked)
+    draft = ai.write(problem, answers, sorted_["category"], may_ask, tried)
     return {
         "step": "question" if draft["question"] else "review",
         "question": draft["question"],
+        "detail": draft["detail"],
         "office": directory.office(sorted_["category"], draft["state"], ai.spoken(problem)),
         "urgency": sorted_["urgency"],
         "title": mask(draft["title"]),

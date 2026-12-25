@@ -340,8 +340,13 @@ def _write_complaint(conversation, script, own_words):
     return draft  # The person still reads and corrects it before filing.
 
 
-def _missing(conversation, details, asked):
-    """Prism finds the first detail that wasn't given and wasn't asked about. "" if none is left."""
+def _missing(conversation, details, asked, tried):
+    """Prism finds the first detail that wasn't given and wasn't asked about. "" if none is left.
+
+    `tried` lists details already asked for. The town may be asked for twice, because people
+    often answer with a street or colony first, and no office can act without the town.
+    """
+    details = [d for d in details if tried.count(d) < (2 if "town" in d else 1)]
     questions = {}
     for i, detail in enumerate(details):
         questions[f"told{i}"] = {
@@ -358,6 +363,8 @@ def _missing(conversation, details, asked):
                     "false": "None of the helper's questions asks for it",
                 },
             }
+    if not questions:
+        return ""
     try:
         found = (
             _sarvam()
@@ -373,12 +380,12 @@ def _missing(conversation, details, asked):
     return ""
 
 
-def _next_question(conversation, script, category, asked):
+def _next_question(conversation, script, category, asked, tried):
     """Prism picks what to ask for, 105B words it. When 105B did both, it asked for things
     the person had already said in 4 of 12 tries."""
-    detail = _missing(conversation, directory.categories()[category]["ask"], asked)
+    detail = _missing(conversation, directory.categories()[category]["ask"], asked, tried)
     if not detail:
-        return ""
+        return "", ""
     language = "English letters" if script == "LATIN" else _SPOKEN.get(script, "the same language")
     if language in SAME_SCRIPT:
         language += f" or {SAME_SCRIPT[language]}, whichever they used"
@@ -399,9 +406,9 @@ def _next_question(conversation, script, category, asked):
             log.warning("Asking for a detail failed: %s", type(error).__name__)
             continue
         if question and len(question) < 250 and _script(question) == script:
-            return "" if question in asked else question
+            return ("", "") if question in asked else (question, detail)
         log.warning("Got an unusable question")
-    return ""
+    return "", ""
 
 
 # Ways of saying "I don't know" in Telugu, Hindi and English
@@ -426,13 +433,13 @@ def _conversation(problem, answers):
     return "Conversation:\n" + "\n".join(lines)
 
 
-def write(problem, answers, category, may_ask, asked=()):
+def write(problem, answers, category, may_ask, tried=()):
     """Writes the complaint, a read-back and, if allowed, one follow-up question.
 
     Two separate calls, because the writer must never see the list of details an office
     wants, or the questions nobody could answer. When it did, they ended up in the complaint.
     """
-    asked = [*asked, *(turn["question"] for turn in answers if turn["question"])]
+    asked = [turn["question"] for turn in answers if turn["question"]]
     script = _script(problem)
     with ThreadPoolExecutor(2) as pool:
         useful = [turn for turn in answers if _knows(turn["answer"])]
@@ -440,18 +447,20 @@ def write(problem, answers, category, may_ask, asked=()):
         own_words = ". ".join([problem, *(turn["answer"] for turn in useful)])
         writing = pool.submit(_write_complaint, known, script, own_words)
         said = _conversation(problem, answers)
-        said += "\n" + "\n".join(f"Helper: {question}" for question in asked if question not in said)
-        asking = pool.submit(_next_question, said, script, category, asked) if may_ask else None
+        asking = (
+            pool.submit(_next_question, said, script, category, asked, list(tried)) if may_ask else None
+        )
         draft = writing.result()
         try:
-            question = asking.result() if asking else ""
+            question, detail = asking.result() if asking else ("", "")
         except Unavailable:
-            question = ""  # The complaint itself is fine, so carry on without a question.
+            question = detail = ""  # The complaint itself is fine, so carry on without a question.
     return {
         "title": draft["title_in_english"].strip(),
         "complaint": draft["complaint_in_english"].strip(),
         "summary": draft["summary_for_person"].strip(),
         "question": question,
+        "detail": detail,
         "state": draft["state"].strip(),
         "language": draft["language"],
     }

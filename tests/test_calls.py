@@ -49,7 +49,7 @@ def test_a_whole_call(agent, fake_ai):
     assert fake_ai["write"]["summary"] in read_back
     assert fake_ai["heard"]["problem"] == "No water for three days"
     assert fake_ai["heard"]["answers"] == [{"question": "", "answer": "Warangal"}]
-    assert fake_ai["heard"]["asked"] == ["Which town?"]
+    assert fake_ai["heard"]["tried"] == ["Which town?"]
     filed = agent("file")
     status = agent("check", call_id="call-2", reference=reference_in(filed))
     assert "Filed" in status
@@ -62,7 +62,7 @@ def test_a_sentence_that_grows_uses_up_no_questions(agent, fake_ai, monkeypatch)
     whole = "मैंने ऑनलाइन एक मिक्सर मंगवाया था। लेकिन वह खराब निकला। कंपनी पैसे वापस नहीं कर रही है।"
     for end in [35, 56, 70, len(whole)]:
         assert "किस कंपनी से?" in agent("tell", said=whole[:end])
-    assert fake_ai["heard"] == {"problem": whole, "answers": [], "may_ask": True, "asked": []}
+    assert fake_ai["heard"] == {"problem": whole, "answers": [], "may_ask": True, "tried": []}
 
 
 def test_a_forgotten_turn_is_not_lost(agent, fake_ai):
@@ -100,7 +100,7 @@ def test_the_same_short_answer_twice_still_moves_on(agent, fake_ai):
     fake_ai["write"]["question"] = "How many homes?"
     agent("tell", said="I don't know")
     agent("tell", said="I don't know")
-    assert fake_ai["heard"]["asked"] == ["Which town?", "How many homes?"]
+    assert fake_ai["heard"]["tried"] == ["Which town?", "How many homes?"]
 
 
 def test_a_yes_after_the_read_back_changes_nothing(agent, fake_ai):

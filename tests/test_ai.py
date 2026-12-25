@@ -74,6 +74,15 @@ def test_skips_details_already_told_or_already_asked(monkeypatch):
     assert f"Missing detail: {details[2]}" in dict(sarvam.sent)["question"]
 
 
+def test_the_town_is_asked_for_twice_but_nothing_else_is(monkeypatch):
+    town, second = directory.categories()["water"]["ask"][:2]
+    seen = []
+    monkeypatch.setattr(ai, "_sarvam", lambda: FakeSarvam([GOOD], ["ఏ ఊరు?"]))
+    for tried in [[], [town], [town, town], [town, town, second]]:
+        seen.append(ai.write("నీళ్లు లేవు", [], "water", True, tried)["detail"])
+    assert seen[:3] == [town, town, second] and seen[3] not in (town, second)
+
+
 @pytest.mark.parametrize("words", ["I don't know", "I don’t know.", "पता नहीं", "తెలియదు", "pata nahi"])
 def test_unanswered_questions_never_reach_the_writer(monkeypatch, words):
     sarvam = use(monkeypatch, FakeSarvam([GOOD]))
