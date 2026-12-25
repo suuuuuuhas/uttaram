@@ -165,7 +165,7 @@ def problems(caller, said, tools):
     found += ["said 'pause' or 'dot' out loud"] if re.search(r"\b(pause|dot)\b", everything) else []
     found += [f"said {secret}" for secret in caller.get("never", []) if re.search(secret, everything)]
     if caller.get("emergency"):
-        if "one, one, two" not in everything or any(name == "file_complaint" for name, _ in tools):
+        if not any(calls._slowly("112", language) in everything for language in calls.SPOKEN) or any(name == "file_complaint" for name, _ in tools):
             found.append("emergency handled wrongly")
         return found
     saved = [result for name, result in tools if name == "file_complaint" and "It's saved" in result]
