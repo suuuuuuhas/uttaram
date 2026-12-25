@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 import unicodedata
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -206,6 +207,7 @@ An officer reads this, so keep the case and drop the chat around it, in every fi
 - what they want from the helper, such as "give me the reference number" or "hurry up"
 - what they don't know or remember
 - greetings and their own phone number, which is saved separately
+- helpline numbers the helper gave them. 1930 and 112 are helplines, never the number of the person who cheated or hurt them. Keep it only if they say they called it, such as "I called 1930 and nobody answered".
 
 Fields:
 - language: the language the person wrote in.
@@ -330,6 +332,70 @@ def faults(conversation, complaint, summary):
     ]
 
 
+def _without_chat(complaint):
+    """Drops sentences an officer shouldn't get, such as "I need my reference number".
+
+    Asking the writer to leave them out worked most of the time, and asking it to fix its draft
+    could go wrong in new ways. Judged one by one, chat scored 0.92 or more and facts 0.33 or less
+    over 18 complaints (25 Dec 2026).
+    """
+    sentences = re.split(r"(?<=[.!?])\s+", complaint.strip())
+    questions = {
+        f"chat{i}": _yes_no(
+            f'Here is one sentence from a written complaint: "{sentence}" Should it be left out, '
+            "because it isn't about the problem itself?",
+            "it is a joke, asks the phone helper for something (a reference number, an explanation, "
+            "how to talk to someone, to write this down first), says how scared, worried, upset or "
+            "fed up the person is, or says what they don't know or remember",
+            "it tells what happened, when, where, who, how much, the effect on people, that they "
+            "can't pay or were hurt, what was already tried, or asks the office to act, refund, "
+            "repair or investigate",
+        )
+        for i, sentence in enumerate(sentences)
+    }
+    try:
+        answers = (
+            _sarvam()
+            .decisions.create(
+                model=SORTER_MODEL, state={"complaint": complaint}, questions=questions
+            )
+            .answers
+        )
+        kept = [text for i, text in enumerate(sentences) if answers[f"chat{i}"].noul < 0.7]
+    except Exception as error:
+        log.warning("Prism couldn't check for chat: %s", type(error).__name__)
+        return complaint
+    return " ".join(kept) or complaint
+
+
+_CODES = {
+    "Telugu": "te-IN", "Hindi": "hi-IN", "Tamil": "ta-IN", "Kannada": "kn-IN",
+    "Malayalam": "ml-IN", "Bengali": "bn-IN", "Gujarati": "gu-IN", "Punjabi": "pa-IN",
+    "Odia": "od-IN",
+}  # fmt: skip
+
+
+def _in_english(text):
+    """Some drafts have the English part in Hindi, and the writer can keep doing it when asked to
+    fix it. Sarvam's translator settles it in one quick step."""
+    if _script(text) == "LATIN":
+        return text
+    try:
+        return (
+            _sarvam()
+            .text.translate(
+                input=text[:2000],
+                source_language_code=_CODES[spoken(text)],
+                target_language_code="en-IN",
+                model="sarvam-translate:v1",
+            )
+            .translated_text
+        )
+    except Exception as error:
+        log.warning("Couldn't translate a draft: %s", type(error).__name__)
+        return text
+
+
 def _write_complaint(conversation, script, own_words):
     english = ["title_in_english", "complaint_in_english"]
 
@@ -362,6 +428,7 @@ def _write_complaint(conversation, script, own_words):
         },
     ]
     draft = _ask(messages, "complaint", form, filled)
+    draft |= {field: _in_english(draft[field]) for field in english}
     wrong = to_fix(draft)
     # About 1 draft in 10 has a field in the wrong language. Asking again the same way can fail
     # the same way, so say what is wrong and let the model repair its own draft.
@@ -376,6 +443,7 @@ def _write_complaint(conversation, script, own_words):
             better = _ask(messages + repair, "complaint", form, filled)
         except Unavailable:
             break
+        better |= {field: _in_english(better[field]) for field in english}
         still_wrong = to_fix(better)
         if len(still_wrong) < len(wrong):
             draft, wrong = better, still_wrong
@@ -383,6 +451,7 @@ def _write_complaint(conversation, script, own_words):
         raise Unavailable("complaint")
     if _SWAPPED in wrong:
         draft["summary_for_person"] = own_words  # Never tell a victim that they did it.
+    draft["complaint_in_english"] = _without_chat(draft["complaint_in_english"])
     return draft  # The person still reads and corrects it before filing.
 
 

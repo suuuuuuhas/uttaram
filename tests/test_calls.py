@@ -200,7 +200,7 @@ def test_a_telugu_caller_gets_telugu_letters_and_never_telugu_digits(agent, fake
     assert "నైన్. జీరో. జీరో. జీరో. జీరో. తర్వాత వన్. టూ. త్రీ. ఫోర్. ఫైవ్" in check
     saved = agent("file", caller="", phone="9000012345")
     assert store.find(reference_in(saved, "Telugu"), "+919000012345")
-    spoken = (check + saved).replace("(నైన్, never తొమ్మిది)", "")  # the reminder itself
+    spoken = (check + saved).replace("(నైన్, ఎయిట్, వన్, never తొమ్మిది, ఎనిమిది, ఒకటి)", "")  # the reminder itself
     assert not any(word in spoken for word in ["తొమ్మిది", "సున్నా", "nine", "zero"])
 
 
@@ -251,6 +251,7 @@ def test_reading_back_the_phone_number_is_not_saving(agent, fake_ai):
     agent("tell", caller="", said="No water for three days")
     check = agent("file", caller="", phone="9000012345")
     assert "Nothing is saved yet and there is no complaint number yet" in check
+    assert "they'll get it the moment this one is right" in check  # words to say instead
 
 
 def test_questions_cannot_hold_up_saving_for_ever(agent, fake_ai):
@@ -258,6 +259,16 @@ def test_questions_cannot_hold_up_saving_for_ever(agent, fake_ai):
     agent("tell", caller="", said="No water for three days")
     replies = [agent("file", caller="", phone="9000012345", asked=f"What about {n}?") for n in range(9)]
     assert any("It's saved" in reply for reply in replies)
+
+
+@pytest.mark.parametrize(
+    "asked", ["What is my reference number?", "मेरा रेफरेंस नंबर क्या है?", "నా రిఫరెన్స్ నంబర్ ఏంటి?", "ரெஃபரன்ஸ் நம்பர் என்ன?"]
+)
+def test_asking_for_the_number_is_answered_by_saving(agent, fake_ai, asked):
+    fake_ai["write"]["question"] = ""
+    agent("tell", caller="", said="No water for three days")
+    assert "This is their own phone number" in agent("file", caller="", phone="9000012345", asked=asked)
+    assert "It's saved" in agent("file", caller="", phone="9000012345", asked=asked)
 
 
 def test_yes_is_not_a_question(agent, fake_ai):
@@ -328,7 +339,7 @@ def test_fraud_hears_1930_first_and_only_once(agent, fake_ai):
     warned = agent("tell", said="Someone took my money online")
     assert "one. nine. three. zero before anything else" in warned
     assert "How much" not in warned  # one thing at a time
-    assert "Don't say the number again" in warned and "you do the writing" in warned
+    assert "Don't say the number again" in warned and "let them go" in warned
     # "You write it" adds nothing new, but the call must still move on
     assert "How much was lost?" in agent("tell", said="Someone took my money online")
     then = agent("tell", said="I will call them after this")
@@ -367,8 +378,29 @@ def test_short_answers_keep_the_language_of_the_call(agent, fake_ai):
 
 
 def test_a_caller_who_says_an_otp_is_stopped(agent, fake_ai):
-    assert "never to share an OTP" in agent("tell", said="A man took money and my OTP is 482913")
-    assert "never to share an OTP" not in agent("tell", said="It was yesterday")
+    stopped = agent("tell", said="A man took money and my OTP is 482913")
+    assert "never to share it" in stopped and "482913" not in stopped
+    assert "never to share it" not in agent("tell", said="It was yesterday")
+
+
+def test_the_otp_reminder_comes_last_and_stays_for_the_whole_call(agent, fake_ai):
+    fake_ai["write"]["question"] = ""
+    for reply in [
+        agent("tell", caller="", said="A man took my money and my OTP is 482913"),
+        agent("tell", caller="", said="It was yesterday evening, by Google Pay"),
+        agent("file", caller="", phone="9000012345"),
+    ]:
+        assert reply.endswith('Just say "the OTP".') and "482913" not in reply
+    assert "the OTP" not in agent("tell", call_id="call-2", said="No water for three days")
+
+
+def test_a_crying_fraud_victim_hears_one_thing_at_a_time(agent, fake_ai):
+    fake_ai["sort"]["category"] = "cyber_fraud"
+    fake_ai["write"]["question"] = "How much was lost?"
+    first = agent("tell", said="A man took my money, my OTP was 482913, will I go to jail?")
+    assert "one. nine. three. zero" in first and "never to share it" not in first
+    assert "block the account" not in first and "no other advice in this turn" in first
+    assert "never to share it" in agent("tell", said="Please write it first, my OTP was 482913")
 
 
 def test_hidden_number_is_asked_for(agent, fake_ai):

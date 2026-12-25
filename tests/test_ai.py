@@ -63,7 +63,7 @@ def test_skips_details_already_told_or_already_asked(monkeypatch):
     found = {f"{what}{i}": Obj(noul=0.0) for i in range(len(details)) for what in ["told", "asked"]}
     found["told0"] = Obj(noul=0.9)
     found["asked1"] = Obj(noul=0.9)
-    faithful = {f"check{i}": Obj(noul=0.0) for i in range(3)}
+    faithful = {f"check{i}": Obj(noul=0.0) for i in range(len(ai._CHECKS))}
 
     class Sorted(FakeSarvam):
         def _decide(self, questions, **_):
@@ -230,3 +230,31 @@ def test_guidance_goes_inside_the_question():
 )
 def test_mixing_in_english_words_does_not_change_the_language(said, language):
     assert ai.spoken(said) == language
+
+
+def test_chat_is_taken_out_of_the_complaint(monkeypatch):
+    chatty = {**GOOD, "complaint_in_english": "There is no water. Tell me my number. Please repair it."}
+
+    class Judge(FakeSarvam):
+        def _decide(self, questions, **_):
+            chat = {key: "Tell me my number" in q["instructions"] for key, q in questions.items()}
+            return Obj(answers={key: Obj(noul=0.95 if found else 0.03) for key, found in chat.items()})
+
+    use(monkeypatch, Judge([chatty]))
+    draft = ai.write("నీళ్లు లేవు", [], "water", may_ask=False)
+    assert draft["complaint"] == "There is no water. Please repair it."
+
+
+def test_a_complaint_that_is_all_chat_is_kept(monkeypatch):
+    everything = FakeSarvam(decisions=[{"chat0": Obj(noul=0.99)}])
+    use(monkeypatch, everything)
+    assert ai._without_chat("I am very scared.") == "I am very scared."
+
+
+def test_a_draft_in_the_wrong_language_is_translated(monkeypatch):
+    in_telugu = {**GOOD, "complaint_in_english": "మూడు రోజులుగా నీళ్లు రావట్లేదు."}
+    sarvam = use(monkeypatch, FakeSarvam([in_telugu]))
+    asked = []
+    sarvam.text = Obj(translate=lambda **k: asked.append(k) or Obj(translated_text="No water for three days."))
+    assert ai.write("నీళ్లు లేవు", [], "water", may_ask=False)["complaint"] == "No water for three days."
+    assert asked[0]["source_language_code"] == "te-IN" and len(sarvam.sent) == 1  # no second draft
