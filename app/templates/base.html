@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&display=swap">
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
+<body{% block page %}{% endblock %}>
   <p class="demo">Demo project. Complaints are saved here only. Nothing is sent to the government.</p>
   <div class="box">
     <header class="top">
@@ -24,7 +24,7 @@
   <main>{% block main %}{% endblock %}</main>
   <footer>
     <p>In danger? Call <a href="tel:112">112</a>. Lost money to a fraud? Call <a href="tel:1930">1930</a> first.</p>
-    <p>Built with Sarvam 105B and Sarvam Prism for the Sarvam Year-End Hackathon.</p>
+    <p>Built with Sarvam Voice Agents, Sarvam 105B and Sarvam Prism for the Sarvam Year-End Hackathon. <a href="/office">Office desk</a></p>
   </footer>
   {% block script %}{% endblock %}
 </body>

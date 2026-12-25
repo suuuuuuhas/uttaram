@@ -90,6 +90,7 @@ async function next() {
   }
   draft = reply;
   address(reply.office);
+  if ($("call-back-line")) $("call-back-line").hidden = !reply.office.may_ring;
   const callFirst = urgent(reply.office.warning, reply.office.urgent);
   const lang = LANG[reply.language] || "en";
   if (reply.step === "question") {

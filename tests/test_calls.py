@@ -446,7 +446,7 @@ def test_notes_hide_secrets_and_are_cleared_after_filing(agent, fake_ai):
     agent("tell", said="A man asked and my OTP is 482913")
     assert "482913" not in str(store.notes("call-1"))
     agent("file")
-    assert set(store.notes("call-1")) == {"filed", "ending", "at"}
+    assert set(store.notes("call-1")) == {"filed", "ending", "at", "may_ring"}
 
 
 def test_where_to_complain_saves_nothing(agent, fake_ai):

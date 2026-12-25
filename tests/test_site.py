@@ -20,7 +20,7 @@ def site():
         yield client
 
 
-@pytest.mark.parametrize("page", ["/", "/track"])
+@pytest.mark.parametrize("page", ["/", "/track", "/office"])
 def test_every_page_says_it_is_a_demo(site, page):
     reply = site.get(page)
     assert reply.status_code == 200
@@ -30,7 +30,7 @@ def test_every_page_says_it_is_a_demo(site, page):
 
 def test_the_name_lives_in_one_place(site, monkeypatch):
     monkeypatch.setitem(main.pages.env.globals, "app_name", "Another Name")
-    for page in ["/", "/track"]:
+    for page in ["/", "/track", "/office"]:
         assert "Uttaram" not in site.get(page).text
     for file in main.HERE.rglob("*.*"):
         if file.suffix in {".py", ".html", ".js", ".css", ".yaml"} and file.name != "settings.py":

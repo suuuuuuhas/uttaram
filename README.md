@@ -30,7 +30,8 @@ It covers 25 kinds of problem, from local (water, roads, ration) to national (PF
 |---|---|
 | Phone calls: describe a problem, file it, check an old one, ask where to complain | Working |
 | Website: write, file and track a complaint | Working |
-| Officer page and call backs when a complaint moves | Being built |
+| Officer page: read a complaint, move it on, leave a note | Working, opens with a password |
+| Call backs: the agent rings you when your complaint moves | Built and practised, being switched on |
 | WhatsApp text and voice notes | Planned |
 
 Phone calls come first, because an ordinary call needs no app, typing or internet.
@@ -45,6 +46,10 @@ Phone calls come first, because an ordinary call needs no app, typing or interne
 4. It tells you which real office to go to.
 
 If you're scared, it comforts you first. If you're only teasing it, it teases back.
+
+## How a call back goes
+
+An officer moves your complaint on, and if you asked for it, the agent rings you with the news. A family member might pick up, so the agent isn't told what the complaint is about. You say what you had complained about, our site checks that it matches, and only then does the agent get the news. In an earlier version it was simply told to keep quiet, and in a practice call it told someone else about a rejected PF claim.
 
 ## How it uses Sarvam
 
@@ -70,6 +75,8 @@ If Sarvam 105B is down, Gemini can take over the writing. This only happens when
 - **Someone who may be thinking of ending their life** is pointed to Tele MANAS (14416), and the complaint waits.
 - **OTPs, PINs, Aadhaar, card and account numbers** are hidden before the text reaches the AI or the database.
 - **Looking up a complaint** needs both the reference and the phone number it was filed with.
+- **Call backs** go only to people who said yes, between 9 AM and 9 PM, with a daily limit. Harassment complaints are never rung about.
+- **Officers** see the last four digits of a phone number, never the rest.
 - **Nothing is filed** until the person has read it and agreed.
 
 ## Run it on your computer
@@ -99,9 +106,10 @@ On a Mac or Linux, use `source .venv/bin/activate` and `cp` in place of the seco
 pytest
 python tests/try_samples.py
 python tests/try_calls.py
+python tests/try_rings.py
 ```
 
-`pytest` uses fake AI replies, so it is free. `try_samples.py` sends real-sounding complaints in Telugu, Hindi and English through the real models, and reports any that went to the wrong office, lost a fact or gained one. `try_calls.py` has one AI play eleven callers (angry, frightened, confused, joking) against the real phone instructions, and scores how human each reply sounds.
+`pytest` uses fake AI replies, so it is free. `try_samples.py` sends real-sounding complaints in Telugu, Hindi and English through the real models, and reports any that went to the wrong office, lost a fact or gained one. `try_calls.py` has one AI play eleven callers (angry, frightened, confused, joking) against the real phone instructions, and scores how human each reply sounds. `try_rings.py` does the same for call backs, including someone else picking up, and reports anything that leaked.
 
 ## Where things are
 
@@ -109,6 +117,8 @@ python tests/try_calls.py
 |---|---|
 | `agent/instructions.md` | What the phone agent is told |
 | `app/calls.py` | What the phone agent does at each step |
+| `app/office.py` | The officer page |
+| `app/ring.py`, `agent/call_back.md` | Call backs, and what the agent that makes them is told |
 | `app/intake.py` | The one path every complaint takes |
 | `app/ai.py` | All AI calls |
 | `app/directory.yaml` | Offices, helplines and official links |

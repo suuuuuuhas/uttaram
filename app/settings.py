@@ -36,6 +36,14 @@ APP_SECRET = _get("APP_SECRET") or secrets.token_hex(16)
 # The phone agent's password. Worked out from APP_SECRET, so there is one secret fewer to set up.
 CALL_TOKEN = hashlib.sha256(f"phone-agent:{APP_SECRET}".encode()).hexdigest()
 ON_VERCEL = bool(_get("VERCEL"))
+# Opens the office desk. Without one, the desk stays closed.
+OFFICE_PASSWORD = _get("OFFICE_PASSWORD")
+# Call backs stay off until both are set. The route is where the call-back agent lives in Sarvam:
+# org/workspace/agent/version/connection
+VOICE_AGENTS_KEY = _get("VOICE_AGENTS_KEY")
+CALL_BACK_ROUTE = _get("CALL_BACK_ROUTE")
+CALL_BACKS_ON = bool(VOICE_AGENTS_KEY and CALL_BACK_ROUTE and PHONE_NUMBER)
+SITE_ADDRESS = _get("VERCEL_PROJECT_PRODUCTION_URL")  # Vercel fills this in
 
 MAX_QUESTIONS = 3
 MAX_TURNS = 8  # questions plus corrections in one phone call
@@ -45,6 +53,11 @@ MAX_TEXT = 3000
 ASSISTS_PER_VISITOR_PER_HOUR = 30
 ASSISTS_PER_DAY = 600
 LOOKUPS_PER_HOUR = 10
+PASSWORD_TRIES_PER_HOUR = 8
+DESK_HOURS = 12  # how long an officer stays signed in
+CALL_BACK_HOURS = (9, 21)  # India time. Nobody is rung early or late
+CALL_BACKS_PER_DAY = 20
+CALL_BACKS_PER_NUMBER = 3  # in a day
 TURNS_PER_CALL = 60  # one sentence can arrive in several growing pieces
 SAME_BREATH_SECONDS = 3.5  # too soon to have heard a question and answered it
 ANSWERS_PER_CALL = 3  # questions answered while saving, so the call still gets there

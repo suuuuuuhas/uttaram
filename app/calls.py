@@ -55,7 +55,7 @@ class Call(BaseModel):
         return "" if value is None else str(value)[: settings.MAX_TEXT]
 
 
-def _result(work, call):
+def result(work, call):
     """The agent must always get something it can say, so problems become words too."""
     if not call.call_id.strip():
         # Without an ID, two callers could end up in each other's notes.
@@ -146,7 +146,7 @@ def _without_number(text, number):
     return " ".join(kept) or text
 
 
-def _next_step(office, language):
+def next_step(office, language):
     """The one official step to say out loud. The rest is only for callers who ask."""
     if office["helpline"]:
         return f"call {office['department']} on {_slowly(office['helpline'], language)}"
@@ -219,7 +219,7 @@ def start(call: Call | None = None):
 
 @router.post("/tell")
 def tell(call: Call):
-    return _result(_tell, call)
+    return result(_tell, call)
 
 
 # It once told the story from memory and read the caller's OTP out loud, twice. The reminder comes
@@ -380,17 +380,25 @@ def _answer(call, notes):
     )
 
 
+def _yes(answer):
+    return answer.strip().lower() in {"true", "yes", "1"}
+
+
 @router.post("/file")
 def file(call: Call):
-    return _result(_file, call)
+    return result(_file, call)
 
 
 def _file(call):
     notes = store.notes(call.call_id) or {}
     if notes.get("filed"):
         # Asked again at once means the line stuttered. Later means the caller has the number.
-        stutter = time.time() - notes["at"] < settings.SAME_BREATH_SECONDS
-        return notes["filed"] if stutter else notes["ending"]
+        if time.time() - notes["at"] < settings.SAME_BREATH_SECONDS:
+            return notes["filed"]
+        if notes.get("may_ring") and _yes(call.call_back):
+            store.wants_call_back(call.call_id)
+            return f"They want a call, so say you'll ring them. {notes['ending']}"
+        return notes["ending"]
     if not notes.get("draft"):
         return "Nothing is ready to save yet. Ask what happened, then use tell_problem."
     number = clean_phone(call.caller) or clean_phone(call.phone)
@@ -420,7 +428,7 @@ def _file(call):
                 "right. If yes, use file_complaint with it again. If not, get the right one."
                 f"{_SECRET if notes.get('secret') else ''}"
             )
-    call_back = call.call_back.strip().lower() in {"true", "yes", "1"}
+    call_back = _yes(call.call_back)
     notes["draft"]["complaint"] = _without_number(notes["draft"]["complaint"], number)
     saved = intake.file(
         **notes["draft"],
@@ -431,29 +439,39 @@ def _file(call):
     )
     office = saved["office"]
     speak = _speak(notes["language"], numbers=True)
+    may_ring = settings.CALL_BACKS_ON and office["may_ring"] and not call_back
+    offer = (
+        "Once they have it, ask in a few words if you should ring them when something changes. Then "
+        if may_ring
+        else "Once they have it, "
+    )
+    with_answer = ", with call_back true or false," if may_ring else ""
     result = (
         f"{speak}It's saved. One short, happy turn: a word or two that it's done, then their "
         "complaint number (call it that) to write down, copying these words exactly: "
         f"\"{_slowly(saved['reference'], notes['language'])}.\" Then ask if they got it. Say "
         "nothing else and wait. Say it again only if they want. "
-        "Once they have it, use file_complaint one more time to learn how to end the call."
+        f"{offer}use file_complaint one more time{with_answer} to learn how to end the call."
     )
     ending = (
         f"{speak}End the call in one breath, twenty words or so, all of it in {notes['language']}. "
-        f"For the real thing they should {_next_step(office, notes['language'])}, because this was "
+        f"For the real thing they should {next_step(office, notes['language'])}, because this was "
         "only our demo and it hasn't gone to the government. Say that like a friend's tip, not a "
         "notice. Never say everything will be fine. Then bye, with a few words about their own problem, not a stock line. Don't add "
         "hours, other numbers or advice, and don't ask if there is anything else. Only if they ask "
         f"for more, you may use this: {_where(office, notes['language'])}"
     )
     # What they said is no longer needed here.
-    store.note(call.call_id, {"filed": result, "ending": ending, "at": time.time()})
+    store.note(
+        call.call_id,
+        {"filed": result, "ending": ending, "at": time.time(), "may_ring": may_ring},
+    )
     return result
 
 
 @router.post("/check")
 def check(call: Call):
-    return _result(_check, call)
+    return result(_check, call)
 
 
 def _check(call):
@@ -469,7 +487,7 @@ def _check(call):
 
 @router.post("/where")
 def where(call: Call):
-    return _result(_place, call)
+    return result(_place, call)
 
 
 def _place(call):
@@ -484,7 +502,7 @@ def _place(call):
     office = directory.office(found["category"], call.state)
     language = ai.spoken(said)
     return (
-        f"{_speak(language)}In one easy sentence, tell them they can {_next_step(office, language)}. "
+        f"{_speak(language)}In one easy sentence, tell them they can {next_step(office, language)}. "
         "Then offer to write the complaint with them right now. "
         f"Only if they ask for more, you may use this: {_where(office, language)}"
     )

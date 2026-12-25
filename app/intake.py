@@ -63,7 +63,7 @@ def file(
         urgency=urgency if urgency in ai.URGENCY else "normal",
         title=mask(title.strip())[:140] or directory.categories()[category]["name"],
         complaint=complaint,
-        call_back=call_back,
+        call_back=call_back and directory.may_ring(category),
         source_id=source_id,
     )
     return {

@@ -126,6 +126,21 @@ _CRISIS = _yes_no(
 )
 
 
+def same_complaint(said, title, complaint):
+    """Is this the person who complained? They only have to say roughly what it was about."""
+    question = _yes_no(
+        "Someone answered the phone and was asked what their complaint was about. Do they know?",
+        "they name the same problem in any language, even in two or three words",
+        "they talk about a different problem, ask what it is about, only say yes or that they "
+        "complained, guess several things, or don't know",
+    )
+    state = {"what they said": said, "the complaint": f"{title}. {complaint}"}
+    reply = _sarvam().decisions.create(
+        model=SORTER_MODEL, state=state, questions={"same": question}
+    )
+    return reply.answers["same"].noul > 0.6
+
+
 def sort(text):
     """Picks the category and urgency, and spots emergencies and people in despair."""
     options = {key: entry["when"] for key, entry in directory.categories().items()}

@@ -3,7 +3,8 @@
 <div class="hero">
   <h1>Say what went wrong. We’ll write the complaint.</h1>
   <p>Use Telugu, Hindi, English or a mix. You get a clear complaint, the right office and its official number.</p>
-  {% if phone_number %}<p class="call">Or call <a href="tel:{{ phone_number }}">{{ phone_number }}</a></p>{% endif %}
+  {% if phone_number %}<p class="call">Or just call <a href="tel:{{ phone_number }}">{{ phone_shown }}</a></p>
+  <p class="after-call">An AI answers, day and night. Talk to it in Telugu, Hindi, English, Tamil, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi or Odia.</p>{% endif %}
 </div>
 {% endblock %}
 
@@ -45,7 +46,7 @@
       <label for="phone">Your mobile number</label>
       <input id="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" required>
       <label class="tick"><input id="agreed" type="checkbox" required> Save this complaint with my number, so I can track it here.</label>
-      {% if phone_number %}<label class="tick"><input id="call_back" type="checkbox"> Call me when its status changes.</label>{% endif %}
+      {% if call_backs %}<label class="tick" id="call-back-line"><input id="call_back" type="checkbox"> Call me when its status changes.</label>{% endif %}
       <div class="actions">
         <button class="main" type="submit">File in this demo</button>
         <button class="plain" type="button" id="restart">Start again</button>

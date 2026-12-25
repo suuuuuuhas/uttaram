@@ -33,3 +33,10 @@ CREATE TABLE IF NOT EXISTS calls (
     notes      TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS rings (
+    id           TEXT PRIMARY KEY,
+    update_id    TEXT NOT NULL REFERENCES updates (id) ON DELETE CASCADE,
+    result       TEXT NOT NULL,
+    created_at   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS rings_by_update ON rings (update_id);

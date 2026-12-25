@@ -1,7 +1,7 @@
 """The website, and the addresses its pages call."""
 
-import hashlib
 import logging
+import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
-from . import ai, calls, directory, intake, settings, store
+from . import ai, calls, directory, intake, office, ring, settings, store, visitors
 
 log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
@@ -31,9 +31,17 @@ async def lifespan(_):
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(calls.router)
+app.include_router(office.router)
+app.include_router(ring.router)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 pages = Jinja2Templates(directory=HERE / "templates")
-pages.env.globals.update(app_name=settings.APP_NAME, phone_number=settings.PHONE_NUMBER)
+pages.env.globals.update(
+    app_name=settings.APP_NAME,
+    phone_number=settings.PHONE_NUMBER,
+    # +91 80000 12345 is easier to read and dial than +918000012345
+    phone_shown=re.sub(r"^\+91(\d{5})(\d{5})$", r"+91 \1 \2", settings.PHONE_NUMBER),
+    call_backs=settings.CALL_BACKS_ON,
+)
 
 
 @app.middleware("http")
@@ -73,14 +81,6 @@ async def on_no_database(_, __):
     return _error(503, "This demo can't save complaints yet. Its database isn't connected.")
 
 
-def _limit(request, what, limit):
-    """Counts a visitor by a scrambled form of their address. The address itself isn't kept."""
-    address = request.headers.get("x-real-ip") or (request.client.host if request.client else "")
-    visitor = hashlib.sha256(f"{settings.APP_SECRET}{address}".encode()).hexdigest()[:16]
-    if not store.allow(f"{what}:{visitor}", limit):
-        raise intake.Problem("That's a lot of tries. Please wait an hour and try again.")
-
-
 @app.get("/")
 def home(request: Request):
     return pages.TemplateResponse(request, "home.html", {"categories": directory.categories()})
@@ -89,6 +89,22 @@ def home(request: Request):
 @app.get("/track")
 def track_page(request: Request):
     return pages.TemplateResponse(request, "track.html")
+
+
+@app.get("/office")
+def office_page(request: Request):
+    return pages.TemplateResponse(
+        request,
+        "office.html",
+        {"signed_in": office.signed_in(request), "closed": not settings.OFFICE_PASSWORD},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.post("/api/rang")
+def rang(result: dict):
+    """Sarvam says how a call back went. Results without our proof are ignored."""
+    return {"ok": ring.rang(result)}
 
 
 @app.get("/health")
@@ -108,7 +124,7 @@ class Said(BaseModel):
 
 @app.post("/api/assist")
 def assist(said: Said, request: Request):
-    _limit(request, "assist", settings.ASSISTS_PER_VISITOR_PER_HOUR)
+    visitors.limit(request, "assist", settings.ASSISTS_PER_VISITOR_PER_HOUR)
     if not store.allow("assist:everyone", settings.ASSISTS_PER_DAY, hours=24):
         raise intake.Problem("This demo has reached its limit for today. Please come back tomorrow.")
     return intake.assist(said.problem, [a.model_dump() for a in said.answers])
@@ -130,7 +146,7 @@ class Complaint(BaseModel):
 def file_complaint(complaint: Complaint, request: Request):
     if not complaint.agreed:
         raise intake.Problem("Please tick the box to agree before filing.")
-    _limit(request, "file", settings.LOOKUPS_PER_HOUR)
+    visitors.limit(request, "file", settings.LOOKUPS_PER_HOUR)
     return intake.file(**complaint.model_dump(exclude={"agreed"}), channel="website")
 
 
@@ -141,5 +157,5 @@ class Lookup(BaseModel):
 
 @app.post("/api/track")
 def track(lookup: Lookup, request: Request):
-    _limit(request, "track", settings.LOOKUPS_PER_HOUR)
+    visitors.limit(request, "track", settings.LOOKUPS_PER_HOUR)
     return intake.track(lookup.reference, lookup.phone)

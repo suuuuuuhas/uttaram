@@ -115,6 +115,97 @@ def find(reference, phone):
         return found
 
 
+def pile(status=""):
+    """The newest 100 complaints for the office desk, and how many have each status."""
+    fields = ["id", "reference", "title", "category", "state", "urgency", "status", "call_back", "created_at"]  # fmt: skip
+    where, values = ("WHERE status = ?", [status]) if status else ("", [])
+    with _open() as run:
+        rows = run(
+            f"SELECT {', '.join(fields)} FROM complaints {where} ORDER BY created_at DESC LIMIT 100",
+            values,
+        ).fetchall()
+        counts = dict(run("SELECT status, COUNT(*) FROM complaints GROUP BY status").fetchall())
+    return {
+        "letters": [dict(zip(fields, row)) for row in rows],
+        "counts": {name: counts.get(name, 0) for name in STATUSES},
+    }
+
+
+def letter(complaint_id):
+    """One complaint with its history and what happened to each call back. For the office only."""
+    with _open() as run:
+        found = _complaint(
+            run(
+                f"SELECT {', '.join(_FIELDS)} FROM complaints WHERE id = ?", [complaint_id]
+            ).fetchone()
+        )
+        if found:
+            rows = run(
+                "SELECT id, status, note, created_at FROM updates WHERE complaint_id = ? "
+                "ORDER BY created_at",
+                [complaint_id],
+            ).fetchall()
+            found["updates"] = [dict(zip(["id", "status", "note", "at"], row)) for row in rows]
+            for update in found["updates"]:
+                rings = run(
+                    "SELECT result FROM rings WHERE update_id = ? ORDER BY created_at", [update["id"]]
+                ).fetchall()
+                update["ring"] = rings[-1][0] if rings else ""
+        return found
+
+
+def change(complaint_id, status, note):
+    """Moves a complaint on and keeps the step in its history."""
+    with _open() as run:
+        run("UPDATE complaints SET status = ? WHERE id = ?", [status, complaint_id])
+        run(
+            "INSERT INTO updates (id, complaint_id, status, note, created_at) VALUES (?, ?, ?, ?, ?)",
+            [str(uuid.uuid4()), complaint_id, status, note, _now()],
+        )
+
+
+def wants_call_back(source_id):
+    """The caller said yes to being rung, after their complaint was already saved."""
+    with _open() as run:
+        run("UPDATE complaints SET call_back = 1 WHERE source_id = ?", [source_id])
+
+
+def start_ring(update_id, tries=2):
+    """Claims one call about this update, or None. Pressing twice can't ring someone twice."""
+    while_ago = (datetime.now(timezone.utc) - timedelta(minutes=10)).isoformat(timespec="microseconds")
+    with _open() as run:
+        rings = run(
+            "SELECT result, created_at FROM rings WHERE update_id = ?", [update_id]
+        ).fetchall()
+        busy = any(r == "answered" or (r == "ringing" and at > while_ago) for r, at in rings)
+        if busy or len(rings) >= tries:
+            return None
+        # The try's number is part of the key, so two presses at once claim the same one.
+        ring_id = f"{update_id}:{len(rings)}"
+        claimed = run(
+            "INSERT INTO rings (id, update_id, result, created_at) VALUES (?, ?, 'ringing', ?) "
+            "ON CONFLICT DO NOTHING RETURNING id",
+            [ring_id, update_id, _now()],
+        ).fetchone()
+        return ring_id if claimed else None
+
+
+def rung_about(ring_id):
+    """The complaint behind a call back that is going on now."""
+    with _open() as run:
+        row = run(
+            "SELECT updates.complaint_id FROM rings JOIN updates ON updates.id = rings.update_id "
+            "WHERE rings.id = ? AND rings.result = 'ringing'",
+            [ring_id],
+        ).fetchone()
+    return letter(row[0]) if row else None
+
+
+def end_ring(ring_id, result):
+    with _open() as run:
+        run("UPDATE rings SET result = ? WHERE id = ?", [result, ring_id])
+
+
 def wake():
     """Neon sleeps when nobody uses it. This makes the first real request quick."""
     with _open() as run:

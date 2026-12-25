@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Sorting desk | {{ app_name }}{% endblock %}
+{% block page %}{% if signed_in %} class="at-desk"{% endif %}{% endblock %}
+{% block nav %}<a href="/">Write a complaint</a>{% if signed_in %} <button type="button" class="leave" id="leave">Leave the desk</button>{% endif %}{% endblock %}
+{% block hero %}
+<div class="hero desk-hero">
+  <h1>Sorting desk</h1>
+  {% if signed_in %}
+  <div class="trays" id="trays" role="group" aria-label="Show complaints by status"></div>
+  {% else %}
+  <p>Where an officer opens each complaint, moves it on, and has us ring the person who wrote it.</p>
+  {% endif %}
+</div>
+{% endblock %}
+{% block main %}
+{% if signed_in %}
+<div class="desk">
+  <section aria-labelledby="pile-title">
+    <h2 id="pile-title">All complaints</h2>
+    <ul id="pile" class="pile"></ul>
+    <p id="empty" class="empty" hidden></p>
+  </section>
+  <p id="hint" class="hint">Open a complaint to read it and move it on.</p>
+  <article class="letter single" id="letter" hidden tabindex="-1" aria-labelledby="title">
+    <div class="page">
+      <div class="fold">
+        <h2 id="title"></h2>
+        <p id="facts"></p>
+        <p id="text" class="summary"></p>
+      </div>
+      <div class="fold">
+        <h3>What has happened</h3>
+        <ol id="updates" class="updates"></ol>
+        <p id="about-ringing"></p>
+        <button class="main" type="button" id="ring" hidden>Ring them</button>
+      </div>
+      <form id="change" class="fold">
+        <fieldset id="choices"><legend>Move it to</legend></fieldset>
+        <label for="note">Note for the person, in a sentence</label>
+        <textarea id="note" class="ruled" rows="2" maxlength="400"></textarea>
+        <label class="tick" id="ring-line"><input id="ring-too" type="checkbox" checked> Ring them and tell them this.</label>
+        <button class="main" type="submit">Save</button>
+      </form>
+      <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+    </div>
+  </article>
+</div>
+{% else %}
+<article class="letter single">
+  <div class="page">
+    {% if closed %}
+    <div class="fold"><h2>The desk is closed</h2><p>It opens once this site has an <code>OFFICE_PASSWORD</code>.</p></div>
+    {% else %}
+    <form id="enter" class="fold">
+      <label for="password">Office password</label>
+      <input id="password" class="digits" type="password" autocomplete="current-password" maxlength="200" required>
+      <button class="main" type="submit">Open the desk</button>
+    </form>
+    {% endif %}
+    <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+  </div>
+</article>
+{% endif %}
+{% endblock %}
+{% block script %}<script src="/static/office.js" defer></script>{% endblock %}

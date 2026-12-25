@@ -285,6 +285,7 @@ categories:
 
   women_safety:
     name: Harassment of women
+    never_ring: true  # the person who picks up could be the one she is complaining about
     when: Harassment, domestic violence, dowry, stalking or workplace harassment of a woman, with no immediate danger
     department: National Commission for Women
     helpline: "14490"

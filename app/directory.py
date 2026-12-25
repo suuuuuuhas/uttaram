@@ -29,6 +29,10 @@ def crisis(language="English"):
     return {"number": found["number"], "message": _in(language, found["message"])}
 
 
+def may_ring(category):
+    return not categories()[category].get("never_ring")
+
+
 def office(category, state="", language="English"):
     """Everything a person needs to complain officially about this kind of problem."""
     entry = categories()[category]
@@ -43,6 +47,7 @@ def office(category, state="", language="English"):
         "helpline_note": entry.get("helpline_note", "") if has_helpline else "",
         "link": entry["link"],
         "first_step": entry["first_step"],
+        "may_ring": may_ring(category),
         "urgent": entry.get("urgent", ""),  # the number to call before anything else
         "warning": _in(language, entry["warning"]) if entry.get("urgent") else "",
         "state_portal": {
