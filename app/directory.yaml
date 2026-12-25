@@ -18,7 +18,7 @@ categories:
     helpline_note: 8 AM to 8 PM, except national holidays. WhatsApp 8800001915.
     link: https://consumerhelpline.gov.in
     first_step: Complain to the seller first and keep the order number and bill.
-    ask: [company or shop name, what was bought and when, amount paid, what the seller said]
+    ask: [company or shop name, what was bought and when, amount paid, whether the seller has been told]
     source: https://consumerhelpline.gov.in/public/contact
 
   bank_upi:
@@ -96,7 +96,7 @@ categories:
     helpline: "1947"
     link: https://myaadhaar.uidai.gov.in/file-complaint
     first_step: Keep the enrolment slip. Never share the Aadhaar number on a call.
-    ask: [what the problem is, enrolment centre and date, what reply was given]
+    ask: [what the problem is, enrolment centre and date, whether the Aadhaar centre has been told]
     source: https://uidai.gov.in/en/crm-division
 
   passport:
@@ -125,7 +125,7 @@ categories:
     department: AirSewa, Ministry of Civil Aviation
     link: https://airsewa.gov.in
     first_step: Complain to the airline first and keep the booking number.
-    ask: [airline, flight number and date, what the problem is, what the airline said]
+    ask: [airline, flight number and date, what the problem is, whether the airline has been told]
     source: https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=1895740
 
   highways:
