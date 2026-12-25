@@ -141,8 +141,22 @@ def news(call: Picked):
     return calls.result(_news, call)
 
 
+# Made up, so the agent can be tried in Sarvam's chat without touching anyone's real complaint.
+_PRACTICE = {
+    "reference": "123456",
+    "title": "No water in twenty homes",
+    "complaint": "There has been no water in twenty houses in Ganesh Nagar, Karimnagar, for five days.",
+    "category": "water",
+    "state": "Telangana",
+    "language": "Telugu",
+    "status": "With the department",
+    "updates": [{"note": "A water tanker will come on Saturday morning."}],
+}
+
+
 def _news(call):
-    complaint = store.rung_about(call.ring.strip())
+    practising = call.ring.strip() == "practice"
+    complaint = _PRACTICE if practising else store.rung_about(call.ring.strip())
     if not complaint:
         return "Say sorry for the trouble, there is no news after all, and say bye."
     speak = f"Speak {_language(complaint)}. "

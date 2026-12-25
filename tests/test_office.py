@@ -178,6 +178,12 @@ def test_someone_else_in_the_house_learns_nothing(picked_up):
     assert "wrong person" in reply and "bye" in reply
 
 
+def test_the_practice_complaint_is_guarded_the_same_way(picked_up):
+    reply = picked_up("who is this?", call_id="chat-1", ring_id="practice")
+    assert "tanker" not in reply and "It's them" not in reply
+    assert "tanker" in picked_up("no water in our street", call_id="chat-1", ring_id="practice")
+
+
 def test_strangers_cannot_ask_for_the_news(picked_up, desk):
     assert picked_up("water", token="wrong") == 401
     assert "no news after all" in picked_up("water", ring_id="made-up:0")
