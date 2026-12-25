@@ -1,0 +1,104 @@
+/* A red letter box, and a pale blue inland letter coming out of its slot. */
+:root {
+  --box: #c4161c;
+  --slot: #4a0508;
+  --paper: #d5e6f0;
+  --ink: #17265c;
+  --rule: #86a9c1;
+  --white: #fff;
+  --side: clamp(1rem, 5vw, 4rem);
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body {
+  background: var(--white);
+  color: var(--ink);
+  font: 400 1.125rem/1.55 "Anek Latin", "Anek Devanagari", "Anek Telugu", "Nirmala UI", sans-serif;
+}
+a { color: inherit; text-underline-offset: 0.2em; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.demo { background: var(--ink); color: var(--white); padding: 0.4rem var(--side); font-size: 1rem; }
+
+/* The letter box */
+.box { background: var(--box); color: var(--white); padding: 0 var(--side); }
+.box :focus-visible { outline-color: var(--white); }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 1.25rem 0; }
+.name { font-size: 1.5rem; font-weight: 700; text-decoration: none; }
+.hero { max-width: 62rem; padding: clamp(1.5rem, 5vw, 3.5rem) 0 clamp(1.75rem, 4vw, 3rem); }
+h1 { font-size: clamp(2.6rem, 8vw, 5.5rem); font-stretch: 78%; font-weight: 750; line-height: 0.98; letter-spacing: -0.01em; text-wrap: balance; }
+.hero p { margin-top: 1.1rem; max-width: 38rem; font-size: 1.25rem; line-height: 1.45; }
+.hero .call { font-weight: 650; font-size: 1.6rem; }
+.slot { height: 1.1rem; margin: 0 -0.75rem; border-radius: 0.55rem; background: var(--slot); transform: translateY(50%); }
+
+/* The letter */
+main { margin-top: -1px; padding: 0 var(--side); background: linear-gradient(var(--box) 5rem, var(--white) 5rem); }
+.letter {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr);
+  background: linear-gradient(rgb(23 38 92 / 0.28), transparent 1.4rem) var(--paper);
+}
+.letter.single { grid-template-columns: minmax(0, 40rem); }
+.fold { padding: clamp(1.5rem, 4vw, 2.75rem); }
+.fold ~ .fold { border-top: 2px dashed var(--rule); }
+.fold > * + * { margin-top: 1rem; }
+label, h2 { display: block; font-weight: 650; }
+h2 { font-size: 1.75rem; line-height: 1.2; font-stretch: 88%; }
+#tell > label, #question { font-size: 1.5rem; line-height: 1.3; }
+
+.ruled {
+  width: 100%; border: 0; border-radius: 0; resize: vertical; padding: 0; line-height: 2.25rem;
+  background: repeating-linear-gradient(transparent 0 calc(2.25rem - 1px), var(--rule) calc(2.25rem - 1px) 2.25rem) local;
+}
+input[type="tel"], .digits { width: min(100%, 18rem); padding: 0.55rem 0.75rem; border: 2px solid var(--ink); border-radius: 0; background: var(--white); font-size: 1.25rem; }
+.tick { display: flex; gap: 0.65rem; align-items: flex-start; font-weight: 400; }
+.tick input { width: 1.35rem; height: 1.35rem; margin-top: 0.15rem; accent-color: var(--ink); flex: none; }
+
+.main { border: 0; background: var(--ink); color: var(--white); padding: 0.8rem 1.5rem; font-weight: 650; font-size: 1.2rem; cursor: pointer; }
+.main:hover { background: #0d1740; }
+.main:disabled { background: #5b6891; cursor: progress; }
+a.main { display: inline-block; text-decoration: none; }
+.plain { border: 0; background: none; padding: 0.8rem 0.25rem; text-decoration: underline; cursor: pointer; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; }
+.examples { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: baseline; }
+.example { border: 0; background: none; padding: 0.25rem 0; text-align: left; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+.small { font-size: 1rem; }
+.summary { white-space: pre-line; }
+.notice { margin: 0 clamp(1.5rem, 4vw, 2.75rem) 2rem; padding: 0.9rem 1.1rem; background: var(--white); border-left: 6px solid var(--box); font-weight: 600; }
+/* Fraud and emergencies: the number to call comes before anything else */
+.urgent { background: var(--box); color: var(--white); font-weight: 650; font-size: 1.3rem; }
+.urgent .main { background: var(--white); color: var(--ink); }
+.urgent :focus-visible { outline-color: var(--white); }
+#steps { padding-left: 1.25rem; display: grid; gap: 0.6rem; }
+
+/* The address side: filled in once the right office is known */
+.address { padding: clamp(1.5rem, 4vw, 2.75rem); border-left: 2px dashed var(--rule); align-self: stretch; }
+.to { font-size: 1.5rem; font-weight: 650; }
+.line { min-height: 2.6rem; padding: 0.6rem 0 0.2rem; border-bottom: 1px solid var(--ink); line-height: 1.35; clip-path: inset(0); }
+.line.written { animation: write 0.6s ease-out; }
+#to-name { font-weight: 650; font-size: 1.25rem; }
+.pin-label { margin-top: 2rem; font-weight: 650; }
+.pin { display: flex; margin-top: 0.4rem; }
+.pin i { width: 2.6rem; height: 3rem; border: 2px solid var(--ink); background: var(--white); font: 700 1.75rem/2.75rem "Anek Latin", sans-serif; text-align: center; }
+.pin i + i { border-left: 0; }
+@keyframes write { from { clip-path: inset(0 100% 0 0); } }
+
+.updates { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+.updates strong { display: block; }
+
+/* The list of offices */
+.offices { padding: clamp(3rem, 8vw, 6rem) 0 3rem; }
+.offices h2 { font-size: clamp(2rem, 5vw, 3rem); font-stretch: 78%; font-weight: 750; }
+.offices > p { margin-top: 0.5rem; }
+.offices dl { margin-top: 2rem; columns: 24rem 2; column-gap: 4rem; }
+.offices dl div { break-inside: avoid; padding-bottom: 1.35rem; }
+.offices dt { font-weight: 650; }
+.number { font-weight: 650; white-space: nowrap; margin-left: 0.35rem; }
+
+footer { padding: 2rem var(--side) 3rem; border-top: 2px solid var(--ink); }
+
+@media (max-width: 52rem) {
+  .letter { grid-template-columns: minmax(0, 1fr); }
+  .address { border-left: 0; border-top: 2px dashed var(--rule); }
+}
+@media (prefers-reduced-motion: reduce) { .line.written { animation: none; } }

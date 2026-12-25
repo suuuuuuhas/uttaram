@@ -1,0 +1,153 @@
+import json
+from types import SimpleNamespace as Obj
+
+import httpx
+import pytest
+
+from app import ai, directory, settings
+
+GOOD = {
+    "title_in_english": "No water",
+    "complaint_in_english": "There is no water in Reddy Colony.",
+    "summary_for_person": "మీకు నీళ్లు రావడం లేదు.",
+    "state": "Telangana",
+    "language": "Telugu",
+}
+
+
+class FakeSarvam:
+    """Hands out prepared replies. An exception in the list is raised instead."""
+
+    def __init__(self, drafts=(), questions=(), decisions=()):
+        self.drafts, self.questions, self.answers = list(drafts), list(questions), list(decisions)
+        self.sent = []
+        self.chat = Obj(completions_v2=self._chat)
+        self.decisions = Obj(create=self._decide)
+
+    def _next(self, replies):
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    def _chat(self, messages, response_format, **_):
+        name = response_format["json_schema"]["name"]
+        self.sent.append((name, json.dumps(messages, ensure_ascii=False)))
+        reply = self._next(self.questions if name == "question" else self.drafts)
+        if name == "question":
+            reply = {"person_wrote_in": "", **reply}
+        content = json.dumps(reply, ensure_ascii=False)
+        return Obj(choices=[Obj(message=Obj(content=content))])
+
+    def _decide(self, questions, **_):
+        if not self.answers:
+            return Obj(answers={key: Obj(noul=0.0) for key in questions})
+        return Obj(answers=self._next(self.answers))
+
+
+def use(monkeypatch, sarvam):
+    monkeypatch.setattr(ai, "_sarvam", lambda: sarvam)
+    return sarvam
+
+
+def test_writer_never_sees_what_the_office_wants(monkeypatch):
+    sarvam = use(monkeypatch, FakeSarvam([GOOD], [{"question": "ఏ ఊరు?"}]))
+    draft = ai.write("నీళ్లు లేవు", [], "water", may_ask=True)
+    assert draft["question"] == "ఏ ఊరు?"
+    wanted = directory.categories()["water"]["ask"][-1]
+    sent = dict(sarvam.sent)
+    assert wanted in sent["question"]
+    assert wanted not in sent["complaint"]
+
+
+def test_asks_nothing_when_out_of_questions(monkeypatch):
+    sarvam = use(monkeypatch, FakeSarvam([GOOD]))
+    assert ai.write("నీళ్లు లేవు", [], "water", may_ask=False)["question"] == ""
+    assert [name for name, _ in sarvam.sent] == ["complaint"]
+
+
+def test_never_repeats_a_question(monkeypatch):
+    use(monkeypatch, FakeSarvam([GOOD], [{"question": "ఏ ఊరు?"}]))
+    answers = [{"question": "ఏ ఊరు?", "answer": "తెలియదు"}]
+    assert ai.write("నీళ్లు లేవు", answers, "water", may_ask=True)["question"] == ""
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {**GOOD, "complaint_in_english": ""},
+        {**GOOD, "complaint_in_english": "మా వీధిలో నీళ్లు రావడం లేదు"},
+        {"title_in_english": "No water"},
+        TimeoutError(),
+    ],
+)
+def test_tries_again_after_a_bad_reply(monkeypatch, bad):
+    use(monkeypatch, FakeSarvam([bad, GOOD]))
+    draft = ai.write("నీళ్లు లేవు", [], "water", may_ask=False)
+    assert draft["complaint"] == GOOD["complaint_in_english"]
+
+
+def test_english_speakers_get_english_questions(monkeypatch):
+    draft = {**GOOD, "summary_for_person": "You have no water."}
+    hindi, english = {"question": "कौन सा शहर?"}, {"question": "Which town?"}
+    use(monkeypatch, FakeSarvam([draft], [hindi, english]))
+    assert ai.write("No water", [], "water", may_ask=True)["question"] == "Which town?"
+
+
+def test_a_failed_question_does_not_lose_the_complaint(monkeypatch):
+    use(monkeypatch, FakeSarvam([GOOD], [TimeoutError(), TimeoutError()]))
+    draft = ai.write("నీళ్లు లేవు", [], "water", may_ask=True)
+    assert draft["question"] == ""
+    assert draft["complaint"] == GOOD["complaint_in_english"]
+
+
+def test_rewrites_when_prism_finds_an_added_fact(monkeypatch):
+    invented = {**GOOD, "complaint_in_english": "Many homes have no water."}
+    found = {"check0": Obj(noul=0.9), "check1": Obj(noul=0.1)}
+    clean = {"check0": Obj(noul=0.1), "check1": Obj(noul=0.1)}
+    use(monkeypatch, FakeSarvam([invented, GOOD], decisions=[found, clean]))
+    draft = ai.write("నీళ్లు లేవు", [], "water", may_ask=False)
+    assert draft["complaint"] == GOOD["complaint_in_english"]
+
+
+def test_reads_back_in_the_language_the_person_used(monkeypatch):
+    in_english = {**GOOD, "summary_for_person": "You have no water."}
+    use(monkeypatch, FakeSarvam([in_english, GOOD]))
+    draft = ai.write("నీళ్లు లేవు", [], "water", may_ask=False)
+    assert draft["summary"] == GOOD["summary_for_person"]
+
+
+def test_a_failed_rewrite_keeps_the_first_draft(monkeypatch):
+    in_english = {**GOOD, "summary_for_person": "You have no water."}
+    use(monkeypatch, FakeSarvam([in_english, TimeoutError(), TimeoutError()]))
+    draft = ai.write("నీళ్లు లేవు", [], "water", may_ask=False)
+    assert draft["complaint"] == GOOD["complaint_in_english"]
+
+
+def test_gemini_takes_over_when_sarvam_fails(monkeypatch):
+    use(monkeypatch, FakeSarvam([TimeoutError(), TimeoutError()]))
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "test")
+    reply = {"choices": [{"message": {"content": json.dumps(GOOD)}}]}
+    request = httpx.Request("POST", "https://example.test")
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: httpx.Response(200, json=reply, request=request))
+    assert ai.write("నీళ్లు లేవు", [], "water", may_ask=False)["title"] == "No water"
+
+
+def test_says_so_when_everything_fails(monkeypatch):
+    use(monkeypatch, FakeSarvam([TimeoutError(), TimeoutError()]))
+    with pytest.raises(ai.Unavailable):
+        ai.write("నీళ్లు లేవు", [], "water", may_ask=False)
+
+
+def test_105b_sorts_when_prism_is_down(monkeypatch):
+    sorted_ = {"category": "water", "emergency": False, "urgency": "high"}
+    use(monkeypatch, FakeSarvam([sorted_], decisions=[TimeoutError()]))
+    assert ai.sort("నీళ్లు లేవు") == sorted_
+
+
+def test_errors_never_log_what_the_person_said(monkeypatch, caplog):
+    use(monkeypatch, FakeSarvam([ValueError("secret words"), ValueError("secret words")]))
+    with pytest.raises(ai.Unavailable):
+        ai.write("secret words", [], "water", may_ask=False)
+    assert "ValueError" in caplog.text
+    assert "secret words" not in caplog.text

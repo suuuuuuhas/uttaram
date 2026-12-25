@@ -1,0 +1,144 @@
+"""The website, and the addresses its pages call."""
+
+import hashlib
+import logging
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel, Field
+
+from . import ai, directory, intake, settings, store
+
+log = logging.getLogger(__name__)
+HERE = Path(__file__).parent
+
+
+@asynccontextmanager
+async def lifespan(_):
+    try:
+        store.create_tables()
+    except store.NotConnected:
+        log.warning("No database is connected, so complaints can't be saved")
+    except Exception as error:
+        log.error("The database could not be prepared: %s", type(error).__name__)
+    yield
+
+
+app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+pages = Jinja2Templates(directory=HERE / "templates")
+pages.env.globals.update(app_name=settings.APP_NAME, phone_number=settings.PHONE_NUMBER)
+
+
+@app.middleware("http")
+async def safety_headers(request, call_next):
+    response = await call_next(request)
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; style-src 'self' https://fonts.googleapis.com; "
+        "font-src https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; "
+        "base-uri 'none'; form-action 'self'"
+    )
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "same-origin"
+    return response
+
+
+def _error(status, message):
+    return JSONResponse({"error": message}, status_code=status)
+
+
+@app.exception_handler(intake.Problem)
+async def on_problem(_, error):
+    return _error(400, str(error))
+
+
+@app.exception_handler(RequestValidationError)
+async def on_bad_request(_, __):
+    return _error(400, "Something was missing or too long. Please check and try again.")
+
+
+@app.exception_handler(ai.Unavailable)
+async def on_ai_down(_, __):
+    return _error(503, "The complaint writer isn't answering. Please try again in a minute.")
+
+
+@app.exception_handler(store.NotConnected)
+async def on_no_database(_, __):
+    return _error(503, "This demo can't save complaints yet. Its database isn't connected.")
+
+
+def _limit(request, what, limit):
+    """Counts a visitor by a scrambled form of their address. The address itself isn't kept."""
+    address = request.headers.get("x-real-ip") or (request.client.host if request.client else "")
+    visitor = hashlib.sha256(f"{settings.APP_SECRET}{address}".encode()).hexdigest()[:16]
+    if not store.allow(f"{what}:{visitor}", limit):
+        raise intake.Problem("That's a lot of tries. Please wait an hour and try again.")
+
+
+@app.get("/")
+def home(request: Request):
+    return pages.TemplateResponse(request, "home.html", {"categories": directory.categories()})
+
+
+@app.get("/track")
+def track_page(request: Request):
+    return pages.TemplateResponse(request, "track.html")
+
+
+@app.get("/health")
+def health():
+    return {"ok": True}
+
+
+class Answer(BaseModel):
+    question: str = Field(max_length=500)
+    answer: str = Field(max_length=1000)
+
+
+class Said(BaseModel):
+    problem: str = Field(max_length=settings.MAX_TEXT)
+    answers: list[Answer] = Field(default=[], max_length=settings.MAX_QUESTIONS)
+
+
+@app.post("/api/assist")
+def assist(said: Said, request: Request):
+    _limit(request, "assist", settings.ASSISTS_PER_VISITOR_PER_HOUR)
+    if not store.allow("assist:everyone", settings.ASSISTS_PER_DAY, hours=24):
+        raise intake.Problem("This demo has reached its limit for today. Please come back tomorrow.")
+    return intake.assist(said.problem, [a.model_dump() for a in said.answers])
+
+
+class Complaint(BaseModel):
+    title: str = Field(max_length=300)
+    complaint: str = Field(max_length=settings.MAX_TEXT)
+    category: str = Field(max_length=40)
+    phone: str = Field(max_length=20)
+    state: str = Field(default="", max_length=40)
+    language: str = Field(default="English", max_length=20)
+    urgency: str = Field(default="normal", max_length=10)
+    call_back: bool = False
+    agreed: bool
+
+
+@app.post("/api/complaints")
+def file_complaint(complaint: Complaint, request: Request):
+    if not complaint.agreed:
+        raise intake.Problem("Please tick the box to agree before filing.")
+    _limit(request, "file", settings.LOOKUPS_PER_HOUR)
+    return intake.file(**complaint.model_dump(exclude={"agreed"}), channel="website")
+
+
+class Lookup(BaseModel):
+    reference: str = Field(max_length=20)
+    phone: str = Field(max_length=20)
+
+
+@app.post("/api/track")
+def track(lookup: Lookup, request: Request):
+    _limit(request, "track", settings.LOOKUPS_PER_HOUR)
+    return intake.track(lookup.reference, lookup.phone)

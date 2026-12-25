@@ -1,0 +1,43 @@
+"""Every setting in one place. Change APP_NAME once and the whole app follows."""
+
+import os
+import secrets
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_env_file():
+    """A value filled in in .env wins over one already on the computer."""
+    path = ROOT / ".env"
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        name, _, value = line.partition("=")
+        if value.strip() and not name.lstrip().startswith("#"):
+            os.environ[name.strip()] = value.strip()
+
+
+_load_env_file()
+
+
+def _get(name, default=""):
+    return os.environ.get(name, "").strip() or default
+
+
+APP_NAME = _get("APP_NAME", "Uttaram")
+PHONE_NUMBER = _get("PHONE_NUMBER")
+DATABASE_URL = _get("DATABASE_URL")
+SARVAM_API_KEY = _get("SARVAM_API_KEY")
+GEMINI_API_KEY = _get("GEMINI_API_KEY")
+GEMINI_MODEL = _get("GEMINI_MODEL", "gemini-3.8-flash")
+APP_SECRET = _get("APP_SECRET") or secrets.token_hex(16)
+ON_VERCEL = bool(_get("VERCEL"))
+
+MAX_QUESTIONS = 3
+MAX_TEXT = 3000
+
+# Limits, so nobody can use up the Sarvam credits
+ASSISTS_PER_VISITOR_PER_HOUR = 30
+ASSISTS_PER_DAY = 600
+LOOKUPS_PER_HOUR = 10

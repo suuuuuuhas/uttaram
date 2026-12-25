@@ -1,0 +1,272 @@
+# Where each kind of problem officially goes.
+# Every helpline here was checked on 25 Dec 2026 against the page in `source`.
+# No official page found means no number: leave it out rather than guess.
+
+emergency:
+  number: "112"
+  message: "This sounds like an emergency. Please call 112 right now."
+
+categories:
+  shopping:
+    name: Shopping, refunds and services
+    when: A private shop, website, brand or service cheated, overcharged, sent a wrong or faulty item, or refuses a refund or repair
+    department: National Consumer Helpline
+    helpline: "1915"
+    helpline_note: 8 AM to 8 PM, except national holidays. WhatsApp 8800001915.
+    link: https://consumerhelpline.gov.in
+    first_step: Complain to the seller first and keep the order number and bill.
+    ask: [company or shop name, what was bought and when, amount paid, what the seller said]
+    source: https://consumerhelpline.gov.in/public/contact
+
+  bank_upi:
+    name: Bank, UPI, loan or card problem
+    when: A bank, UPI app, card, ATM or lender made a mistake, such as money debited but not received, wrong charges, or a loan problem. Not a scam by a stranger.
+    department: RBI Ombudsman
+    helpline: "14448"
+    helpline_note: Recorded help 24x7. Staff from 8 AM to 10 PM.
+    link: https://cms.rbi.org.in
+    first_step: Complain to the bank or app first. Go to the RBI if they reject it or don't fix it.
+    ask: [bank or app name, date it happened, amount, whether the bank has already been told]
+    source: https://www.rbi.org.in/commonman/English/scripts/FAQs.aspx?Id=3407
+
+  cyber_fraud:
+    name: Online fraud or scam
+    when: A stranger tricked the person or took their money or data by a fake call, link, app, OTP, job offer, investment or digital arrest
+    department: National Cyber Crime Reporting Portal
+    helpline: "1930"
+    helpline_note: Call at once. Quick reporting can help freeze the money.
+    link: https://cybercrime.gov.in
+    first_step: Call 1930 before anything else, then tell your bank to block the account or card.
+    ask: [how the fraud happened, date and time, amount lost, bank or app used]
+    urgent: "1930"
+    source: https://i4c.mha.gov.in/ncrp.aspx
+
+  insurance:
+    name: Insurance
+    when: An insurance company rejected or delayed a claim, mis-sold a policy, or refuses to cancel or refund it
+    department: IRDAI Bima Bharosa
+    helpline: "155255"
+    helpline_note: 8 AM to 8 PM, Monday to Saturday. Also 1800 4254 732.
+    link: https://bimabharosa.irdai.gov.in
+    first_step: Complain to the insurer's grievance cell first.
+    ask: [insurance company, type of policy, what went wrong, date of the claim]
+    source: https://policyholder.gov.in/irda-grievance-call-centre
+
+  provident_fund:
+    name: Provident fund (PF, EPFO)
+    when: PF withdrawal, transfer, balance, KYC, UAN, employer not depositing PF, or an EPS pension problem
+    department: EPFO grievance system (EPFiGMS)
+    helpline: "14470"
+    link: https://epfigms.gov.in
+    first_step: Keep your UAN ready. Enter it only on the official site.
+    ask: [employer name, type of PF problem, when the claim was made, any message received]
+    source: https://epfigms.gov.in
+
+  pension:
+    name: Government pension
+    when: A retired central government employee or their family has a problem with pension, arrears or family pension
+    department: Department of Pension (CPENGRAMS)
+    helpline: "1800-11-1960"
+    link: https://pgportal.gov.in/pension/
+    first_step: Keep the pension payment order (PPO) with you.
+    ask: [department retired from, what is wrong with the pension, since when]
+    source: https://pgportal.gov.in/pension/
+
+  income_tax:
+    name: Income tax
+    when: Income tax refund, return filing, PAN, tax notice or e-filing site problem
+    department: Income Tax Department
+    helpline: "1800 103 0025"
+    link: https://www.incometax.gov.in
+    first_step: Sign in to the income tax site and open Grievances.
+    ask: [which assessment year, what went wrong, any notice received]
+    source: https://www.incometax.gov.in/iec/foportal/contact-us
+
+  aadhaar:
+    name: Aadhaar
+    when: Aadhaar enrolment, update, correction, biometric or download problem
+    department: UIDAI
+    helpline: "1947"
+    link: https://myaadhaar.uidai.gov.in/file-complaint
+    first_step: Keep the enrolment slip. Never share the Aadhaar number on a call.
+    ask: [what needs fixing, enrolment centre and date, what reply was given]
+    source: https://uidai.gov.in/en/crm-division
+
+  passport:
+    name: Passport
+    when: Passport application, police verification, appointment, delay or delivery problem
+    department: Passport Seva
+    helpline: "1800-258-1800"
+    link: https://www.passportindia.gov.in/psp/Grievance
+    first_step: Keep the application file number ready.
+    ask: [passport office, date applied, current status, whether police verification is done]
+    source: https://www.passportindia.gov.in/psp/Grievance
+
+  railways:
+    name: Trains and stations
+    when: A problem on a train, at a station, or with a railway ticket, food, cleanliness, staff or refund
+    department: Indian Railways (RailMadad)
+    helpline: "139"
+    link: https://railmadad.indianrailways.gov.in
+    first_step: If you are on the train now, call 139 so staff can reach you.
+    ask: [train number or station, date of travel, coach and seat, what happened]
+    source: https://railmadad.indianrailways.gov.in
+
+  airlines:
+    name: Flights and airports
+    when: Flight delay, cancellation, refund, lost baggage or an airport problem
+    department: AirSewa, Ministry of Civil Aviation
+    link: https://airsewa.gov.in
+    first_step: Complain to the airline first and keep the booking number.
+    ask: [airline, flight number and date, what happened, what the airline said]
+    source: https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=1895740
+
+  highways:
+    name: National highways and FASTag
+    when: A problem on a national highway, at a toll plaza, or with FASTag
+    department: National Highways Authority of India
+    helpline: "1033"
+    helpline_note: 24x7
+    link: https://pgportal.gov.in
+    first_step: For an accident or breakdown on a national highway, call 1033.
+    ask: [highway or toll plaza name, date and time, vehicle type, what happened]
+    source: https://ihmcl.co.in/24x7-national-highways-helpline-1033/
+
+  telecom:
+    name: Mobile, internet and SIM
+    when: Mobile network, internet, broadband, recharge, billing, number porting or SIM problem
+    department: Your telecom company, then the Department of Telecommunications
+    helpline: "198"
+    helpline_note: This reaches your own mobile company.
+    link: https://pgportal.gov.in
+    first_step: Complain to the company and note the complaint number. If it isn't fixed, appeal to its Appellate Authority.
+    ask: [company name, what the problem is, since when, earlier complaint number if any]
+    source: https://www.trai.gov.in/faqcategory/redressal-consumer-grievances
+
+  electricity:
+    name: Electricity
+    when: Power cut, low voltage, wrong electricity bill, meter, new connection, or a dangerous wire or transformer
+    department: Your electricity company
+    helpline: "1912"
+    helpline_note: Confirmed for Telangana (TGSPDCL). In other states, check the number on your bill.
+    link: https://pgportal.gov.in
+    first_step: Stay away from any fallen or sparking wire.
+    ask: [area and town, what the problem is, since when, electricity company]
+    local: true
+    source: https://tgsouthernpower.org/contact
+
+  water:
+    name: Water supply and drains
+    when: No water, dirty water, a leaking pipe, sewage or drain problem, or a wrong water bill
+    department: Your municipality, water board or panchayat
+    link: https://pgportal.gov.in
+    first_step: Don't drink the water if it looks or smells wrong.
+    ask: [area and town, what the problem is, since when, how many homes are affected]
+    local: true
+    source: https://pgportal.gov.in/Home/Faq
+
+  roads_garbage:
+    name: Roads, garbage and street lights
+    when: Potholes, a broken local road, garbage, street lights, stray animals, parks, public toilets or encroachment
+    department: Your municipality or panchayat
+    link: https://pgportal.gov.in
+    first_step: Take a photo. In a city you can also send it through the government's Swachhata app.
+    ask: [exact place or landmark, area and town, what the problem is, since when]
+    local: true
+    source: https://www.pib.gov.in/PressReleasePage.aspx?PRID=1620847
+
+  ration:
+    name: Ration card and ration shop
+    when: Ration card, ration shop refusing or giving less food, or eKYC for ration
+    department: State food department
+    helpline: "1967"
+    link: https://nfsa.gov.in
+    first_step: Note the ration shop's number or location.
+    ask: [ration shop area, what was refused or wrong, since when]
+    local: true
+    source: https://dfpd.gov.in/implementation-of-nfsa/en
+
+  cooking_gas:
+    name: Cooking gas (LPG)
+    when: LPG cylinder booking, delivery, subsidy, connection, overcharging or a dealer problem
+    department: Your gas company
+    helpline: "1800-2333-555"
+    helpline_note: For a gas leak, call 1906 at once.
+    link: https://pgportal.gov.in
+    first_step: "If you smell gas: open the windows, touch no switches, go outside and call 1906."
+    ask: [gas company and dealer, booking date, what went wrong]
+    source: https://mopng.gov.in/en/marketing/emergency-helpline
+
+  post_office:
+    name: Post office
+    when: Parcel, speed post, money order, post office savings account or postal staff problem
+    department: India Post
+    link: https://www.indiapost.gov.in/grievance-redressal/file-a-complaint
+    first_step: Keep the tracking number and receipt.
+    ask: [tracking number, date sent, from and to places, what went wrong]
+    source: https://www.indiapost.gov.in/grievance-redressal/file-a-complaint
+
+  health_scheme:
+    name: Ayushman Bharat and government health schemes
+    when: Ayushman card, a hospital refusing free treatment or asking for money under a government health scheme
+    department: National Health Authority
+    helpline: "14555"
+    link: https://cgrms.pmjay.gov.in
+    first_step: If someone needs treatment now, call 14555 from the hospital.
+    ask: [hospital name and town, what was refused or charged, date]
+    source: https://nha.gov.in/img/resources/OM-Grievance-Redressal-Guideline-Dec-2021.pdf
+
+  work_wages:
+    name: Wages and work
+    when: Salary or wages not paid, wrongful removal, unsafe work, or an employer breaking labour rules. Not a PF problem.
+    department: Ministry of Labour (Samadhan)
+    link: https://samadhan.labour.gov.in
+    first_step: Keep proof of work, such as payslips, messages or an ID card.
+    ask: [employer name and place, what is owed, for which months]
+    source: https://samadhan.labour.gov.in/faqs/
+
+  women_safety:
+    name: Harassment of women
+    when: Harassment, domestic violence, dowry, stalking or workplace harassment of a woman, with no immediate danger
+    department: National Commission for Women
+    helpline: "14490"
+    helpline_note: Open day and night.
+    link: https://ncwapps.nic.in/onlinecomplaintsv2/
+    first_step: If there is danger now, call 112.
+    ask: [what is happening, since when, town]
+    urgent: "112"
+    source: https://www.ncw.gov.in
+
+  police:
+    name: Police
+    when: Theft or another crime that already happened, police refusing a complaint, or misconduct by police
+    department: Your local police station
+    link: https://pgportal.gov.in
+    first_step: Report the crime at your police station first. If they refuse, complain online.
+    ask: [what happened, date and place, police station]
+    local: true
+    source: https://pgportal.gov.in/Home/Faq
+
+  other:
+    name: Any other government problem
+    when: Any other problem with a government office, scheme, certificate, land record, school, hospital, transport office or official
+    department: CPGRAMS, which reaches every ministry and state
+    link: https://pgportal.gov.in
+    first_step: Keep copies of any application or receipt.
+    ask: [office or department, what was applied for or went wrong, date, town]
+    local: true
+    source: https://pgportal.gov.in/Home/Faq
+
+# For local problems, a state's own portal is the faster route.
+# States that aren't listed use CPGRAMS, which forwards to the state.
+states:
+  Telangana:
+    portal: Prajavani
+    link: https://prajavani.cgg.gov.in
+    note: In Hyderabad you can also call GHMC on 040-21111111.
+    source: https://warangal.telangana.gov.in/service/how-to-lodge-a-grievance/
+  Andhra Pradesh:
+    portal: Public Grievance Redressal System (PGRS)
+    link: https://pgrs.ap.gov.in
+    helpline: "1902"
+    source: https://meekosam.ap.gov.in/

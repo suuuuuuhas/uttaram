@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Track a complaint | {{ app_name }}{% endblock %}
+{% block nav %}<a href="/">Write a complaint</a>{% endblock %}
+{% block hero %}<div class="hero"><h1>Track a complaint</h1></div>{% endblock %}
+{% block main %}
+<article class="letter single">
+  <div class="page">
+    <form id="find" class="fold">
+      <label for="reference">Reference, 6 digits</label>
+      <input id="reference" class="digits" inputmode="numeric" autocomplete="off" maxlength="7" required>
+      <label for="phone">The mobile number you filed it with</label>
+      <input id="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" required>
+      <button class="main" type="submit">Find my complaint</button>
+    </form>
+    <section id="found" class="fold" hidden tabindex="-1">
+      <h2 id="title"></h2>
+      <p id="office"></p>
+      <ol id="updates" class="updates"></ol>
+      <p id="text" class="summary"></p>
+    </section>
+    <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+  </div>
+</article>
+{% endblock %}
+{% block script %}<script src="/static/track.js" defer></script>{% endblock %}

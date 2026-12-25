@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <meta name="description" content="Say what went wrong in Telugu, Hindi or English. Get a clear complaint and the right office to send it to.">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&display=swap">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <p class="demo">Demo project. Complaints are saved here only. Nothing is sent to the government.</p>
+  <div class="box">
+    <header class="top">
+      <a class="name" href="/">{{ app_name }}</a>
+      <nav>{% block nav %}<a href="/track">Track a complaint</a>{% endblock %}</nav>
+    </header>
+    {% block hero %}{% endblock %}
+    <div class="slot" aria-hidden="true"></div>
+  </div>
+  <main>{% block main %}{% endblock %}</main>
+  <footer>
+    <p>In danger? Call <a href="tel:112">112</a>. Lost money to a fraud? Call <a href="tel:1930">1930</a> first.</p>
+    <p>Built with Sarvam 105B and Sarvam Prism for the Sarvam Year-End Hackathon.</p>
+  </footer>
+  {% block script %}{% endblock %}
+</body>
+</html>

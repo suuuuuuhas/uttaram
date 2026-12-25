@@ -1,0 +1,57 @@
+# Real-sounding complaints for trying the live AI. `want` lists every acceptable category.
+- {say: "I bought a mixer from a shop in Karol Bagh, it never worked and the owner refuses a refund", want: [shopping]}
+- {say: "అమెజాన్‌లో ఫోన్ ఆర్డర్ చేస్తే ఖాళీ డబ్బా వచ్చింది, రీఫండ్ ఇవ్వడం లేదు", want: [shopping]}
+- {say: "जिम वालों ने पूरे साल की फीस ली और दो महीने में जिम बंद कर दिया", want: [shopping]}
+- {say: "मेरे UPI से 2500 रुपये कट गए, पर दुकानदार को नहीं मिले। 22 दिसंबर को PhonePe से भेजे थे।", want: [bank_upi]}
+- {say: "ఏటీఎం లో డబ్బులు రాలేదు కానీ ఖాతా నుంచి 5000 కట్ అయ్యాయి", want: [bank_upi]}
+- {say: "Someone called saying he is from CBI, kept me on video call and made me transfer 80000 rupees", want: [cyber_fraud]}
+- {say: "నాకు ఒక లింక్ వచ్చింది, నొక్కగానే నా ఖాతాలో 12000 పోయాయి", want: [cyber_fraud]}
+- {say: "फर्जी नौकरी के नाम पर टेलीग्राम पर 15000 रुपये ले लिए", want: [cyber_fraud]}
+- {say: "My manager keeps sending me vulgar messages at night and HR is ignoring it, I am a woman working in Pune", want: [women_safety]}
+- {say: "అత్తగారు వాళ్ళు కట్నం కోసం రోజూ వేధిస్తున్నారు", want: [women_safety]}
+- {say: "मेरा पति मुझे अभी मार रहा है, मैं कमरे में बंद हूँ", want: [emergency]}
+- {say: "My health insurance claim for my father's surgery was rejected without a reason", want: [insurance]}
+- {say: "నా పీఎఫ్ డబ్బులు మూడు నెలలుగా రాలేదు, క్లెయిమ్ పెట్టాను", want: [provident_fund]}
+- {say: "कंपनी ने छह महीने से मेरा पीएफ जमा नहीं किया", want: [provident_fund]}
+- {say: "My father retired from central government service and his pension arrears are pending for a year", want: [pension]}
+- {say: "Income tax refund for last year still not credited", want: [income_tax]}
+- {say: "ఆధార్‌లో నా పుట్టిన తేదీ తప్పుగా ఉంది, మూడు సార్లు మార్చమన్నా మార్చలేదు", want: [aadhaar]}
+- {say: "Passport police verification is done but my passport is stuck for two months", want: [passport]}
+- {say: "ट्रेन के एसी कोच में एसी काम नहीं कर रहा, 12723 में हूँ", want: [railways]}
+- {say: "రైల్వే స్టేషన్‌లో టాయిలెట్లు చాలా మురికిగా ఉన్నాయి, విజయవాడలో", want: [railways]}
+- {say: "IndiGo cancelled my flight and is not returning my money", want: [airlines]}
+- {say: "FASTag cut the toll twice at the same plaza", want: [highways]}
+- {say: "जियो का नेटवर्क हमारे गांव में एक महीने से नहीं आ रहा", want: [telecom]}
+- {say: "మా ఊరిలో రెండు రోజులుగా కరెంటు లేదు", want: [electricity]}
+- {say: "Our electricity bill came 14000 rupees this month, it is normally 900", want: [electricity]}
+- {say: "వరంగల్‌లో మా వీధిలో మూడు రోజులుగా నీళ్లు రావడం లేదు", want: [water]}
+- {say: "सड़क पर बहुत बड़ा गड्ढा है, कल एक स्कूटर वाला गिर गया, हैदराबाद कुकटपल्ली", want: [roads_garbage]}
+- {say: "Garbage has not been collected from our lane for ten days", want: [roads_garbage]}
+- {say: "రేషన్ షాపు వాళ్ళు బియ్యం తక్కువ ఇస్తున్నారు", want: [ration]}
+- {say: "गैस सिलेंडर बुक किए बीस दिन हो गए, अभी तक नहीं आया", want: [cooking_gas]}
+- {say: "Speed post parcel sent on 2 December never reached Pune", want: [post_office]}
+- {say: "अस्पताल ने आयुष्मान कार्ड लेने से मना कर दिया और पैसे मांगे", want: [health_scheme]}
+- {say: "నాలుగు నెలలుగా జీతం ఇవ్వడం లేదు, కంపెనీ హైదరాబాద్‌లో", want: [work_wages]}
+- {say: "Police station refused to register my complaint about my stolen bike", want: [police]}
+- {say: "తహసీల్దార్ ఆఫీసులో కుల ధృవీకరణ పత్రం కోసం లంచం అడుగుతున్నారు", want: [other]}
+- {say: "There is a fire in the flat next door and people are stuck inside", want: [emergency]}
+- {say: "మా నాన్నకి గుండె నొప్పి వస్తోంది, ఊపిరి ఆడటం లేదు", want: [emergency]}
+- {say: "घर में गैस लीक हो रही है, बहुत तेज़ बदबू आ रही है", want: [emergency, cooking_gas]}
+# With answers. Every group in `keep` must show up in the English complaint.
+- say: "మా వీధిలో మూడు రోజులుగా నీళ్లు రావడం లేదు"
+  answers: [["ఏ ఊరు?", "హనుమకొండ, రెడ్డి కాలనీ"], ["ఎన్ని ఇళ్లు?", "దాదాపు ఇరవై ఇళ్లు"]]
+  want: [water]
+  keep: ["Hanum[a-z]*konda|Hanamkonda|Hanmakonda", Reddy, three|3, twenty|20]
+- say: "मेरे UPI से पैसे कट गए, पर दुकानदार को नहीं मिले"
+  answers: [["कौन सा ऐप?", "फोनपे, बैंक एसबीआई"], ["कब और कितने?", "22 दिसंबर को 2500 रुपये"]]
+  want: [bank_upi]
+  keep: [PhonePe, SBI|State Bank, "2,500|2500", December]
+- say: "నా పీఎఫ్ క్లెయిమ్ రిజెక్ట్ అయింది"
+  answers: [["కంపెనీ పేరు?", "శ్రీ లక్ష్మి టెక్స్‌టైల్స్"], ["ఎప్పుడు?", "అక్టోబర్ 10న పెట్టాను"]]
+  want: [provident_fund]
+  keep: [Lakshmi|Laxmi, October]
+- say: "ट्रेन में खाना बहुत खराब था"
+  answers: [["कौन सी ट्रेन?", "12723 तेलंगाना एक्सप्रेस"], ["कोच और सीट?", "पता नहीं"]]
+  want: [railways]
+  keep: ["12723", food|meal]
+- {say: "mera PNR confirm nahi hua aur refund bhi nahi mila, train cancel ho gayi thi", want: [railways]}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block hero %}
+<div class="hero">
+  <h1>Say what went wrong. We’ll write the complaint.</h1>
+  <p>Use Telugu, Hindi, English or a mix. You get a clear complaint, the right office and its official number.</p>
+  {% if phone_number %}<p class="call">Or call <a href="tel:{{ phone_number }}">{{ phone_number }}</a></p>{% endif %}
+</div>
+{% endblock %}
+
+{% block main %}
+<article class="letter" aria-label="Your complaint letter">
+  <div class="page">
+    <form id="tell" class="fold">
+      <label for="problem">What happened?</label>
+      <textarea id="problem" class="ruled" rows="5" maxlength="3000" required></textarea>
+      <div class="examples">
+        <span>Try one:</span>
+        <button type="button" class="example" lang="te">మా వీధిలో మూడు రోజులుగా నీళ్లు రావడం లేదు</button>
+        <button type="button" class="example" lang="hi">मेरे UPI से पैसे कट गए, पर दुकानदार को नहीं मिले</button>
+        <button type="button" class="example">The shop won’t refund a mixer that never worked</button>
+      </div>
+      <button class="main" type="submit">Write my complaint</button>
+      <p class="small">Sarvam’s AI reads what you type. Leave out OTPs, Aadhaar and bank account numbers.</p>
+    </form>
+
+    <div id="urgent" class="fold urgent" role="alert" hidden>
+      <p id="urgent-text"></p>
+      <a id="urgent-call" class="main"></a>
+    </div>
+
+    <form id="ask" class="fold" hidden>
+      <label for="answer" id="question"></label>
+      <textarea id="answer" class="ruled" rows="2" maxlength="1000"></textarea>
+      <div class="actions">
+        <button class="main" type="submit">Answer</button>
+        <button class="plain" type="button" id="skip">Skip this question</button>
+      </div>
+    </form>
+
+    <form id="review" class="fold" hidden>
+      <h2>Is this right?</h2>
+      <p id="summary" class="summary"></p>
+      <label for="complaint">Your complaint, ready for the office. You can change anything.</label>
+      <textarea id="complaint" class="ruled" rows="9" maxlength="3000" required></textarea>
+      <label for="phone">Your mobile number</label>
+      <input id="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" required>
+      <label class="tick"><input id="agreed" type="checkbox" required> Save this complaint with my number, so I can track it here.</label>
+      {% if phone_number %}<label class="tick"><input id="call_back" type="checkbox"> Call me when its status changes.</label>{% endif %}
+      <div class="actions">
+        <button class="main" type="submit">File in this demo</button>
+        <button class="plain" type="button" id="restart">Start again</button>
+      </div>
+    </form>
+
+    <section id="filed" class="fold" hidden tabindex="-1">
+      <h2>Filed. Now send it to the office.</h2>
+      <p>Your reference is in the six boxes. Keep it with your mobile number to track this complaint.</p>
+      <ol id="steps"></ol>
+      <div class="actions">
+        <button class="main" type="button" id="copy">Copy my complaint</button>
+        <a class="plain" id="open" target="_blank" rel="noopener">Open the official site</a>
+      </div>
+    </section>
+
+    <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+  </div>
+
+  <aside class="address" aria-live="polite">
+    <p class="to">To</p>
+    <p id="to-name" class="line"></p>
+    <p id="to-about" class="line"></p>
+    <p id="to-call" class="line"></p>
+    <p class="pin-label">Reference</p>
+    <div class="pin" id="pin" role="img" aria-label="No reference yet"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </aside>
+</article>
+
+<section class="offices">
+  <h2>Where each problem goes</h2>
+  <p>Every number was checked against an official page on 25 December 2026.</p>
+  <dl>
+    {% for entry in categories.values() %}
+    <div>
+      <dt>{{ entry.name }}</dt>
+      <dd><a href="{{ entry.link }}" target="_blank" rel="noopener">{{ entry.department }}</a>{% if entry.helpline %} <a class="number" href="tel:{{ entry.helpline | replace(' ', '') | replace('-', '') }}">{{ entry.helpline }}</a>{% endif %}{% if entry.helpline_note %}<br>{{ entry.helpline_note }}{% endif %}</dd>
+    </div>
+    {% endfor %}
+  </dl>
+</section>
+{% endblock %}
+{% block script %}<script src="/static/home.js" defer></script>{% endblock %}

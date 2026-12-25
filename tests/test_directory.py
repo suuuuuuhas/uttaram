@@ -1,0 +1,52 @@
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+from app import directory
+
+CATEGORIES = directory.categories()
+
+
+@pytest.mark.parametrize("key", CATEGORIES)
+def test_every_office_is_complete(key):
+    entry = CATEGORIES[key]
+    assert entry["link"].startswith("https://")
+    assert entry["source"].startswith("https://")
+    assert len(entry["ask"]) >= 3
+    for field in ["name", "when", "department", "first_step"]:
+        assert entry[field].strip()
+    if "urgent" in entry:
+        # The red panel shows first_step beside a button that calls this number.
+        assert entry["urgent"] in entry["first_step"]
+    if "helpline" in entry:
+        assert re.fullmatch(r"[\d -]{3,14}", entry["helpline"])
+
+
+def test_live_samples_are_valid():
+    samples = yaml.safe_load(Path(__file__).with_name("samples.yaml").read_text(encoding="utf-8"))
+    for sample in samples:
+        assert sample["say"].strip()
+        assert set(sample["want"]) <= {*CATEGORIES, "emergency"}
+        for fact in sample.get("keep", []):
+            re.compile(str(fact))
+    assert {want for sample in samples for want in sample["want"]} >= set(CATEGORIES)
+
+
+def test_fraud_goes_to_1930_first():
+    office = directory.office("cyber_fraud")
+    assert office["helpline"] == "1930"
+    assert office["urgent"] == "1930"
+    assert "1930" in office["first_step"]
+
+
+def test_emergency_is_112():
+    assert directory.emergency()["number"] == "112"
+    assert "112" in directory.emergency()["message"]
+
+
+def test_local_problems_use_the_state_portal():
+    assert directory.office("water", "Telangana")["state_portal"]["name"] == "Prajavani"
+    assert directory.office("water", "Kerala")["state_portal"] is None
+    assert directory.office("bank_upi", "Telangana")["state_portal"] is None

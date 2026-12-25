@@ -1,0 +1,43 @@
+"""Reads directory.yaml: which office handles what. The AI never supplies these details."""
+
+from functools import lru_cache
+from pathlib import Path
+
+import yaml
+
+
+@lru_cache
+def load():
+    return yaml.safe_load(Path(__file__).with_name("directory.yaml").read_text(encoding="utf-8"))
+
+
+def categories():
+    return load()["categories"]
+
+
+def emergency():
+    return load()["emergency"]
+
+
+def office(category, state=""):
+    """Everything a person needs to complain officially about this kind of problem."""
+    entry = categories()[category]
+    local = load()["states"].get(state) if entry.get("local") else None
+    return {
+        "category": category,
+        "name": entry["name"],
+        "department": entry["department"],
+        "helpline": entry.get("helpline", ""),
+        "helpline_note": entry.get("helpline_note", ""),
+        "link": entry["link"],
+        "first_step": entry["first_step"],
+        "urgent": entry.get("urgent", ""),  # the number to call before anything else
+        "state_portal": {
+            "name": local["portal"],
+            "link": local["link"],
+            "helpline": local.get("helpline", ""),
+            "note": local.get("note", ""),
+        }
+        if local
+        else None,
+    }
