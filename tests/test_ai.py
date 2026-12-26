@@ -291,6 +291,23 @@ def test_chat_is_taken_out_of_the_complaint(monkeypatch):
     assert draft["complaint"] == "There is no water. Please repair it."
 
 
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("I live in T. Nagar, Chennai. My bill is Rs. 25,000. Please check.",
+         ["I live in T. Nagar, Chennai.", "My bill is Rs. 25,000.", "Please check."]),
+        ("Dr. Rao at No. 12, M. G. Road took Rs. 500. He gave no bill.",
+         ["Dr. Rao at No. 12, M. G. Road took Rs. 500.", "He gave no bill."]),
+        ("The shop is on M.G. Road. It is shut!", ["The shop is on M.G. Road.", "It is shut!"]),
+        ("They said no. I went back.", ["They said no.", "I went back."]),
+        ("I live in Block B. There is no water.", ["I live in Block B.", "There is no water."]),
+        ("No water", ["No water"]),
+    ],
+)  # fmt: skip
+def test_initials_and_rupees_do_not_end_a_sentence(text, expected):
+    assert ai.sentences(text) == expected
+
+
 def test_a_complaint_that_is_all_chat_is_kept(monkeypatch):
     everything = FakeSarvam(decisions=[{"chat0": Obj(noul=0.99)}])
     use(monkeypatch, everything)

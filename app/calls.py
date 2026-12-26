@@ -141,8 +141,7 @@ _MOBILE = re.compile(r"(?<!\d)[6-9](?:[\s,-]*\d){9}(?!\d)")
 
 def _without_number(text, number):
     """The caller's own number is saved next to the complaint, so it doesn't belong inside it."""
-    sentences = re.split(r"(?<=[.!?])\s+", text)
-    kept = [s for s in sentences if number[-10:] not in re.sub(r"\D", "", s)]
+    kept = [s for s in ai.sentences(text) if number[-10:] not in re.sub(r"\D", "", s)]
     return " ".join(kept) or text
 
 

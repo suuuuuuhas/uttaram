@@ -388,14 +388,36 @@ def faults(conversation, complaint, summary):
     ]
 
 
+# Full stops that don't end a sentence: "T. Nagar", "M.G. Road", "Dr. Rao", "Rs. 500", "No. 12"
+_SHORT = re.compile(r"(?:^|[\s.(])(?:[A-Z]|Rs|Dr|Mr|Mrs|Ms|Smt|Sri|Shri|Prof|Adv)\.$")
+_NUMBER_NEXT = re.compile(r"(?:^|[\s.(])Nos?\.$", re.I)
+_LETTERED = re.compile(r"\b(?:block|coach|flat|gate|phase|plan|section|sector|tower|wing) [A-Z]\.$", re.I)
+
+
+def sentences(text):
+    """Splits English text into sentences. "I live in T. Nagar" once became "Nagar"."""
+    found = []
+    for piece in re.split(r"(?<=[.!?])\s+", text.strip()):
+        last = found[-1] if found else ""
+        carries_on = (_SHORT.search(last) and not _LETTERED.search(last)) or (
+            _NUMBER_NEXT.search(last) and piece[:1].isdigit()
+        )
+        if carries_on:
+            found[-1] += f" {piece}"
+        else:
+            found.append(piece)
+    return found
+
+
 def _without_chat(complaint):
     """Drops sentences an officer shouldn't get, such as "I need my reference number".
 
     Asking the writer to leave them out worked most of the time, and asking it to fix its draft
     could go wrong in new ways. Judged one by one, chat scored 0.92 or more and facts 0.33 or less
-    over 18 complaints (25 Dec 2026).
+    over 18 complaints (25 Dec 2026). It then dropped sentences such as "I live in T. Nagar", 17 of
+    45, until the question said that where people live and who they are is worth keeping (26 Dec).
     """
-    sentences = re.split(r"(?<=[.!?])\s+", complaint.strip())
+    parts = sentences(complaint)
     questions = {
         f"chat{i}": _yes_no(
             f'Here is one sentence from a written complaint: "{sentence}" Should it be left out, '
@@ -404,10 +426,11 @@ def _without_chat(complaint):
             "how to talk to someone, to write this down first), says how scared, worried, upset or "
             "fed up the person is, or says what they don't know or remember",
             "it tells what happened, when, where, who, how much, the effect on people, that they "
-            "can't pay or were hurt, what was already tried, or asks the office to act, refund, "
-            "repair or investigate",
+            "can't pay or were hurt, what was already tried, where the person lives, who they are, "
+            "a service, meter, train or claim number, or asks the office to act, refund, repair or "
+            "investigate",
         )
-        for i, sentence in enumerate(sentences)
+        for i, sentence in enumerate(parts)
     }
     try:
         answers = (
@@ -417,7 +440,7 @@ def _without_chat(complaint):
             )
             .answers
         )
-        kept = [text for i, text in enumerate(sentences) if answers[f"chat{i}"].noul < 0.7]
+        kept = [text for i, text in enumerate(parts) if answers[f"chat{i}"].noul < 0.7]
     except Exception as error:
         log.warning("Prism couldn't check for chat: %s", type(error).__name__)
         return complaint
