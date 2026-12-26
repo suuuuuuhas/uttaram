@@ -127,6 +127,17 @@ def test_proving_the_address_also_asks_for_real_messages(meta, monkeypatch, brok
     assert broken or ("POST", "77/subscribed_apps") in calls
 
 
+def test_metas_test_button_also_asks_for_real_messages(meta, monkeypatch):
+    asked = []
+    monkeypatch.setattr(whatsapp, "_connect", lambda: asked.append(1))
+    meta.says(STORY)
+    assert not asked
+    sample = meta.body(meta.message(text={"body": "this is a text message"}), number_id="123456123")
+    assert meta.post(sample, secret="wrong").status_code == 401 and not asked
+    before = len(meta.sent)
+    assert meta.post(sample).status_code == 200 and asked and len(meta.sent) == before
+
+
 def test_messages_meta_did_not_sign_are_refused(meta):
     body = meta.body(meta.message(text={"body": STORY}))
     assert meta.post(body, secret="wrong").status_code == 401

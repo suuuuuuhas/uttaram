@@ -126,7 +126,7 @@ It uses Meta's own WhatsApp Cloud API, with no company in between. It stays off 
 | Key | Where it is |
 |---|---|
 | `WHATSAPP_PHONE_ID` | WhatsApp > API Setup, "Phone number ID" (not the number itself) |
-| `WHATSAPP_ACCOUNT_ID` | Next to it, "Messaging account ID". With it, the site asks Meta to pass on real messages when you do step 3. Meta's page doesn't mention this, and without it only Meta's own test arrives |
+| `WHATSAPP_ACCOUNT_ID` | Next to it, "Messaging account ID". With it, the site asks Meta to pass on real messages when you do step 3, or press Test next to **messages**. Meta's page doesn't mention this, and without it only Meta's own test arrives |
 | `WHATSAPP_TOKEN` | API Setup > Generate access token. That one runs out quickly. For one that lasts, make a system user in Business Settings with the permissions `whatsapp_business_messaging` and `whatsapp_business_management` |
 | `WHATSAPP_APP_SECRET` | App settings > Basic, "App secret" |
 | `WHATSAPP_VERIFY_TOKEN` | Any text you make up |

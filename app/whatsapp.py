@@ -93,11 +93,24 @@ def _connect():
 def receive(body: bytes = Depends(from_meta)):
     """Answers before replying to Meta, because Vercel may stop a site that has already replied.
     If that takes long and Meta sends the message again, the copy is ignored."""
-    messages = list(_ours(json.loads(body)))
+    body = json.loads(body)
+    if _is_test(body):
+        _connect()
+    messages = list(_ours(body))
     if messages:
         with ThreadPoolExecutor(8) as pool:
             list(pool.map(_handle, messages))
     return {"ok": True}
+
+
+def _is_test(body):
+    """The Test button on Meta's page sends a made-up message for a made-up number."""
+    numbers = [
+        change.get("value", {}).get("metadata", {}).get("phone_number_id")
+        for entry in body.get("entry", [])
+        for change in entry.get("changes", [])
+    ]
+    return any(number and number != settings.WHATSAPP_PHONE_ID for number in numbers)
 
 
 def _ours(body):
