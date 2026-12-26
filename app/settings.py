@@ -43,6 +43,14 @@ OFFICE_PASSWORD = _get("OFFICE_PASSWORD")
 VOICE_AGENTS_KEY = _get("VOICE_AGENTS_KEY")
 CALL_BACK_ROUTE = _get("CALL_BACK_ROUTE")
 CALL_BACKS_ON = bool(VOICE_AGENTS_KEY and CALL_BACK_ROUTE and PHONE_NUMBER)
+# WhatsApp stays off until all four are set. They come from the app's page on developers.facebook.com,
+# apart from the verify token, which is any text you make up and type in both places.
+WHATSAPP_TOKEN = _get("WHATSAPP_TOKEN")
+WHATSAPP_PHONE_ID = _get("WHATSAPP_PHONE_ID")
+WHATSAPP_APP_SECRET = _get("WHATSAPP_APP_SECRET")
+WHATSAPP_VERIFY_TOKEN = _get("WHATSAPP_VERIFY_TOKEN")
+WHATSAPP_ON = bool(WHATSAPP_TOKEN and WHATSAPP_PHONE_ID and WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN)
+WHATSAPP_NUMBER = _get("WHATSAPP_NUMBER")  # only for the link on the website
 SITE_ADDRESS = _get("VERCEL_PROJECT_PRODUCTION_URL")  # Vercel fills this in
 
 MAX_QUESTIONS = 3
@@ -61,4 +69,8 @@ CALL_BACKS_PER_NUMBER = 3  # in a day
 TURNS_PER_CALL = 60  # one sentence can arrive in several growing pieces
 SAME_BREATH_SECONDS = 3.5  # too soon to have heard a question and answered it
 ANSWERS_PER_CALL = 3  # questions answered while saving, so the call still gets there
+MESSAGES_PER_CHAT_PER_HOUR = 60
+CHAT_PAUSE_SECONDS = 2  # people send one thought as several short messages
+TURN_SECONDS = 120  # the longest one reply may take before another may start
+VOICE_SECONDS = 180  # the longest voice note
 HICCUPS_PER_CALL = 2  # how often the AI may fail before a caller is asked to ring again

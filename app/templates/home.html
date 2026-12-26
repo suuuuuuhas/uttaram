@@ -5,6 +5,7 @@
   <p>Use Telugu, Hindi, English or a mix. You get a clear complaint, the right office and its official number.</p>
   {% if phone_number %}<p class="call">Or just call <a href="tel:{{ phone_number }}">{{ phone_shown }}</a></p>
   <p class="after-call">An AI answers, day and night. Talk to it in Telugu, Hindi, English, Tamil, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi or Odia.</p>{% endif %}
+  {% if whatsapp %}<p class="call">Or message us on <a href="https://wa.me/{{ whatsapp }}">WhatsApp</a>, in text or a voice note</p>{% endif %}
 </div>
 {% endblock %}
 

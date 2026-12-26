@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
-from . import ai, calls, directory, intake, office, ring, settings, store, visitors
+from . import ai, calls, directory, intake, office, ring, settings, store, visitors, whatsapp
 
 log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
@@ -33,6 +33,7 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 app.include_router(calls.router)
 app.include_router(office.router)
 app.include_router(ring.router)
+app.include_router(whatsapp.router)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 pages = Jinja2Templates(directory=HERE / "templates")
 pages.env.globals.update(
@@ -41,6 +42,8 @@ pages.env.globals.update(
     # +91 80000 12345 is easier to read and dial than +918000012345
     phone_shown=re.sub(r"^\+91(\d{5})(\d{5})$", r"+91 \1 \2", settings.PHONE_NUMBER),
     call_backs=settings.CALL_BACKS_ON,
+    # wa.me wants the number without + or spaces
+    whatsapp=re.sub(r"\D", "", settings.WHATSAPP_NUMBER) if settings.WHATSAPP_ON else "",
 )
 
 

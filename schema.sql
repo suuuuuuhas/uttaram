@@ -40,3 +40,14 @@ CREATE TABLE IF NOT EXISTS rings (
     created_at   TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS rings_by_update ON rings (update_id);
+CREATE TABLE IF NOT EXISTS messages (
+    id         TEXT PRIMARY KEY,
+    chat       TEXT NOT NULL,
+    said       TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS messages_by_chat ON messages (chat, created_at);
+CREATE TABLE IF NOT EXISTS turns (
+    chat  TEXT PRIMARY KEY,
+    until TEXT NOT NULL
+);

@@ -236,6 +236,64 @@ def forget(call_id):
         run("DELETE FROM calls WHERE call_id = ?", [call_id])
 
 
+def new_message(message_id, chat):
+    """Claims a WhatsApp message. False if it came before: WhatsApp may repeat one for 7 days."""
+    long_ago = (datetime.now(timezone.utc) - timedelta(days=8)).isoformat(timespec="microseconds")
+    with _open() as run:
+        run("DELETE FROM messages WHERE created_at < ?", [long_ago])
+        claimed = run(
+            "INSERT INTO messages (id, chat, said, created_at) VALUES (?, ?, '', ?) "
+            "ON CONFLICT DO NOTHING RETURNING id",
+            [message_id, chat, _now()],
+        ).fetchone()
+        return bool(claimed)
+
+
+def queue_message(message_id, said):
+    """What was said waits here until the chat gets to it."""
+    with _open() as run:
+        run(
+            "UPDATE messages SET said = ? WHERE id = ?",
+            [json.dumps(said, ensure_ascii=False), message_id],
+        )
+
+
+def has_waiting(chat):
+    with _open() as run:
+        return bool(
+            run("SELECT 1 FROM messages WHERE chat = ? AND said <> '' LIMIT 1", [chat]).fetchone()
+        )
+
+
+def take_waiting(chat):
+    """Everything waiting in a chat, oldest first. The words are wiped here as they are taken."""
+    with _open() as run:
+        rows = run(
+            "SELECT id, said FROM messages WHERE chat = ? AND said <> '' ORDER BY created_at", [chat]
+        ).fetchall()
+        for message_id, _ in rows:
+            run("UPDATE messages SET said = '' WHERE id = ?", [message_id])
+        return [json.loads(said) for _, said in rows]
+
+
+def start_turn(chat, seconds):
+    """Only one reply at a time in a chat. False if one is being written. Runs out by itself, in
+    case the site stops halfway."""
+    until = (datetime.now(timezone.utc) + timedelta(seconds=seconds)).isoformat(timespec="microseconds")
+    with _open() as run:
+        started = run(
+            "INSERT INTO turns (chat, until) VALUES (?, ?) ON CONFLICT (chat) "
+            "DO UPDATE SET until = excluded.until WHERE turns.until < ? RETURNING chat",
+            [chat, until, _now()],
+        ).fetchone()
+        return bool(started)
+
+
+def end_turn(chat):
+    with _open() as run:
+        run("DELETE FROM turns WHERE chat = ?", [chat])
+
+
 def allow(who, limit, hours=1):
     """Counts one use. False once `who` has reached the limit for the last few hours."""
     since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat(timespec="microseconds")

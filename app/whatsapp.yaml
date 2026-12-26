@@ -1,0 +1,164 @@
+# What the WhatsApp chat says word for word, so these are instant and never made up.
+# Everything else is worded by the AI. Buttons can be 20 characters at most.
+#
+# who: the first words to anyone new. ask: how to begin. right: under the finished complaint.
+# save, change, again: the three buttons. fix: after "change". number: when WhatsApp hides theirs.
+# saved, demo: after saving. unclear: a picture, or a voice note that can't be understood.
+# trouble: when something breaks.
+
+English:
+  who: Hi! I'm {name}, an AI that writes complaints. This is a demo, so nothing goes to the government.
+  ask: Tell me what went wrong. Type it or send a voice note, in any language.
+  right: Is this right? Shall I save it?
+  save: Yes, save it
+  change: Change something
+  again: Start again
+  fix: Sure, what should I change?
+  number: Which mobile number should I save it with? Send all 10 digits. You need it to check on this later.
+  saved: Saved! Your complaint number is {reference}. Keep it safe.
+  demo: This was only our demo, so it hasn't gone to the government. For the real thing, go here.
+  unclear: Sorry, I couldn't make that out. Can you type it, or send a voice note under 3 minutes?
+  trouble: Sorry, something broke on my side. Please send that again in a few minutes.
+Hindi:
+  who: नमस्ते! मैं {name}, complaint लिखने वाली AI. यह सिर्फ़ demo है, सरकार को कुछ नहीं जाता.
+  ask: बताइए, क्या हुआ? Type कीजिए या voice note भेजिए, किसी भी भाषा में.
+  right: सही है ना? Save कर दूँ?
+  save: हाँ, save करो
+  change: कुछ बदलना है
+  again: फिर से शुरू
+  fix: ठीक है, क्या बदलूँ?
+  number: किस mobile number पर save करूँ? पूरे 10 अंक भेजिए. बाद में complaint देखने के लिए यही चाहिए होगा.
+  saved: Save हो गई! आपका complaint number है {reference}. इसे संभालकर रखिए.
+  demo: यह सिर्फ़ हमारा demo था, सरकार तक नहीं गया. असली complaint के लिए यहाँ जाइए.
+  unclear: माफ़ कीजिए, यह समझ नहीं आया. Type कर देंगे, या 3 मिनट से छोटा voice note भेजेंगे?
+  trouble: माफ़ कीजिए, मेरी तरफ़ कुछ गड़बड़ हो गई. थोड़ी देर में फिर से भेजिए.
+Telugu:
+  who: నమస్తే! నేను {name}, complaint రాసే AI ని. ఇది demo మాత్రమే, ప్రభుత్వానికి ఏమీ వెళ్లదు.
+  ask: ఏం జరిగిందో చెప్పండి. Type చేయండి లేదా voice note పంపండి, ఏ భాషలో అయినా సరే.
+  right: కరెక్టేనా? Save చేయనా?
+  save: అవును, save చేయి
+  change: కొంచెం మార్చాలి
+  again: మళ్లీ మొదలు
+  fix: సరే, ఏం మార్చాలి?
+  number: ఏ mobile number తో save చేయాలి? మొత్తం 10 అంకెలు పంపండి. తర్వాత complaint చూడటానికి అదే కావాలి.
+  saved: Save అయింది! మీ complaint number {reference}. జాగ్రత్తగా ఉంచుకోండి.
+  demo: ఇది మా demo మాత్రమే, ప్రభుత్వానికి వెళ్లలేదు. నిజమైన complaint కోసం ఇక్కడికి వెళ్లండి.
+  unclear: అయ్యో, ఇది అర్థం కాలేదు. Type చేస్తారా, లేదా 3 నిమిషాల లోపు voice note పంపుతారా?
+  trouble: సారీ, నా వైపు ఏదో సమస్య వచ్చింది. కాసేపటి తర్వాత మళ్లీ పంపండి.
+Tamil:
+  who: வணக்கம்! நான் {name}, complaint எழுதுற AI. இது demo மட்டும்தான், அரசாங்கத்துக்கு எதுவும் போகாது.
+  ask: என்ன ஆச்சுன்னு சொல்லுங்க. Type பண்ணுங்க இல்ல voice note அனுப்புங்க, எந்த மொழியிலும்.
+  right: சரியா? Save பண்ணட்டுமா?
+  save: ஆமா, save பண்ணு
+  change: மாத்தணும்
+  again: மறுபடி ஆரம்பி
+  fix: சரி, என்ன மாத்தணும்?
+  number: எந்த mobile number-ல save பண்ணட்டும்? 10 எண்ணையும் அனுப்புங்க. அப்புறம் complaint பாக்க அதுதான் வேணும்.
+  saved: Save ஆயிடுச்சு! உங்க complaint number {reference}. பத்திரமா வச்சுக்கோங்க.
+  demo: இது எங்க demo மட்டும்தான், அரசாங்கத்துக்கு போகல. நிஜ complaint-க்கு இங்க போங்க.
+  unclear: மன்னிச்சிடுங்க, இது புரியல. Type பண்றீங்களா, இல்ல 3 நிமிஷத்துக்குள்ள voice note அனுப்புறீங்களா?
+  trouble: மன்னிச்சிடுங்க, என் பக்கம் ஏதோ பிரச்சனை. கொஞ்ச நேரம் கழிச்சு மறுபடி அனுப்புங்க.
+Kannada:
+  who: ನಮಸ್ಕಾರ! ನಾನು {name}, complaint ಬರೆಯೋ AI. ಇದು demo ಅಷ್ಟೇ, ಸರ್ಕಾರಕ್ಕೆ ಏನೂ ಹೋಗಲ್ಲ.
+  ask: ಏನಾಯ್ತು ಹೇಳಿ. Type ಮಾಡಿ ಅಥವಾ voice note ಕಳಿಸಿ, ಯಾವ ಭಾಷೆಯಲ್ಲಾದ್ರೂ.
+  right: ಸರಿನಾ? Save ಮಾಡ್ಲಾ?
+  save: ಹೌದು, save ಮಾಡಿ
+  change: ಬದಲಾಯಿಸಬೇಕು
+  again: ಮತ್ತೆ ಶುರು
+  fix: ಸರಿ, ಏನು ಬದಲಾಯಿಸ್ಲಿ?
+  number: ಯಾವ mobile number-ನಲ್ಲಿ save ಮಾಡ್ಲಿ? ಪೂರ್ತಿ 10 ಅಂಕಿ ಕಳಿಸಿ. ಆಮೇಲೆ complaint ನೋಡೋಕೆ ಅದೇ ಬೇಕು.
+  saved: Save ಆಯ್ತು! ನಿಮ್ಮ complaint number {reference}. ಜೋಪಾನವಾಗಿ ಇಟ್ಕೊಳ್ಳಿ.
+  demo: ಇದು ನಮ್ಮ demo ಅಷ್ಟೇ, ಸರ್ಕಾರಕ್ಕೆ ಹೋಗಿಲ್ಲ. ನಿಜವಾದ complaint-ಗೆ ಇಲ್ಲಿಗೆ ಹೋಗಿ.
+  unclear: ಕ್ಷಮಿಸಿ, ಇದು ಅರ್ಥ ಆಗ್ಲಿಲ್ಲ. Type ಮಾಡ್ತೀರಾ, ಅಥವಾ 3 ನಿಮಿಷದೊಳಗಿನ voice note ಕಳಿಸ್ತೀರಾ?
+  trouble: ಕ್ಷಮಿಸಿ, ನನ್ನ ಕಡೆ ಏನೋ ತೊಂದರೆ ಆಯ್ತು. ಸ್ವಲ್ಪ ಹೊತ್ತು ಬಿಟ್ಟು ಮತ್ತೆ ಕಳಿಸಿ.
+Malayalam:
+  who: നമസ്കാരം! ഞാൻ {name}, complaint എഴുതുന്ന AI. ഇതൊരു demo മാത്രമാണ്, സർക്കാരിലേക്ക് ഒന്നും പോകില്ല.
+  ask: എന്താ പറ്റിയതെന്ന് പറയൂ. Type ചെയ്യൂ, അല്ലെങ്കിൽ voice note അയയ്ക്കൂ, ഏത് ഭാഷയിലും.
+  right: ശരിയല്ലേ? Save ചെയ്യട്ടെ?
+  save: അതെ, save ചെയ്യൂ
+  change: മാറ്റാനുണ്ട്
+  again: വീണ്ടും തുടങ്ങാം
+  fix: ശരി, എന്താ മാറ്റേണ്ടത്?
+  number: ഏത് mobile number-ൽ save ചെയ്യണം? 10 അക്കവും അയയ്ക്കൂ. പിന്നീട് complaint നോക്കാൻ അത് വേണം.
+  saved: Save ആയി! നിങ്ങളുടെ complaint number {reference}. സൂക്ഷിച്ചു വെക്കൂ.
+  demo: ഇത് ഞങ്ങളുടെ demo മാത്രമാണ്, സർക്കാരിലേക്ക് പോയിട്ടില്ല. ശരിക്കുള്ള complaint-ന് ഇവിടെ പോകൂ.
+  unclear: ക്ഷമിക്കണം, ഇത് മനസ്സിലായില്ല. Type ചെയ്യാമോ, അല്ലെങ്കിൽ 3 മിനിറ്റിൽ താഴെയുള്ള voice note അയയ്ക്കാമോ?
+  trouble: ക്ഷമിക്കണം, എന്റെ ഭാഗത്ത് എന്തോ പ്രശ്നം പറ്റി. കുറച്ചു കഴിഞ്ഞ് വീണ്ടും അയയ്ക്കൂ.
+Marathi:
+  who: नमस्कार! मी {name}, complaint लिहिणारी AI. हा फक्त demo आहे, सरकारकडे काही जात नाही.
+  ask: सांगा, काय झालं? Type करा किंवा voice note पाठवा, कोणत्याही भाषेत.
+  right: बरोबर ना? Save करू का?
+  save: हो, save करा
+  change: बदल करायचा आहे
+  again: पुन्हा सुरू करा
+  fix: बरं, काय बदलू?
+  number: कोणत्या mobile number वर save करू? पूर्ण 10 अंक पाठवा. नंतर complaint बघायला तोच लागेल.
+  saved: Save झाली! तुमचा complaint number आहे {reference}. जपून ठेवा.
+  demo: हा फक्त आमचा demo होता, सरकारकडे गेलेला नाही. खऱ्या complaint साठी इथे जा.
+  unclear: माफ करा, हे समजलं नाही. Type कराल का, किंवा 3 मिनिटांपेक्षा लहान voice note पाठवाल का?
+  trouble: माफ करा, माझ्याकडे काहीतरी गडबड झाली. थोड्या वेळाने पुन्हा पाठवा.
+Gujarati:
+  who: નમસ્તે! હું {name}, complaint લખતી AI. આ ફક્ત demo છે, સરકારને કંઈ જતું નથી.
+  ask: કહો, શું થયું? Type કરો કે voice note મોકલો, કોઈ પણ ભાષામાં.
+  right: બરાબર ને? Save કરી દઉં?
+  save: હા, save કરો
+  change: કંઈક બદલવું છે
+  again: ફરીથી શરૂ
+  fix: સારું, શું બદલું?
+  number: કયા mobile number પર save કરું? પૂરા 10 આંકડા મોકલો. પછી complaint જોવા માટે એ જ જોઈશે.
+  saved: Save થઈ ગઈ! તમારો complaint number છે {reference}. સાચવીને રાખજો.
+  demo: આ ફક્ત અમારો demo હતો, સરકાર સુધી ગયું નથી. સાચી complaint માટે અહીં જાઓ.
+  unclear: માફ કરજો, આ સમજાયું નહીં. Type કરશો, કે 3 મિનિટથી નાની voice note મોકલશો?
+  trouble: માફ કરજો, મારી બાજુ કંઈક ગરબડ થઈ. થોડી વાર પછી ફરી મોકલો.
+Bengali:
+  who: নমস্কার! আমি {name}, complaint লেখার AI. এটা শুধু demo, সরকারের কাছে কিছু যায় না.
+  ask: বলুন, কী হয়েছে? Type করুন বা voice note পাঠান, যেকোনো ভাষায়.
+  right: ঠিক আছে তো? Save করে দিই?
+  save: হ্যাঁ, save করুন
+  change: কিছু বদলাতে হবে
+  again: আবার শুরু
+  fix: আচ্ছা, কী বদলাব?
+  number: কোন mobile number-এ save করব? পুরো 10টা সংখ্যা পাঠান. পরে complaint দেখতে এটাই লাগবে.
+  saved: Save হয়ে গেছে! আপনার complaint number {reference}. যত্ন করে রাখবেন.
+  demo: এটা শুধু আমাদের demo ছিল, সরকারের কাছে যায়নি. আসল complaint-এর জন্য এখানে যান.
+  unclear: দুঃখিত, এটা বুঝতে পারিনি. Type করবেন, নাকি 3 মিনিটের কম voice note পাঠাবেন?
+  trouble: দুঃখিত, আমার দিকে কিছু একটা গোলমাল হয়েছে. একটু পরে আবার পাঠান.
+Punjabi:
+  who: ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ {name}, complaint ਲਿਖਣ ਵਾਲੀ AI. ਇਹ ਸਿਰਫ਼ demo ਹੈ, ਸਰਕਾਰ ਨੂੰ ਕੁਝ ਨਹੀਂ ਜਾਂਦਾ.
+  ask: ਦੱਸੋ, ਕੀ ਹੋਇਆ? Type ਕਰੋ ਜਾਂ voice note ਭੇਜੋ, ਕਿਸੇ ਵੀ ਭਾਸ਼ਾ ਵਿੱਚ.
+  right: ਠੀਕ ਹੈ ਨਾ? Save ਕਰ ਦਿਆਂ?
+  save: ਹਾਂ, save ਕਰੋ
+  change: ਕੁਝ ਬਦਲਣਾ ਹੈ
+  again: ਦੁਬਾਰਾ ਸ਼ੁਰੂ
+  fix: ਠੀਕ ਹੈ, ਕੀ ਬਦਲਾਂ?
+  number: ਕਿਹੜੇ mobile number ਤੇ save ਕਰਾਂ? ਪੂਰੇ 10 ਅੰਕ ਭੇਜੋ. ਬਾਅਦ ਵਿੱਚ complaint ਦੇਖਣ ਲਈ ਇਹੀ ਚਾਹੀਦਾ ਹੈ.
+  saved: Save ਹੋ ਗਈ! ਤੁਹਾਡਾ complaint number ਹੈ {reference}. ਸਾਂਭ ਕੇ ਰੱਖਣਾ.
+  demo: ਇਹ ਸਿਰਫ਼ ਸਾਡਾ demo ਸੀ, ਸਰਕਾਰ ਤੱਕ ਨਹੀਂ ਗਿਆ. ਅਸਲੀ complaint ਲਈ ਇੱਥੇ ਜਾਓ.
+  unclear: ਮਾਫ਼ ਕਰਨਾ, ਇਹ ਸਮਝ ਨਹੀਂ ਆਇਆ. Type ਕਰੋਗੇ, ਜਾਂ 3 ਮਿੰਟ ਤੋਂ ਛੋਟਾ voice note ਭੇਜੋਗੇ?
+  trouble: ਮਾਫ਼ ਕਰਨਾ, ਮੇਰੇ ਪਾਸੇ ਕੁਝ ਗੜਬੜ ਹੋ ਗਈ. ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਫਿਰ ਭੇਜੋ.
+Odia:
+  who: ନମସ୍କାର! ମୁଁ {name}, complaint ଲେଖୁଥିବା AI. ଏହା କେବଳ demo, ସରକାରଙ୍କ ପାଖକୁ କିଛି ଯାଏ ନାହିଁ.
+  ask: କୁହନ୍ତୁ, କ'ଣ ହେଲା? Type କରନ୍ତୁ କିମ୍ବା voice note ପଠାନ୍ତୁ, ଯେକୌଣସି ଭାଷାରେ.
+  right: ଠିକ୍ ଅଛି ନା? Save କରିଦେବି?
+  save: ହଁ, save କରନ୍ତୁ
+  change: ବଦଳାଇବାର ଅଛି
+  again: ପୁଣି ଆରମ୍ଭ
+  fix: ହଉ, କ'ଣ ବଦଳାଇବି?
+  number: କେଉଁ mobile number ରେ save କରିବି? ପୂରା 10ଟି ଅଙ୍କ ପଠାନ୍ତୁ. ପରେ complaint ଦେଖିବାକୁ ସେଇଟା ଦରକାର.
+  saved: Save ହୋଇଗଲା! ଆପଣଙ୍କ complaint number {reference}. ସାଇତି ରଖନ୍ତୁ.
+  demo: ଏହା କେବଳ ଆମ demo ଥିଲା, ସରକାରଙ୍କ ପାଖକୁ ଯାଇନାହିଁ. ଅସଲି complaint ପାଇଁ ଏଠାକୁ ଯାଆନ୍ତୁ.
+  unclear: କ୍ଷମା କରିବେ, ଏହା ବୁଝିପାରିଲି ନାହିଁ. Type କରିବେ, ନା 3 ମିନିଟରୁ ଛୋଟ voice note ପଠାଇବେ?
+  trouble: କ୍ଷମା କରିବେ, ମୋ ପଟେ କିଛି ଗଡ଼ବଡ଼ ହେଲା. ଟିକେ ପରେ ପୁଣି ପଠାନ୍ତୁ.
+Assamese:
+  who: নমস্কাৰ! মই {name}, complaint লিখা AI. এইটো কেৱল demo, চৰকাৰলৈ একো নাযায়.
+  ask: কওকচোন, কি হ'ল? Type কৰক বা voice note পঠিয়াওক, যিকোনো ভাষাত.
+  right: ঠিক আছে নে? Save কৰি দিওঁ নে?
+  save: হয়, save কৰক
+  change: সলনি কৰিব লাগে
+  again: আকৌ আৰম্ভ
+  fix: ঠিক আছে, কি সলনি কৰিম?
+  number: কোনটো mobile number-ত save কৰিম? গোটেই 10টা সংখ্যা পঠিয়াওক. পিছত complaint চাবলৈ সেইটোৱেই লাগিব.
+  saved: Save হ'ল! আপোনাৰ complaint number {reference}. ভালদৰে ৰাখিব.
+  demo: এইটো কেৱল আমাৰ demo আছিল, চৰকাৰলৈ যোৱা নাই. আচল complaint-ৰ বাবে ইয়ালৈ যাওক.
+  unclear: ক্ষমা কৰিব, এইটো বুজি নাপালোঁ. Type কৰিব নে, নাইবা 3 মিনিটতকৈ চুটি voice note পঠিয়াব?
+  trouble: ক্ষমা কৰিব, মোৰ ফালে কিবা এটা গণ্ডগোল হ'ল. অলপ পিছত আকৌ পঠিয়াওক.
