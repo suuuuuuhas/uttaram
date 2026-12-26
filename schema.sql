@@ -47,6 +47,11 @@ CREATE TABLE IF NOT EXISTS messages (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS messages_by_chat ON messages (chat, created_at);
+CREATE TABLE IF NOT EXISTS sounds (
+    id         TEXT PRIMARY KEY,
+    sound      TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS turns (
     chat  TEXT PRIMARY KEY,
     until TEXT NOT NULL

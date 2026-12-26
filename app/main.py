@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
-from . import ai, calls, directory, intake, office, ring, settings, store, visitors, whatsapp
+from . import ai, calls, directory, intake, office, ring, settings, store, visitors, vonage, whatsapp
 
 log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
@@ -34,6 +34,7 @@ app.include_router(calls.router)
 app.include_router(office.router)
 app.include_router(ring.router)
 app.include_router(whatsapp.router)
+app.include_router(vonage.router)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 pages = Jinja2Templates(directory=HERE / "templates")
 pages.env.globals.update(

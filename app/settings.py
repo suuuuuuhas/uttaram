@@ -51,6 +51,11 @@ WHATSAPP_ACCOUNT_ID = _get("WHATSAPP_ACCOUNT_ID")  # optional, see _connect in w
 WHATSAPP_APP_SECRET = _get("WHATSAPP_APP_SECRET")
 WHATSAPP_VERIFY_TOKEN = _get("WHATSAPP_VERIFY_TOKEN")
 WHATSAPP_ON = bool(WHATSAPP_TOKEN and WHATSAPP_PHONE_ID and WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN)
+# WhatsApp through Vonage's free test number instead. Needs WHATSAPP_VERIFY_TOKEN too.
+VONAGE_API_KEY = _get("VONAGE_API_KEY")
+VONAGE_API_SECRET = _get("VONAGE_API_SECRET")
+VONAGE_NUMBER = _get("VONAGE_NUMBER", "14157386102")  # their shared test number
+VONAGE_ON = bool(VONAGE_API_KEY and VONAGE_API_SECRET and WHATSAPP_VERIFY_TOKEN)
 WHATSAPP_NUMBER = _get("WHATSAPP_NUMBER")  # only for the link on the website
 CONTACT_EMAIL = _get("CONTACT_EMAIL")  # shown on the privacy page, for deleting a complaint
 SITE_ADDRESS = _get("VERCEL_PROJECT_PRODUCTION_URL")  # Vercel fills this in

@@ -38,7 +38,7 @@ It covers 25 kinds of problem, from local (water, roads, ration) to national (PF
 | Website: write, file and track a complaint | Working |
 | Officer page: read a complaint, move it on, leave a note | Working, opens with a password |
 | Call backs: the agent rings you when your complaint moves | Built and practised, being switched on |
-| WhatsApp: text, voice notes and buttons | Built and practised, waiting for a WhatsApp number |
+| WhatsApp: text, voice notes and buttons | Built and practised, being switched on |
 
 Phone calls come first, because an ordinary call needs no app, typing or internet.
 
@@ -92,7 +92,7 @@ If Sarvam 105B is down, Gemini can take over the writing. This only happens when
 - **Looking up a complaint** needs both the reference and the phone number it was filed with.
 - **Call backs** go only to people who said yes, between 9 AM and 9 PM, with a daily limit. Harassment complaints are never rung about.
 - **Officers** see the last four digits of a phone number, never the rest.
-- **WhatsApp messages** count only if Meta signed them. Recordings are never kept, and words wait in the database only until they are answered.
+- **WhatsApp messages** count only if they came from Meta or Vonage. Recordings are never kept, and words wait in the database only until they are answered.
 - **Nothing is filed** until the person has read it and agreed.
 
 ## Run it on your computer
@@ -118,7 +118,20 @@ On a Mac or Linux, use `source .venv/bin/activate` and `cp` in place of the seco
 
 ## Switch on WhatsApp
 
-It uses Meta's own WhatsApp Cloud API, with no company in between. It stays off until the keys below are set.
+There are two ways in, and the chat is the same in both. Each stays off until its keys are set.
+
+### Vonage's free test number
+
+Good for trying it out. It needs no business papers, and allows 100 messages a month, so a whole reply goes out as one message with numbered choices.
+
+1. Make an account at [dashboard.vonage.com](https://dashboard.vonage.com) and open **Messages API Sandbox**.
+2. Put `VONAGE_API_KEY` and `VONAGE_API_SECRET` into Vercel, along with a `WHATSAPP_VERIFY_TOKEN`, which is any 15 or more letters and numbers you make up. Then deploy.
+3. In the sandbox, set both webhooks, inbound and status, to `https://your-site/api/vonage/` followed by those letters. They are what keeps strangers out, so don't share the address.
+4. Follow the sandbox page to join from your own phone, then send it a message. Everyone who tries it has to join once.
+
+### Meta's own number
+
+For real use, with no company in between. Meta locked our new account until a business is verified, even for its test number (26 December 2026).
 
 1. On [developers.facebook.com](https://developers.facebook.com/apps), make an app and add **WhatsApp** to it. Meta gives you a free test number.
 2. Put these into Vercel (or `.env`), then deploy:
@@ -157,6 +170,7 @@ python tests/try_whatsapp.py
 | `app/calls.py` | What the phone agent does at each step |
 | `app/office.py` | The officer page |
 | `app/ring.py`, `agent/call_back.md` | Call backs, and what the agent that makes them is told |
+| `app/vonage.py` | Carries the WhatsApp chat over Vonage's test number |
 | `app/whatsapp.py`, `app/whatsapp.yaml` | The WhatsApp chat, and its fixed lines in twelve languages |
 | `app/talk.py` | What someone in a chat wants, and how a friend would answer |
 | `app/voice.py` | Hears and speaks voice notes |

@@ -1,5 +1,6 @@
 """Saves and finds complaints. Postgres when DATABASE_URL is set, a local file otherwise."""
 
+import base64
 import json
 import secrets
 import sqlite3
@@ -274,6 +275,25 @@ def take_waiting(chat):
         for message_id, _ in rows:
             run("UPDATE messages SET said = '' WHERE id = ?", [message_id])
         return [json.loads(said) for _, said in rows]
+
+
+def keep_sound(sound):
+    """Keeps a voice reply until WhatsApp has fetched it. Those over 10 minutes old are removed."""
+    while_ago = (datetime.now(timezone.utc) - timedelta(minutes=10)).isoformat(timespec="microseconds")
+    sound_id = secrets.token_urlsafe(24)
+    with _open() as run:
+        run("DELETE FROM sounds WHERE created_at < ?", [while_ago])
+        run(
+            "INSERT INTO sounds (id, sound, created_at) VALUES (?, ?, ?)",
+            [sound_id, base64.b64encode(sound).decode(), _now()],
+        )
+    return sound_id
+
+
+def sound(sound_id):
+    with _open() as run:
+        row = run("SELECT sound FROM sounds WHERE id = ?", [sound_id]).fetchone()
+    return base64.b64decode(row[0]) if row else None
 
 
 def start_turn(chat, seconds):
