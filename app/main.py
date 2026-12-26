@@ -42,6 +42,7 @@ pages.env.globals.update(
     # +91 80000 12345 is easier to read and dial than +918000012345
     phone_shown=re.sub(r"^\+91(\d{5})(\d{5})$", r"+91 \1 \2", settings.PHONE_NUMBER),
     call_backs=settings.CALL_BACKS_ON,
+    contact_email=settings.CONTACT_EMAIL,
     # wa.me wants the number without + or spaces
     whatsapp=re.sub(r"\D", "", settings.WHATSAPP_NUMBER) if settings.WHATSAPP_ON else "",
 )
@@ -92,6 +93,11 @@ def home(request: Request):
 @app.get("/track")
 def track_page(request: Request):
     return pages.TemplateResponse(request, "track.html")
+
+
+@app.get("/privacy")
+def privacy_page(request: Request):
+    return pages.TemplateResponse(request, "privacy.html")
 
 
 @app.get("/office")

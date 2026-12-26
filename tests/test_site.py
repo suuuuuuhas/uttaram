@@ -20,7 +20,7 @@ def site():
         yield client
 
 
-@pytest.mark.parametrize("page", ["/", "/track", "/office"])
+@pytest.mark.parametrize("page", ["/", "/track", "/privacy", "/office"])
 def test_every_page_says_it_is_a_demo(site, page):
     reply = site.get(page)
     assert reply.status_code == 200
@@ -35,6 +35,13 @@ def test_the_name_lives_in_one_place(site, monkeypatch):
     for file in main.HERE.rglob("*.*"):
         if file.suffix in {".py", ".html", ".js", ".css", ".yaml"} and file.name != "settings.py":
             assert "uttaram" not in file.read_text(encoding="utf-8").lower(), file
+
+
+def test_the_privacy_page_says_how_to_have_a_complaint_deleted(site, monkeypatch):
+    assert "mailto:" not in site.get("/privacy").text
+    monkeypatch.setitem(main.pages.env.globals, "contact_email", "help@example.com")
+    assert 'href="mailto:help@example.com"' in site.get("/privacy").text
+    assert 'href="/privacy"' in site.get("/").text
 
 
 def test_whole_journey(site, fake_ai):
