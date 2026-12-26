@@ -277,6 +277,47 @@ def _own_script(text):
     return found[0][0] if found and found[0][1] > 1 else _script(text)
 
 
+_ENGLISH = _yes_no(
+    "Is this person writing in English?",
+    "the sentences are English, even if short, broken or full of Indian names",
+    "it is Hindi, Telugu, Tamil or another Indian language typed in English letters, even if some "
+    "words are English",
+)
+
+
+def _is_english(text):
+    """Tells English from Hindi or Telugu typed in English letters. None if Prism can't say.
+
+    The letters are the same, so `_script` can't see it, and people who typed in English were
+    answered in Telugu or Hindi. English scored 0.95 or more and 26 lines in seven Indian
+    languages 0.05 or less (26 Dec 2026).
+    """
+    try:
+        reply = _sarvam().decisions.create(
+            model=SORTER_MODEL, state=text, questions={"english": _ENGLISH}
+        )
+        return reply.answers["english"].noul > 0.5
+    except Exception as error:
+        log.warning("Prism couldn't tell the language: %s", type(error).__name__)
+        return None
+
+
+def _style(script, english):
+    """How to write back to the person, said so plainly that the writer can't mistake it."""
+    if script != "LATIN":
+        return f"in {script.title()} script"
+    if english is None:
+        return "in the same language they used, in English letters"
+    return "in English" if english else "in the same Indian language they used, in English letters"
+
+
+def _same_language(text, script, english):
+    """Is this in the language and the letters the person used?"""
+    if script and _own_script(text) != script:
+        return False
+    return script != "LATIN" or english is None or _is_english(text) in (english, None)
+
+
 # What Prism checks in every draft: the fix to ask for, the score that counts as a fault, the
 # question, and what yes and no mean. The scores were measured on 25 Dec 2026:
 # - Added facts: 26 faithful complaints scored up to 0.06. With a made-up place, refusal or date
@@ -411,7 +452,9 @@ def _in_english(text):
         return text
 
 
-def _write_complaint(conversation, script, own_words):
+def _write_complaint(conversation, script, english_speaker, own_words):
+    style = _style(script, english_speaker)
+    wrong_language = f"summary_for_person must be {style}."
     english = ["title_in_english", "complaint_in_english"]
 
     def filled(draft):
@@ -419,8 +462,8 @@ def _write_complaint(conversation, script, own_words):
 
     def to_fix(draft):
         found = [f"{f} must be in English." for f in english if _script(draft[f]) != "LATIN"]
-        if script and _own_script(draft["summary_for_person"]) != script:
-            found.append(f"summary_for_person must be in {script.title()} script.")
+        if not _same_language(draft["summary_for_person"], script, english_speaker):
+            found.append(wrong_language)
         return found + faults(
             conversation, draft["complaint_in_english"], draft["summary_for_person"]
         )
@@ -438,8 +481,8 @@ def _write_complaint(conversation, script, own_words):
         {"role": "system", "content": _WRITER},
         {
             "role": "user",
-            "content": f"{conversation}\n\nThe person wrote in {script.title()} script, so write "
-            f"summary_for_person in {script.title()} script.",
+            "content": f"{conversation}\n\nWrite summary_for_person {style}, because that is how the "
+            "person wrote.",
         },
     ]
     draft = _ask(messages, "complaint", form, filled)
@@ -464,8 +507,11 @@ def _write_complaint(conversation, script, own_words):
             draft, wrong = better, still_wrong
     if any(_script(draft[field]) != "LATIN" for field in english):
         raise Unavailable("complaint")
-    if _SWAPPED in wrong:
-        draft["summary_for_person"] = own_words  # Never tell a victim that they did it.
+    if _SWAPPED in wrong or wrong_language in wrong:
+        # Never tell a victim that they did it, or read back in a language they didn't use.
+        draft["summary_for_person"] = own_words
+    if english_speaker:
+        draft["language"] = "English"
     draft["complaint_in_english"] = _without_chat(draft["complaint_in_english"])
     return draft  # The person still reads and corrects it before filing.
 
@@ -507,21 +553,25 @@ def _missing(conversation, details, asked, tried):
     return ""
 
 
-def _next_question(conversation, script, category, asked, tried):
+def _next_question(conversation, script, english_speaker, category, asked, tried):
     """Prism picks what to ask for, 105B words it. When 105B did both, it asked for things
     the person had already said in 4 of 12 tries."""
     detail = _missing(conversation, directory.categories()[category]["ask"], asked, tried)
     if not detail:
         return "", ""
-    language = "English letters" if script == "LATIN" else _SPOKEN.get(script, "the same language")
-    if language in SAME_SCRIPT:
-        language += f" or {SAME_SCRIPT[language]}, whichever they used"
+    if script == "LATIN":
+        style = _style(script, english_speaker)
+    else:
+        language = _SPOKEN.get(script, "the same language")
+        if language in SAME_SCRIPT:
+            language += f" or {SAME_SCRIPT[language]}, whichever they used"
+        style = f"in {language}"
     messages = [
         {"role": "system", "content": _ASKER},
         {
             "role": "user",
-            "content": f"Missing detail: {detail}\n\n{conversation}\n\nWrite the question in "
-            f"{language}, the way the person wrote.",
+            "content": f"Missing detail: {detail}\n\n{conversation}\n\nWrite the question {style}, "
+            "the way the person wrote.",
         },
     ]
     # Plain text, not a form: a form failed twice in a row on the first real call, so the
@@ -532,7 +582,8 @@ def _next_question(conversation, script, category, asked, tried):
         except Exception as error:
             log.warning("Asking for a detail failed: %s", type(error).__name__)
             continue
-        if question and len(question) < 250 and _own_script(question) == script:
+        usable = question and len(question) < 250
+        if usable and _same_language(question, script, english_speaker):
             return ("", "") if question in asked else (question, detail)
         log.warning("Got an unusable question")
     return "", ""
@@ -568,14 +619,19 @@ def write(problem, answers, category, may_ask, tried=()):
     """
     asked = [turn["question"] for turn in answers if turn["question"]]
     script = _own_script(problem)
+    english_speaker = _is_english(problem) if script == "LATIN" else False
     with ThreadPoolExecutor(2) as pool:
         useful = [turn for turn in answers if _knows(turn["answer"])]
         known = _conversation(problem, useful)
         own_words = ". ".join([problem, *(turn["answer"] for turn in useful)])
-        writing = pool.submit(_write_complaint, known, script, own_words)
+        writing = pool.submit(_write_complaint, known, script, english_speaker, own_words)
         said = _conversation(problem, answers)
         asking = (
-            pool.submit(_next_question, said, script, category, asked, list(tried)) if may_ask else None
+            pool.submit(
+                _next_question, said, script, english_speaker, category, asked, list(tried)
+            )
+            if may_ask
+            else None
         )
         draft = writing.result()
         try:

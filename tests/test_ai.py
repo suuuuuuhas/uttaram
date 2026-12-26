@@ -127,6 +127,52 @@ def test_english_speakers_get_english_questions(monkeypatch):
     assert ai.write("No water", [], "water", may_ask=True)["question"] == "Which town?"
 
 
+ENGLISH = {**GOOD, "summary_for_person": "We have no water."}
+TYPED_TELUGU = {**GOOD, "summary_for_person": "Maaku neellu ravatledu."}
+
+
+class Reader(FakeSarvam):
+    """Prism, telling English from Telugu typed in English letters."""
+
+    def _decide(self, questions, state=None, **_):
+        if "english" not in questions:
+            return super()._decide(questions)
+        return Obj(answers={"english": Obj(noul=0.02 if "neellu" in state.lower() else 0.98)})
+
+
+def test_english_is_never_answered_in_telugu_typed_in_english_letters(monkeypatch):
+    sarvam = use(monkeypatch, Reader([TYPED_TELUGU, ENGLISH], ["Neellu eppati nunchi levu?", "Since when?"]))
+    draft = ai.write("We have no water", [], "water", may_ask=True)
+    assert draft["summary"] == "We have no water." and draft["question"] == "Since when?"
+    assert draft["language"] == "English"  # the writer had said Telugu
+    sent = dict(sarvam.sent)
+    assert "summary_for_person in English, because" in sent["complaint"]
+    assert "Write the question in English, the way" in sent["question"]
+
+
+def test_telugu_typed_in_english_letters_is_answered_the_same_way(monkeypatch):
+    use(monkeypatch, Reader([ENGLISH, TYPED_TELUGU], ["Since when?", "Neellu eppati nunchi levu?"]))
+    draft = ai.write("Maa inti ki neellu ravatledu", [], "water", may_ask=True)
+    assert draft["summary"] == "Maaku neellu ravatledu."
+    assert draft["question"] == "Neellu eppati nunchi levu?"
+    assert draft["language"] == "Telugu"
+
+
+def test_reads_back_their_own_words_if_the_language_stays_wrong(monkeypatch):
+    use(monkeypatch, Reader([TYPED_TELUGU] * 3))
+    draft = ai.write("We have no water", [], "water", may_ask=False)
+    assert draft["summary"] == "We have no water"
+
+
+def test_carries_on_when_prism_cannot_tell_the_language(monkeypatch):
+    class Down(FakeSarvam):
+        def _decide(self, questions, **_):
+            raise TimeoutError()
+
+    use(monkeypatch, Down([ENGLISH]))
+    assert ai.write("We have no water", [], "water", may_ask=False)["summary"] == "We have no water."
+
+
 def test_asks_again_after_two_broken_questions(monkeypatch):
     use(monkeypatch, FakeSarvam([GOOD], ["", TimeoutError(), '"ఏ ఊరు?"']))
     assert ai.write("నీళ్లు లేవు", [], "water", may_ask=True)["question"] == "ఏ ఊరు?"
