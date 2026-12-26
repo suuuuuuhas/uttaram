@@ -67,7 +67,26 @@ def prove(request: Request):
         token.encode(), settings.WHATSAPP_VERIFY_TOKEN.encode()
     ):
         raise HTTPException(403)
+    _connect()
     return PlainTextResponse(asked.get("hub.challenge", ""))
+
+
+def _connect():
+    """Asks Meta to pass on the account's real messages.
+
+    Its setup page doesn't mention this step. Without it the page's own test arrives and real
+    messages don't, with no error anywhere (26 Dec 2026).
+    """
+    if not settings.WHATSAPP_ACCOUNT_ID:
+        return
+    address = f"{settings.WHATSAPP_ACCOUNT_ID}/subscribed_apps"
+    try:
+        before = len(_graph("GET", address).json().get("data", []))
+        _graph("POST", address)
+        after = len(_graph("GET", address).json().get("data", []))
+        log.warning("Apps that get this account's messages: %s before, %s now", before, after)
+    except Exception as error:
+        _failed("Asking for the account's messages", error)
 
 
 @router.post("")

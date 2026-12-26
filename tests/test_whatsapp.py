@@ -108,6 +108,25 @@ def test_meta_can_prove_the_address(meta):
     assert meta.site.get("/api/whatsapp", params={**asked, "hub.verify_token": "no"}).status_code == 403
 
 
+@pytest.mark.parametrize("broken", [False, True])
+def test_proving_the_address_also_asks_for_real_messages(meta, monkeypatch, broken):
+    calls = []
+
+    def graph(method, address, **_):
+        calls.append((method, address))
+        if broken:
+            raise TimeoutError
+        return type("Reply", (), {"json": lambda _: {"data": []}})()
+
+    monkeypatch.setattr(whatsapp, "_graph", graph)
+    monkeypatch.setattr(settings, "WHATSAPP_ACCOUNT_ID", "77")
+    asked = {"hub.mode": "subscribe", "hub.verify_token": "no", "hub.challenge": "12345"}
+    assert meta.site.get("/api/whatsapp", params=asked).status_code == 403 and not calls
+    reply = meta.site.get("/api/whatsapp", params={**asked, "hub.verify_token": "made-up"})
+    assert reply.text == "12345"  # Meta gets its answer even if this fails
+    assert broken or ("POST", "77/subscribed_apps") in calls
+
+
 def test_messages_meta_did_not_sign_are_refused(meta):
     body = meta.body(meta.message(text={"body": STORY}))
     assert meta.post(body, secret="wrong").status_code == 401

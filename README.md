@@ -118,7 +118,7 @@ On a Mac or Linux, use `source .venv/bin/activate` and `cp` in place of the seco
 
 ## Switch on WhatsApp
 
-It uses Meta's own WhatsApp Cloud API, with no company in between. It stays off until all four keys are set.
+It uses Meta's own WhatsApp Cloud API, with no company in between. It stays off until the keys below are set.
 
 1. On [developers.facebook.com](https://developers.facebook.com/apps), make an app and add **WhatsApp** to it. Meta gives you a free test number.
 2. Put these into Vercel (or `.env`), then deploy:
@@ -126,12 +126,14 @@ It uses Meta's own WhatsApp Cloud API, with no company in between. It stays off 
 | Key | Where it is |
 |---|---|
 | `WHATSAPP_PHONE_ID` | WhatsApp > API Setup, "Phone number ID" (not the number itself) |
+| `WHATSAPP_ACCOUNT_ID` | Next to it, "Messaging account ID". With it, the site asks Meta to pass on real messages when you do step 3. Meta's page doesn't mention this, and without it only Meta's own test arrives |
 | `WHATSAPP_TOKEN` | API Setup > Generate access token. That one runs out quickly. For one that lasts, make a system user in Business Settings with the permissions `whatsapp_business_messaging` and `whatsapp_business_management` |
 | `WHATSAPP_APP_SECRET` | App settings > Basic, "App secret" |
 | `WHATSAPP_VERIFY_TOKEN` | Any text you make up |
 
 3. In WhatsApp > Configuration, set the callback address to `https://your-site/api/whatsapp`, type the same verify token, and subscribe to **messages**.
-4. In API Setup, add your own phone under "To", then send the test number a message.
+4. Under **Publish**, publish the app. Meta asks for a privacy page, which is at `https://your-site/privacy`. Set `CONTACT_EMAIL` so people can ask for their complaint to be deleted.
+5. In API Setup, add your own phone under "To", then send the test number a message.
 
 A test number only talks to phones you have added there. For everyone else, add a real number, and put it in `WHATSAPP_NUMBER` to show a link on the website.
 
