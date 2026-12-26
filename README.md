@@ -2,13 +2,19 @@
 
 Ring a number and say what went wrong, in your own language. Uttaram writes the complaint, finds the right office in India and tells you how to send it. You can also type it on the website, or send a message or a voice note on WhatsApp.
 
-**Try it:** https://uttaram.vercel.app
+**Call it:** [+91 80642 77137](tel:+918064277137), day or night, in Telugu, Hindi, English or eight more languages
 
-*Uttaram* is Sanskrit for "answer". In Telugu it also means "letter".
+**Or type it:** https://uttaram.vercel.app
 
 > **This is a demo.** Complaints are saved in this project only. Nothing is sent to the government or to any company.
 
-Built for the Sarvam Year-End Hackathon.
+*Uttaram* is Sanskrit for "answer". In Telugu it also means "letter". Built for the Sarvam Year-End Hackathon.
+
+## Two ideas to look at first
+
+**The agent can't leak what it doesn't know.** When your complaint moves, the agent can ring you, but someone else may pick up. So it starts the call without knowing what the complaint is about. You say what you had complained about, our site checks, and only then does the agent get the news. [How a call back goes](#how-a-call-back-goes)
+
+**One model writes, another checks.** Sarvam 105B writes the complaint, and Prism checks every draft for facts that were added, lost or swapped. We planted 78 made-up facts to test it. It caught all 78, and flagged none of the 26 clean ones. [How it uses Sarvam](#how-it-uses-sarvam)
 
 ## The problem
 
