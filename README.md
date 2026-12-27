@@ -28,17 +28,20 @@ A wrong UPI payment, a stuck PF claim, a dry tap and a shop that won't refund yo
 4. You agree, and it saves the complaint and gives you a 6-digit reference.
 5. It tells you the official office, helpline and website, with text ready to paste.
 
-It covers 27 kinds of problem, from local (water, roads, ration) to national (PF, income tax, passport, railways) to private companies (shopping, banks, airlines) and disputes with a landlord or neighbour. The list is in [`app/directory.yaml`](app/directory.yaml), and every entry links to the official page it was checked against. Where no official helpline was found, it says so instead of guessing.
+It covers 28 kinds of problem, from local (water, roads, ration) to national (PF, income tax, passport, railways) to private companies (shopping, banks, airlines) and disputes with a landlord or neighbour. The list is in [`app/directory.yaml`](app/directory.yaml), and every entry links to the official page it was checked against. Where no official helpline was found, it says so instead of guessing.
 
 ## What works today
 
-| Part | Status on 27 December 2026 |
+| Part | Status on 28 December 2026 |
 |---|---|
 | Phone calls: describe a problem, file it, check an old one, ask where to complain | Working |
 | Website: write, file and track a complaint | Working |
 | Website: speak instead of typing | Working |
 | Website: add a photo of the bill, and it reads the shop, date, amount and numbers | Working |
 | Officer page: read a complaint, move it on, leave a note | Working, opens with a password |
+| Website: understand a letter you got, and write an answer to it | Built and tested, not on the live site yet |
+| Website: download the complaint as a letter to sign | Built and tested, not on the live site yet |
+| Website: talk to the phone agent in the browser | Built, waiting for its first real call |
 | Call backs: the agent rings you when your complaint moves | Working |
 | WhatsApp: text and voice notes | Working, on Vonage's free test number (each phone joins it once first) |
 
@@ -80,6 +83,12 @@ If you're scared, it comforts you first. If you're only teasing it, it teases ba
 
 An officer moves your complaint on, and if you asked for it, the agent rings you with the news. A family member might pick up, so the agent isn't told what the complaint is about. You say what you had complained about, our site checks that it matches, and only then does the agent get the news. In an earlier version it was simply told to keep quiet, and in a practice call it told someone else about a rejected PF claim.
 
+## How reading a letter goes
+
+People often get a rejection they can't follow. Paste it, or add a photo or screenshot, and Document AI reads it. 105B says what it means and what to do next, in the language you choose. Say what you want to tell the office, and it writes the answer in English. It writes no answer until you've said what you want, because in a test it admitted something on the person's behalf.
+
+If Prism thinks the message is a scam, you get fixed words in your language and 1930, and nothing the AI wrote. In a test the AI's own next step was to pay the scammer.
+
 ## How a WhatsApp chat goes
 
 You type or send a voice note, in any of the twelve languages. It asks what's missing, shows the finished complaint, and says in your own language what it says. Three buttons follow: save it, change something, start again. Only that button or a clear yes saves anything. If you sent a voice note, you get one back as well as the text.
@@ -96,7 +105,7 @@ On a call an AI leads and our code advises it. In a chat our code leads and the 
 | Sarvam Translate | Puts a draft into English when 105B wrote it in the caller's language, and the official advice into theirs on WhatsApp |
 | Saaras (`saaras:v4`) | Hears voice notes on WhatsApp |
 | Dictate | Lets people speak instead of typing on the website. It keeps only the corrected version of "five days, no, six days" |
-| Document AI (Extract) | Reads the shop, item, date, amount, order number and bill number from a photo of a bill |
+| Document AI | Extract reads the shop, item, date, amount and numbers from a photo of a bill. Parse reads a whole letter |
 | Token Factory (`glm5.3-flash`) | Runs GLM, an open model that writes the complaint when 105B fails twice. 105B and Prism are reached through it too |
 | Bulbul (`bulbul:v4-flash`) | Answers them aloud, in the same voice as the phone agent |
 
@@ -205,6 +214,9 @@ python tests/try_whatsapp.py
 | `app/voice.py` | Hears and speaks voice notes |
 | `app/dictate.py` | Turns speech on the website into text |
 | `app/bill.py` | Reads a photo of a bill |
+| `app/reply.py` | Explains a letter somebody got, and drafts an answer |
+| `app/letter.py` | The complaint as a PDF to print and sign |
+| `app/web_call.py`, `app/static/talk.js`, `web/` | Calls in the browser. The key stays on the server |
 | `app/intake.py` | The one path every complaint takes |
 | `app/ai.py` | Picks the office, writes the complaint and checks it |
 | `app/directory.yaml` | Offices, helplines and official links |

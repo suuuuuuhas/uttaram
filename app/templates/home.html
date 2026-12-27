@@ -2,17 +2,72 @@
 {% block hero %}
 <div class="hero">
   <h1>Say what went wrong. We’ll write the complaint.</h1>
-  <p>Type it, say it or add a photo of the bill, in any of 12 languages. You get a clear complaint, the right office and its official number.</p>
-  {% if phone_number %}<p><a class="call-button" href="tel:{{ phone_number }}">Call {{ phone_shown }}</a></p>
-  <p class="after-call">Just say what happened. An AI answers, day and night. Talk to it in Telugu, Hindi, English, Tamil, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi or Odia.</p>{% endif %}
+  <p>In your own language. You get a clear complaint, the right office and its official number.</p>
+  {% if phone_number or web_calls %}<p class="calls">
+    {% if phone_number %}<a class="call-button" href="tel:{{ phone_number }}">Call {{ phone_shown }}</a>{% endif %}
+    {% if web_calls %}<button class="call-button second" type="button" id="talk">Talk to it here</button>{% endif %}
+  </p>
+  <p class="after-call">An AI answers, day and night, in 11 languages.</p>{% endif %}
   {% if whatsapp %}<p class="call">Or message us on <a href="https://wa.me/{{ whatsapp }}">WhatsApp</a>, in text or a voice note</p>{% endif %}
 </div>
 {% endblock %}
 
 {% block main %}
-<article class="letter" aria-label="Your complaint letter">
+<article class="letter single" id="paper" aria-label="Your letter">
   <div class="page">
-    <form id="tell" class="fold">
+    {% if web_calls %}<section id="talking" class="fold" hidden tabindex="-1">
+      <h2 id="talk-state" role="status" aria-live="polite">Connecting…</h2>
+      <ol id="talk-lines" class="lines" aria-live="off"></ol>
+      <div class="actions"><button class="main" type="button" id="hang-up">End the call</button></div>
+      <p class="small">Sarvam handles the call, as it does on the phone.</p>
+    </section>{% endif %}
+
+    <section id="start" class="fold">
+      <h2>What do you want to do?</h2>
+      <div class="choices">
+        <button type="button" class="choice" data-go="tell"><strong>Make a complaint</strong>Type it, say it, or add a photo of the bill</button>
+        <button type="button" class="choice" data-go="got"><strong>Understand a letter I got</strong>See what it means, and write an answer</button>
+        <a class="choice" href="/track"><strong>Check an old complaint</strong>With your 6-digit reference</a>
+      </div>
+    </section>
+
+    <form id="got" class="fold" hidden>
+      <button class="plain back" type="button" data-go="start">Back</button>
+      <label for="letter">Paste the letter or message you got</label>
+      <textarea id="letter" class="ruled" rows="6" maxlength="3000"></textarea>
+      <div class="actions helpers">
+        <button class="plain" type="button" id="add-letter">Add a photo or screenshot instead</button>
+        <input id="letter-photo" type="file" accept="image/*" hidden>
+      </div>
+      <label for="wish">What do you want to tell them? You can leave this empty.</label>
+      <textarea id="wish" class="ruled" rows="2" maxlength="1000"></textarea>
+      <div class="actions helpers"><button class="plain" type="button" data-speak="wish" hidden>Speak instead of typing</button></div>
+      <label for="language">Explain it to me in</label>
+      <select id="language">{% for name in languages %}<option>{{ name }}</option>{% endfor %}</select>
+      <div class="actions"><button class="main" type="submit">Explain it</button></div>
+      <p class="small">Sarvam’s AI reads it. It keeps photos for 45 days, we don’t keep them. Cover OTPs, Aadhaar and account numbers first.</p>
+    </form>
+
+    <section id="explained" class="fold" hidden tabindex="-1">
+      <div id="scam" class="urgent warning" role="alert" hidden><p id="scam-text"></p><a class="main" id="scam-call"></a></div>
+      <div id="meant">
+        <h2>What it says</h2>
+        <p id="meaning"></p>
+        <p id="last-date" class="deadline" hidden></p>
+        <h3>What to do now</h3>
+        <p id="next-step"></p>
+      </div>
+      <div id="answered" hidden>
+        <label for="reply">Your answer, ready to send. Fill in any blanks and check it first.</label>
+        <textarea id="reply" class="ruled" rows="9" maxlength="4000"></textarea>
+        <div class="actions"><button class="main" type="button" id="copy-reply">Copy my answer</button></div>
+      </div>
+      <p id="no-answer" hidden>Want to answer it? Go back and tell us what you want to say.</p>
+      <div class="actions"><button class="plain" type="button" data-go="got">Go back</button></div>
+    </section>
+
+    <form id="tell" class="fold" hidden>
+      <button class="plain back" type="button" data-go="start">Back</button>
       <label for="problem">What happened?</label>
       <textarea id="problem" class="ruled" rows="5" maxlength="3000" required></textarea>
       <div class="actions helpers">
@@ -32,7 +87,6 @@
       </div>
       <div class="actions">
         <button class="main" type="submit">Write my complaint</button>
-        {% if phone_number %}<a class="main outline" href="tel:{{ phone_number }}">Call instead</a>{% endif %}
       </div>
       <p class="small">Sarvam’s AI reads what you type, say or photograph. It keeps bill photos for 45 days, we don’t keep them. Leave out OTPs, Aadhaar and bank account numbers.</p>
     </form>
@@ -68,11 +122,12 @@
     </form>
 
     <section id="filed" class="fold" hidden tabindex="-1">
-      <h2>Filed. Now send it to the office.</h2>
+      <h2>Saved. Now send it to the office.</h2>
       <p>Your reference is in the six boxes. Keep it with your mobile number to track this complaint.</p>
       <ol id="steps"></ol>
       <div class="actions">
         <button class="main" type="button" id="copy">Copy my complaint</button>
+        <button class="main outline" type="button" id="pdf">Download it as a letter</button>
         <a class="plain" id="open" target="_blank" rel="noopener">Open the official site</a>
       </div>
     </section>
@@ -80,7 +135,7 @@
     <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
   </div>
 
-  <aside class="address" aria-live="polite">
+  <aside class="address" id="address" aria-live="polite" hidden>
     <p class="to">To</p>
     <p id="to-name" class="line"></p>
     <p id="to-about" class="line"></p>
@@ -90,8 +145,8 @@
   </aside>
 </article>
 
-<section class="offices">
-  <h2>Where each problem goes</h2>
+<details class="offices">
+  <summary>See where each kind of problem goes</summary>
   <p>Every number was checked against an official page in December 2026.</p>
   <dl>
     {% for entry in categories.values() %}
@@ -101,6 +156,6 @@
     </div>
     {% endfor %}
   </dl>
-</section>
+</details>
 {% endblock %}
-{% block script %}<script src="/static/home.js" defer></script>{% endblock %}
+{% block script %}<script src="/static/home.js" defer></script>{% if web_calls %}<script src="/static/talk.js" type="module"></script>{% endif %}{% endblock %}

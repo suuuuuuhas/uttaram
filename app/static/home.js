@@ -53,6 +53,8 @@ function write(id, text, phone) {
 }
 
 function address(office) {
+  $("address").hidden = false;
+  $("paper").classList.remove("single");
   const local = office.state_portal;
   const helpline = office.helpline || (local && local.helpline);
   write("to-name", office.department);
@@ -74,7 +76,7 @@ function urgent(text, number) {
 
 function show(id, focus) {
   $(id).hidden = false;
-  (focus ? $(focus) : $(id)).focus({ preventScroll: true });
+  (focus ? $(focus) : $(id)).focus?.({ preventScroll: true });
   const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
   if ($("urgent").hidden) $(id).scrollIntoView({ behavior, block: "nearest" });
   else $("urgent").scrollIntoView({ behavior, block: "start" });
@@ -108,6 +110,20 @@ async function next() {
     show("review", callFirst ? "urgent-call" : "complaint");
   }
 }
+
+// One thing at a time: the start, a new complaint, or a letter somebody got.
+const SCREENS = ["start", "tell", "got", "explained"];
+function go(to) {
+  notice("");
+  SCREENS.forEach((id) => ($(id).hidden = id !== to));
+  if (to === "start") {
+    $("ask").hidden = $("review").hidden = true;
+    urgent("");
+  }
+  const first = { tell: "problem", got: "letter" }[to];
+  show(to, first);
+}
+document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => go(button.dataset.go)));
 
 $("tell").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -192,16 +208,22 @@ async function smaller(photo) {
   return new Promise((done) => sheet.toBlob(done, "image/jpeg", 0.85));
 }
 
-$("add-bill").addEventListener("click", () => $("photo").click());
-$("photo").addEventListener("change", () => {
-  const [photo] = $("photo").files;
-  $("photo").value = ""; // so the same photo can be picked again
-  if (!photo) return;
-  busy($("add-bill"), "Reading the bill, about 10 seconds…", async () => {
-    $("bill").value = (await upload("/api/bill", await smaller(photo))).bill;
-    $("bill-box").hidden = false;
-    $("bill").focus();
+function takesPhoto(button, input, words, use) {
+  $(button).addEventListener("click", () => $(input).click());
+  $(input).addEventListener("change", () => {
+    const [photo] = $(input).files;
+    $(input).value = ""; // so the same photo can be picked again
+    if (photo) busy($(button), words, async () => use(await smaller(photo)));
   });
+}
+takesPhoto("add-bill", "photo", "Reading the bill, about 10 seconds…", async (photo) => {
+  $("bill").value = (await upload("/api/bill", photo)).bill;
+  $("bill-box").hidden = false;
+  $("bill").focus();
+});
+takesPhoto("add-letter", "letter-photo", "Reading the letter, about 10 seconds…", async (photo) => {
+  $("letter").value = (await upload("/api/read-letter", photo)).letter;
+  $("letter").focus();
 });
 
 // Speaking instead of typing. Sarvam takes 30 seconds at a time, and people can go again.
@@ -247,13 +269,59 @@ function speaking(button) {
 }
 if (window.MediaRecorder && navigator.mediaDevices) document.querySelectorAll("[data-speak]").forEach(speaking);
 
-$("copy").addEventListener("click", async (event) => {
-  try {
-    await navigator.clipboard.writeText($("complaint").value);
-    event.target.textContent = "Copied";
-  } catch {
-    notice("Your browser blocked copying. Find the text under Track a complaint.");
-  }
+const copies = (button, box, sorry) =>
+  $(button).addEventListener("click", async (event) => {
+    try {
+      await navigator.clipboard.writeText($(box).value);
+      event.target.textContent = "Copied";
+    } catch {
+      notice(sorry);
+    }
+  });
+copies("copy", "complaint", "Your browser blocked copying. Find the text under Track a complaint.");
+copies("copy-reply", "reply", "Your browser blocked copying. Select the text and copy it yourself.");
+
+// The letter as a PDF, with blanks for the name, address and signature.
+$("pdf").addEventListener("click", (event) =>
+  busy(event.target, "Making the letter…", async () => {
+    const reply = await fetch("/api/letter", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: draft.title, complaint: $("complaint").value, category: draft.office.category, state: draft.state }),
+    }).catch(() => {
+      throw new Error("Can't reach the site. Check your internet and try again.");
+    });
+    if (!reply.ok) throw new Error((await reply.json().catch(() => ({}))).error || "Something went wrong. Please try again.");
+    const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(await reply.blob()), download: "complaint-letter.pdf" });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  }),
+);
+
+$("got").addEventListener("submit", (event) => {
+  event.preventDefault();
+  busy(event.submitter, "Reading it…", async () => {
+    const found = await send("/api/explain", { letter: $("letter").value, wish: $("wish").value, language: $("language").value });
+    const lang = LANG[$("language").value] || "en";
+    $("scam").hidden = !found.fraud;
+    $("meant").hidden = found.fraud;
+    if (found.fraud) {
+      $("scam-text").textContent = found.meaning;
+      $("scam-text").lang = lang;
+      $("scam-call").textContent = `Call ${found.number}`;
+      $("scam-call").href = `tel:${found.number}`;
+    }
+    for (const [id, text] of [["meaning", found.meaning], ["next-step", found.next_step]]) {
+      $(id).textContent = text;
+      $(id).lang = lang;
+    }
+    $("last-date").hidden = !found.last_date;
+    $("last-date").textContent = `Time limit in the letter: ${found.last_date}`;
+    $("answered").hidden = !found.answer;
+    $("no-answer").hidden = Boolean(found.answer) || found.fraud;
+    $("reply").value = found.subject ? `Subject: ${found.subject}\n\n${found.answer}` : found.answer;
+    go("explained");
+  });
 });
 $("restart").addEventListener("click", () => location.reload());
 document.querySelectorAll(".example").forEach((example) =>

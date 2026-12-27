@@ -4,3 +4,4 @@ psycopg[binary]==3.3.11
 pyyaml==6.0.5
 sarvamai==0.1.52
 httpx==0.29.0
+fpdf2==2.9.0

@@ -43,6 +43,9 @@ OFFICE_PASSWORD = _get("OFFICE_PASSWORD")
 VOICE_AGENTS_KEY = _get("VOICE_AGENTS_KEY")
 CALL_BACK_ROUTE = _get("CALL_BACK_ROUTE")
 CALL_BACKS_ON = bool(VOICE_AGENTS_KEY and CALL_BACK_ROUTE and PHONE_NUMBER)
+# Talking to the phone agent in the browser. The ID of the agent that answers the helpline.
+WEB_AGENT = _get("WEB_AGENT")
+WEB_CALLS_ON = bool(VOICE_AGENTS_KEY and WEB_AGENT and CALL_BACK_ROUTE.count("/") >= 1)
 # WhatsApp stays off until all four are set. They come from the app's page on developers.facebook.com,
 # apart from the verify token, which is any text you make up and type in both places.
 WHATSAPP_TOKEN = _get("WHATSAPP_TOKEN")
@@ -71,6 +74,10 @@ LOOKUPS_PER_HOUR = 10
 BILLS_PER_VISITOR_PER_HOUR = 10
 BILLS_PER_DAY = 100  # about a rupee each
 BILL_SECONDS = 45  # reading one usually takes 7
+REPLIES_PER_VISITOR_PER_HOUR = 10
+REPLIES_PER_DAY = 100
+WEB_CALLS_PER_VISITOR_PER_HOUR = 5
+WEB_CALLS_PER_DAY = 30  # about 7 rupees for two minutes
 CLIPS_PER_VISITOR_PER_HOUR = 40
 CLIPS_PER_DAY = 400  # half a minute costs 25 paise
 MAX_UPLOAD = 4_000_000  # Vercel refuses anything over 4.5 MB

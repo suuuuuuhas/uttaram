@@ -8,12 +8,15 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
-from . import ai, bill, calls, dictate, directory, intake, office, ring, settings, store, visitors, vonage, whatsapp
+from . import (
+    ai, bill, calls, dictate, directory, intake, letter, office, reply, ring, settings, store,
+    visitors, vonage, web_call, whatsapp,
+)  # fmt: skip
 
 log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
@@ -45,6 +48,7 @@ pages.env.globals.update(
     phone_shown=re.sub(r"^\+91(\d{5})(\d{5})$", r"+91 \1 \2", settings.PHONE_NUMBER),
     call_backs=settings.CALL_BACKS_ON,
     contact_email=settings.CONTACT_EMAIL,
+    web_calls=settings.WEB_CALLS_ON,
     # wa.me wants the number without + or spaces
     whatsapp=re.sub(r"\D", "", settings.WHATSAPP_NUMBER) if settings.WHATSAPP_ON else "",
 )
@@ -56,6 +60,7 @@ async def safety_headers(request, call_next):
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; style-src 'self' https://fonts.googleapis.com; "
         "font-src https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; "
+        f"connect-src 'self'{' wss://*.sarvam.ai' if settings.WEB_CALLS_ON else ''}; "
         "base-uri 'none'; form-action 'self'"
     )
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -89,7 +94,7 @@ async def on_no_database(_, __):
 
 @app.get("/")
 def home(request: Request):
-    return pages.TemplateResponse(request, "home.html", {"categories": directory.categories()})
+    return pages.TemplateResponse(request, "home.html", {"categories": directory.categories(), "languages": ai.LANGUAGES[:12]})
 
 
 @app.get("/track")
@@ -181,6 +186,80 @@ async def read_bill(request: Request):
             ) from error
 
     return await run_in_threadpool(work)
+
+
+class Letter(BaseModel):
+    title: str = Field(max_length=300)
+    complaint: str = Field(min_length=8, max_length=settings.MAX_TEXT)
+    category: str = Field(max_length=40)
+    state: str = Field(default="", max_length=40)
+
+
+@app.post("/api/letter")
+def print_letter(wanted: Letter, request: Request):
+    """The complaint as a PDF. Nothing is saved, and nobody's name or number is asked for."""
+    visitors.limit(request, "letter", settings.ASSISTS_PER_VISITOR_PER_HOUR)
+    if wanted.category not in directory.categories():
+        raise intake.Problem("Please choose what the problem is about.")
+    try:
+        made = letter.pdf(wanted.title, wanted.complaint, wanted.category, wanted.state)
+    except letter.CannotPrint as error:
+        raise intake.Problem(
+            "The PDF can only print English letters. Change the other words, or copy the complaint."
+        ) from error
+    return Response(
+        made,
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="complaint-letter.pdf"'},
+    )
+
+
+@app.post("/api/read-letter")
+async def read_letter(request: Request):
+    """A photo or screenshot of a letter somebody got, as text they can check."""
+    photo = await _upload(request)
+
+    def work():
+        _allow(request, "bill", settings.BILLS_PER_VISITOR_PER_HOUR, settings.BILLS_PER_DAY)
+        try:
+            return {"letter": reply.read(photo)}
+        except bill.Unreadable as error:
+            raise intake.Problem(
+                "We couldn't read a letter in that. Try a clear photo or screenshot, or paste the words."
+            ) from error
+
+    return await run_in_threadpool(work)
+
+
+class Got(BaseModel):
+    letter: str = Field(max_length=settings.MAX_TEXT)
+    wish: str = Field(default="", max_length=1000)
+    language: str = Field(default="English", max_length=20)
+
+
+@app.post("/api/explain")
+def explain(got: Got, request: Request):
+    """What a letter means, and an answer to it."""
+    if len(got.letter.strip()) < 15:
+        raise intake.Problem("Paste the letter or message first, or add a photo of it.")
+    if got.language not in ai.LANGUAGES[:12]:
+        raise intake.Problem("Please choose a language.")
+    _allow(request, "reply", settings.REPLIES_PER_VISITOR_PER_HOUR, settings.REPLIES_PER_DAY)
+    return reply.explain(got.letter, got.wish, got.language)
+
+
+@app.get("/api/voice/{path:path}")
+def start_web_call(path: str, request: Request):
+    """A link for one call in the browser. Sarvam's package adds its own path, which isn't used."""
+    if not settings.WEB_CALLS_ON:
+        raise intake.Problem("Calls in the browser aren't switched on yet.")
+    visitors.limit(request, "web-call", settings.WEB_CALLS_PER_VISITOR_PER_HOUR)
+    if not store.allow("web-call:everyone", settings.WEB_CALLS_PER_DAY, hours=24):
+        raise intake.Problem("This demo has reached its limit for today. You can still type it.")
+    try:
+        return JSONResponse(web_call.link(), headers={"Cache-Control": "no-store"})
+    except web_call.Busy:
+        return _error(503, "The line is busy. Please try again in a minute, or type it.")
 
 
 @app.post("/api/hear")
