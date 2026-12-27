@@ -118,8 +118,9 @@ def practise(caller):
     ]
     said, tools = [GREETING], []
     print(f"\n===== {caller['name']}\n  AGENT  {GREETING}")
-    for _ in range(14):
-        words = (chat(person, 0.7).content or "").strip()
+    for turn in range(14):
+        first = caller.get("first") if turn == 0 else ""  # word for word, from a real call
+        words = first or (chat(person, 0.7).content or "").strip()
         ended = tools and tools[-1][1].startswith(("End the call", "Speak")) and "End the call" in tools[-1][1]
         if not words or "BYE" in words or ended:
             break

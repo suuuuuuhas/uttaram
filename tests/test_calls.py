@@ -66,6 +66,42 @@ def test_a_sentence_that_grows_uses_up_no_questions(agent, fake_ai, monkeypatch)
     assert fake_ai["heard"] == {"problem": whole, "answers": [], "may_ask": True, "tried": []}
 
 
+def test_a_piece_that_comes_while_the_last_is_worked_on(agent, fake_ai, monkeypatch):
+    # On 27 Dec two pieces came 0.7 seconds apart. The shop's name counted as asked, though the
+    # caller was still talking, and the complaint was saved without it.
+    monkeypatch.setattr(settings, "SAME_BREATH_SECONDS", 3)
+    fake_ai["write"]["question"] = "Which shop?"
+    whole = "I ordered a mixer for 2499 rupees. It came broken. They said five days, but no refund."
+    agent("tell", said=whole[:34])
+    assist, tried = calls.intake.assist, []
+
+    def slow(*given):
+        monkeypatch.setattr(calls.intake, "assist", assist)
+        agent("tell", said=whole)  # the last piece overtakes this one
+        tried.append(fake_ai["heard"]["tried"])
+        return assist(*given)
+
+    monkeypatch.setattr(calls.intake, "assist", slow)
+    agent("tell", said=whole[:60])
+    assert tried == [[]]
+    notes = store.notes("call-1")
+    assert notes["asked"] == ["Which shop?"] and notes["story"] == [whole]
+
+
+def test_a_warning_they_talked_over_is_said_again(agent, fake_ai, monkeypatch):
+    monkeypatch.setattr(settings, "SAME_BREATH_SECONDS", 3)
+    fake_ai["sort"]["category"] = "cyber_fraud"
+    whole = "Someone took my money online. He said he was from my bank and I believed him."
+    for piece in [whole[:29], whole[:55], whole]:
+        assert "one. nine. three. zero" in agent("tell", said=piece)
+
+
+def test_a_story_they_talked_over_is_told_back_again(agent, fake_ai, monkeypatch):
+    monkeypatch.setattr(settings, "SAME_BREATH_SECONDS", 3)
+    for _ in range(2):
+        assert fake_ai["write"]["summary"] in agent("tell", said="No water for three days")
+
+
 def test_a_forgotten_turn_is_not_lost(agent, fake_ai):
     # The agent passes on the whole story each time, so a turn it skipped comes along later
     agent("tell", said="The mixer from Sharma Home Store is broken")

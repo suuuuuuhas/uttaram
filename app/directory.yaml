@@ -46,7 +46,7 @@ categories:
     helpline_note: 8 AM to 8 PM, except national holidays. WhatsApp 8800001915.
     link: https://consumerhelpline.gov.in
     first_step: Complain to the seller first and keep the order number and bill.
-    ask: [company or shop name, what was bought and when, amount paid, "whether they have tried to reach the seller, such as calling, messaging or going there"]
+    ask: [company or shop name, what was bought and when, amount paid, "whether they have tried to reach the seller, such as calling, messaging or going there", "order or bill number, if they have it", "what they want, such as a refund, a replacement or a repair"]
     source: https://consumerhelpline.gov.in/public/contact
 
   bank_upi:

@@ -235,6 +235,23 @@ def _tell(call):
     return reply + _SECRET if notes.get("secret") and not notes.get("filed") else reply
 
 
+def _take_back(notes):
+    """They were still talking, so they never heard the last reply. On a real call a question
+    counted as asked that way, and the complaint was saved without the shop's name."""
+    for what in notes.get("unheard", []):
+        if what == "asked":
+            notes["asked"].pop()
+        else:
+            notes[what] = None
+
+
+def _keep(call, notes):
+    """Saves the notes, unless a newer piece of the same sentence has taken over."""
+    latest = store.notes(call.call_id) or {}
+    if not latest.get("filed") and latest.get("arrived", 0) <= notes["arrived"]:
+        store.note(call.call_id, notes)
+
+
 def _next_reply(call):
     _limit(call)
     said = mask(call.said.strip())
@@ -243,13 +260,16 @@ def _next_reply(call):
         return "This one is already saved. For another problem, kindly ask them to call again."
     if not notes["story"] and len(said) < 8:
         return "Get them talking: ask in a friendly way what happened."
+    arrived = time.time()
+    if arrived - max(notes.get("at", 0), notes.get("arrived", 0)) < settings.SAME_BREATH_SECONDS:
+        _take_back(notes)
     if notes["draft"] and set(_words(said)) <= set(_words(" ".join(notes["story"]))):
         return "Nothing new there. If they said it's right and may be saved, use file_complaint."
-    if time.time() - notes.get("at", 0) < settings.SAME_BREATH_SECONDS and notes["asked"]:
-        notes["asked"].pop()  # they were still talking, so they never heard that question
-
     notes["story"] = story = _add(notes["story"], said) if said else notes["story"]
     language = notes["language"] = _language(call, said, notes)
+    # Kept before the slow part, because the next piece can arrive while this one is worked on.
+    notes.update(arrived=arrived, unheard=[])
+    store.note(call.call_id, notes)
     ask_more = not notes["draft"] and len(notes["asked"]) < settings.MAX_QUESTIONS
     try:
         answers = [{"question": "", "answer": line} for line in story[1:]]
@@ -257,7 +277,7 @@ def _next_reply(call):
     except ai.Unavailable:
         # A hiccup shouldn't end the call. The story is kept, so nobody has to say it again.
         notes["hiccups"] = notes.get("hiccups", 0) + 1
-        store.note(call.call_id, notes)
+        _keep(call, notes)
         if notes["hiccups"] > settings.HICCUPS_PER_CALL:
             raise
         return (
@@ -278,14 +298,17 @@ def _next_reply(call):
         # Someone who was just cheated and is crying doesn't need that lecture in the same breath.
         if not urgent and not notes.get("told_off"):
             notes["told_off"] = True
+            notes["unheard"].append("told_off")
             before += (
                 "They said a secret number, such as an OTP. First tell them gently, in a few words, "
                 "never to share it, even with you. "
             )
     if urgent:
         notes["warned"] = True
+        notes["unheard"].append("warned")
     elif step["question"]:
         notes["asked"].append(step["detail"])
+        notes["unheard"].append("asked")
     else:
         notes["draft"] = {
             "title": step["title"],
@@ -295,8 +318,9 @@ def _next_reply(call):
             "language": step["language"],
             "urgency": step["urgency"],
         }
+        notes["unheard"].append("draft")
     notes["at"] = time.time()
-    store.note(call.call_id, notes)
+    _keep(call, notes)
     if urgent:
         # One thing at a time: comfort, the number to call, and one easy choice. The rest of the
         # advice waits until they have chosen. All of it at once came to 40 words.
@@ -332,7 +356,7 @@ def _next_reply(call):
         "If they asked you something, answer that first. You have what you need. Tell it back the "
         "way a friend sums it up, in one breath, fifteen to twenty words. Only the main facts, who, "
         "what, when and how much. The rest is in the notes, so leave out small details, how they "
-        f"feel and their phone number. Start with \"{begin}\" and finish with \"{end}\" Say "
+        f"feel, any order or bill number and their phone number. Start with \"{begin}\" and finish with \"{end}\" Say "
         "\"you\" for them. Never change an amount, add nothing, and never mix up who did what to "
         f"whom. The facts, in their own voice: \"{step['summary']}\" "
         "Wait for their answer. If something is off, use tell_problem with the corrected story. If "
@@ -453,10 +477,11 @@ def _file(call):
         f"{offer}use file_complaint one more time{with_answer} to learn how to end the call."
     )
     ending = (
-        f"{speak}End the call in one breath, twenty words or so, all of it in {notes['language']}. "
-        f"For the real thing they should {next_step(office, notes['language'])}, because this was "
-        "only our demo and it hasn't gone to the government. Say that like a friend's tip, not a "
-        "notice. Never say everything will be fine. Then bye, with a few words about their own problem, not a stock line. Don't add "
+        f"{speak}End the call in two short sentences, all in {notes['language']}, twenty words at "
+        "most without the number. First: this was only a demo, so for the real thing "
+        f"{next_step(office, notes['language'])}. Then bye, with three or four words about their "
+        "own problem. Say it like a friend's tip, not a notice. Never say everything will be fine. "
+        "Don't add "
         "hours, other numbers or advice, and don't ask if there is anything else. Only if they ask "
         f"for more, you may use this: {_where(office, notes['language'])}"
     )
