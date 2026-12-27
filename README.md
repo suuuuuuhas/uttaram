@@ -28,7 +28,7 @@ A wrong UPI payment, a stuck PF claim, a dry tap and a shop that won't refund yo
 4. You agree, and it saves the complaint and gives you a 6-digit reference.
 5. It tells you the official office, helpline and website, with text ready to paste.
 
-It covers 25 kinds of problem, from local (water, roads, ration) to national (PF, income tax, passport, railways) to private companies (shopping, banks, airlines). The list is in [`app/directory.yaml`](app/directory.yaml), and every entry links to the official page it was checked against. Where no official helpline was found, it says so instead of guessing.
+It covers 27 kinds of problem, from local (water, roads, ration) to national (PF, income tax, passport, railways) to private companies (shopping, banks, airlines) and disputes with a landlord or neighbour. The list is in [`app/directory.yaml`](app/directory.yaml), and every entry links to the official page it was checked against. Where no official helpline was found, it says so instead of guessing.
 
 ## What works today
 
@@ -71,6 +71,8 @@ Hindi and Marathi share a script, and so do Bengali and Assamese. The code looks
 2. It tells the story back in a sentence and asks if it should save it.
 3. It checks your phone number, saves the complaint and reads out a 6-digit number, one digit at a time, so you can write it down.
 4. It tells you which real office to go to.
+
+Two problems in one call become two complaints, each for its own office. If you lost your complaint number, it finds the complaint from the phone you ring from, once you say what it was about. If a price sounds misheard, such as 1,017.99 for "seventeen ninety-nine", it asks before saving.
 
 If you're scared, it comforts you first. If you're only teasing it, it teases back.
 

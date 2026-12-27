@@ -116,6 +116,16 @@ def find(reference, phone):
         return found
 
 
+def latest(phone, most=5):
+    """References of someone's newest complaints, for a caller who lost the number."""
+    with _open() as run:
+        rows = run(
+            "SELECT reference FROM complaints WHERE phone = ? ORDER BY created_at DESC LIMIT ?",
+            [phone, most],
+        ).fetchall()
+        return [row[0] for row in rows]
+
+
 def pile(status=""):
     """The newest 100 complaints for the office desk, and how many have each status."""
     fields = ["id", "reference", "title", "category", "state", "urgency", "status", "call_back", "created_at"]  # fmt: skip

@@ -521,3 +521,78 @@ def test_one_call_cannot_go_on_forever(agent, fake_ai, monkeypatch):
 
 def test_start_never_keeps_the_caller_waiting_or_fails(agent, monkeypatch):
     assert agent("start") == "ready"  # the fake Sarvam raises an error here
+
+
+def test_two_problems_become_two_complaints(agent, fake_ai, monkeypatch):
+    water, refund = "There is no water in our street for three days", "Flipkart has not refunded my 2000 rupees"
+    monkeypatch.setattr(ai, "split", lambda text: (water, refund))
+    monkeypatch.setattr(settings, "CALL_BACKS_ON", True)
+    fake_ai["sort"]["two"] = True
+    told = agent("tell", said=f"{water}, and also {refund}")
+    assert "two separate problems" in told and fake_ai["heard"]["problem"] == water
+    # The agent passes on the whole story every time, so the refund comes back, with new details
+    monkeypatch.setattr(ai, "about_the_other", lambda lines, *_: [line for line in lines if "55120" in line])
+    agent("tell", said=f"{water}, and also {refund}. It is in Warangal. The order number is 55120.")
+    notes = store.notes("call-1")
+    assert not notes.get("secret")  # leaving out the refund isn't hiding an OTP
+    assert "Flipkart" not in str(notes["story"]) and "55120" not in str(notes["story"])
+    assert "Warangal" in str(notes["story"]) and "55120" in notes["second"]
+    saved = agent("file")
+    assert "never say both" in saved and "stay on" in saved
+    first = reference_in(saved)
+    nudge = agent("file")
+    assert refund in nudge and "Don't end the call" in nudge
+    fake_ai["sort"].update(two=False, category="shopping")
+    agent("tell", said=refund)
+    assert fake_ai["heard"]["problem"] == refund
+    second = reference_in(agent("file"))
+    assert first != second and "End the call" in agent("file", call_back="true")
+    for reference in (first, second):
+        assert store.find(reference, CALLER)["call_back"]
+    assert "already saved" in agent("tell", said="Something else is wrong too")
+
+
+def test_a_story_that_cannot_be_split_stays_whole(agent, fake_ai, monkeypatch):
+    monkeypatch.setattr(ai, "split", lambda text: ("", ""))
+    fake_ai["sort"]["two"] = True
+    assert "two separate" not in agent("tell", said="No water and no refund either")
+    assert fake_ai["heard"]["problem"] == "No water and no refund either"
+
+
+@pytest.mark.parametrize(
+    "said, heard, meant",
+    [("I paid 1017.99 rupees", "1017.99", "1799"), ("It cost ₹2,349.37", "2,349.37", None)],
+)
+def test_a_price_with_stray_paise_is_asked_about_once(agent, fake_ai, said, heard, meant):
+    asked = agent("tell", said=said)
+    assert heard in asked and "probably misheard" in asked
+    assert (f"Ask if it was {meant} rupees" in asked) if meant else ("Ask if it was" not in asked)
+    assert "probably misheard" not in agent("tell", said=f"{said}. Yes that is right, for headphones")
+
+
+@pytest.mark.parametrize("said", ["I paid 1799 rupees", "The bill is Rs. 1,799.00", "It was 249.50", "On 25.12.2026 I paid"])
+def test_ordinary_prices_are_not_questioned(agent, fake_ai, said):
+    assert "misheard" not in agent("tell", said=said)
+
+
+def test_a_lost_number_is_found_from_the_callers_phone(agent, fake_ai, monkeypatch):
+    fake_ai["sort"]["old"] = True
+    assert "check_complaint" in agent("tell", said="I lost my complaint number, what happened to it?")
+    fake_ai["sort"]["old"] = False
+    agent("tell", call_id="call-2", said="No water for three days")
+    reference = reference_in(agent("file", call_id="call-2"))
+    monkeypatch.setattr(ai, "same_complaint", lambda said, title, complaint: "water" in said)
+    first = agent("check", call_id="call-3", reference="lost")
+    assert "what they had complained about" in first and "water" not in first.lower()
+    wrong = agent("check", call_id="call-3", reference="my pension money")
+    assert "doesn't match" in wrong and "water" not in wrong.lower() and reference not in wrong
+    found = agent("check", call_id="call-3", reference="the water problem")
+    assert reference_in(found) == reference and "Filed" in found
+
+
+def test_a_lost_number_needs_the_right_phone(agent, fake_ai, monkeypatch):
+    agent("tell", said="No water for three days")
+    agent("file")
+    monkeypatch.setattr(ai, "same_complaint", lambda *_: True)
+    assert "No complaint was made" in agent("check", caller="+919876500000", reference="the water problem")
+    assert "hidden on this call" in agent("check", caller="", phone=CALLER, reference="the water problem")

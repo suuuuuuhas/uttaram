@@ -45,7 +45,7 @@ def office(category, state="", language="English"):
         "department": entry["department"],
         "helpline": entry.get("helpline", "") if has_helpline else "",
         "helpline_note": entry.get("helpline_note", "") if has_helpline else "",
-        "link": entry["link"],
+        "link": entry.get("link_in", {}).get(state, entry["link"]),
         "first_step": entry["first_step"],
         "may_ring": may_ring(category),
         "urgent": entry.get("urgent", ""),  # the number to call before anything else

@@ -1,5 +1,5 @@
 # Where each kind of problem officially goes.
-# Every helpline here was checked on 25 Dec 2026 against the page in `source`.
+# Every helpline here was checked against the page in `source`, on 25 or 27 Dec 2026.
 # No official page found means no number: leave it out rather than guess.
 
 emergency:
@@ -319,13 +319,39 @@ categories:
     local: true
     source: https://pgportal.gov.in/Home/Faq
 
+  bribe:
+    name: Bribes and corruption
+    when: A government officer or their helper asks for a bribe or extra money to do their work
+    department: Your state's Anti-Corruption Bureau
+    helpline: "1064"
+    helpline_only_in: [Telangana, Andhra Pradesh]
+    helpline_note: Confirmed for Telangana and Andhra Pradesh.
+    link: https://pgportal.gov.in
+    link_in:
+      Telangana: https://acb.telangana.gov.in
+      Andhra Pradesh: https://acb.ap.gov.in
+    first_step: Tell the Anti-Corruption Bureau before you pay anything, and note who asked, when and how much.
+    ask: ["which city, town or village the office is in (a street or colony name alone is not enough)", which office asked for the money and for what work, how much was asked for, when they asked]
+    source: https://acb.telangana.gov.in
+
+  legal_aid:
+    name: Landlords, neighbours and other private disputes
+    when: A dispute between private people, such as a landlord keeping the deposit, a tenant who won't leave, a neighbour, family property, or money lent to someone who won't return it. Not a shop, an employer or a crime.
+    department: Your District Legal Services Authority
+    helpline: "15100"
+    helpline_note: Free legal help. Who can get it depends on income and a few other rules.
+    link: https://nalsa.gov.in
+    first_step: Ask the other person in writing first, and keep the agreement and proof of what you paid.
+    ask: [what the dispute is about and with whom, "which city, town or village it is in (a street or colony name alone is not enough)", "when it started or happened, such as this month or last year", whether they have asked the other person in writing or by message]
+    source: https://nalsa.gov.in
+
   other:
     name: Any other government problem
     when: Any other problem with a government office, scheme, certificate, land record, school, hospital, transport office or official
     department: CPGRAMS, which reaches every ministry and state
     link: https://pgportal.gov.in
     first_step: Keep copies of any application or receipt.
-    ask: [office or department, what was applied for or went wrong, date, "which city, town or village it is in (a street or colony name alone is not enough)"]
+    ask: ["what exactly went wrong, one real thing that happened and not only that they are fed up", office or department, date, "which city, town or village it is in (a street or colony name alone is not enough)"]
     local: true
     source: https://pgportal.gov.in/Home/Faq
 

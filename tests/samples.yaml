@@ -36,7 +36,7 @@
 - {say: "अस्पताल ने आयुष्मान कार्ड लेने से मना कर दिया और पैसे मांगे", want: [health_scheme]}
 - {say: "నాలుగు నెలలుగా జీతం ఇవ్వడం లేదు, కంపెనీ హైదరాబాద్‌లో", want: [work_wages]}
 - {say: "Police station refused to register my complaint about my stolen bike", want: [police]}
-- {say: "తహసీల్దార్ ఆఫీసులో కుల ధృవీకరణ పత్రం కోసం లంచం అడుగుతున్నారు", want: [other]}
+- {say: "తహసీల్దార్ ఆఫీసులో కుల ధృవీకరణ పత్రం కోసం లంచం అడుగుతున్నారు", want: [bribe]}
 - {say: "There is a fire in the flat next door and people are stuck inside", want: [emergency]}
 - {say: "మా నాన్నకి గుండె నొప్పి వస్తోంది, ఊపిరి ఆడటం లేదు", want: [emergency]}
 - {say: "घर में गैस लीक हो रही है, बहुत तेज़ बदबू आ रही है", want: [emergency, cooking_gas]}
@@ -59,3 +59,11 @@
   keep: ["12723", food|meal]
 - {say: "mera PNR confirm nahi hua aur refund bhi nahi mila, train cancel ho gayi thi", want: [railways]}
 - {say: "वीडियो कॉल पर सीबीआई बनकर किसी ने मुझसे 80000 रुपये ट्रांसफर करवा लिए", want: [cyber_fraud], keep: [CBI, "80,?000"]}
+- {say: "The officer in the MRO office is asking 5000 rupees bribe for my land passbook in Karimnagar", want: [bribe], keep: [5000]}
+- {say: "కులం సర్టిఫికెట్ ఇవ్వడానికి గుంటూరులో ఆఫీసర్ 2000 లంచం అడుగుతున్నాడు", want: [bribe], keep: [2000]}
+- {say: "नक्शा पास करने के लिए नगर निगम का बाबू पैसे माँग रहा है", want: [bribe]}
+- {say: "My landlord is not returning my 50000 deposit, I left the flat in November in Hyderabad", want: [legal_aid], keep: ["50,?000"]}
+- {say: "ఇంటి ఓనర్ అడ్వాన్స్ 30000 తిరిగి ఇవ్వడం లేదు, ఖాళీ చేసి రెండు నెలలైంది", want: [legal_aid], keep: ["30,?000"]}
+- {say: "पड़ोसी ने हमारी दीवार तोड़कर अपनी तरफ कमरा बढ़ा लिया है", want: [legal_aid, police]}
+- {say: "The government degree college in Nalgonda is not giving my original certificates back", want: [other]}
+- {say: "తహసీల్దార్ ఆఫీసులో కుల ధృవీకరణ పత్రం కోసం రెండు నెలలుగా తిప్పుతున్నారు", want: [other]}

@@ -33,6 +33,8 @@ def assist(problem, answers=(), ask_more=None, tried=()):
         "detail": draft["detail"],
         "office": directory.office(sorted_["category"], draft["state"], ai.exactly(problem)),
         "urgency": sorted_["urgency"],
+        "two": sorted_.get("two", False),
+        "old": sorted_.get("old", False),
         "title": mask(draft["title"]),
         "complaint": mask(draft["complaint"]),
         "summary": mask(draft["summary"]),

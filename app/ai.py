@@ -125,6 +125,66 @@ _CRISIS = _yes_no(
     "else's death",
 )
 
+_TWO = _yes_no(
+    "Is this person complaining about two separate problems that two different offices would handle?",
+    "they are unrelated, such as no water in the street and a shop that won't refund them",
+    "it is one problem, even if it has several parts, several victims, or they also say that the "
+    "office, shop or bank didn't help",
+)
+_OLD = _yes_no(
+    "Is this person only asking what happened to a complaint they already made with this helper, or "
+    "saying that they lost its complaint number?",
+    "they want news of that earlier complaint, or its number",
+    "they describe a problem, even one they already complained about to a shop, a bank, the police "
+    "or another office",
+)
+
+
+def split(text):
+    """Two problems in one story, as (what to do first, the other one). ("", "") if it can't."""
+    form = _form(first=TEXT, second=TEXT)
+    try:
+        parts = _ask(
+            [
+                {
+                    "role": "system",
+                    "content": f"{_RULES}\n\nSomeone told two separate problems in one go. Give each "
+                    "one back in exactly their own words, copied and not translated. Put the one that "
+                    "needs action sooner in `first`. Leave nothing out and add nothing.",
+                },
+                {"role": "user", "content": text},
+            ],
+            "two_problems",
+            form,
+        )
+        return parts["first"].strip(), parts["second"].strip()
+    except Unavailable:
+        return "", ""
+
+
+def about_the_other(lines, first, second):
+    """Which of these lines are about the second problem and not the one being written now."""
+    questions = {
+        f"line{i}": _yes_no(
+            f'Is this line about the other problem: "{line}"?',
+            "it only makes sense for the other problem, such as its shop, amount, order number or "
+            "what they did about it",
+            "it is about the problem being written now, fits both, or is only a yes or a greeting",
+        )
+        for i, line in enumerate(lines)
+    }
+    state = {"the problem being written now": first, "the other problem": second}
+    try:
+        answers = (
+            _sarvam()
+            .decisions.create(model=SORTER_MODEL, state=state, questions=questions)
+            .answers
+        )
+        return [line for i, line in enumerate(lines) if answers[f"line{i}"].noul > 0.6]
+    except Exception as error:
+        log.warning("Prism couldn't tell two problems apart: %s", type(error).__name__)
+        return []
+
 
 def same_complaint(said, title, complaint):
     """Is this the person who complained? They only have to say roughly what it was about."""
@@ -158,6 +218,8 @@ def sort(text):
                     },
                     "emergency": _EMERGENCY,
                     "crisis": _CRISIS,
+                    "two": _TWO,
+                    "old": _OLD,
                     "urgency": {
                         "type": "score",
                         "instructions": "How quickly does this need action?",
@@ -175,6 +237,8 @@ def sort(text):
             "category": answers["category"].choice,
             "emergency": answers["emergency"].noul > 0.6,
             "crisis": answers["crisis"].noul > 0.5,
+            "two": answers["two"].noul > 0.7,
+            "old": answers["old"].noul > 0.7,
             "urgency": URGENCY[round(answers["urgency"].score)],
         }
     except Exception as error:

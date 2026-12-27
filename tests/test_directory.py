@@ -63,3 +63,10 @@ def test_local_problems_use_the_state_portal():
     assert directory.office("water", "Telangana")["state_portal"]["name"] == "Prajavani"
     assert directory.office("water", "Kerala")["state_portal"] is None
     assert directory.office("bank_upi", "Telangana")["state_portal"] is None
+
+
+def test_bribes_go_to_the_states_own_bureau():
+    office = directory.office("bribe", "Andhra Pradesh")
+    assert office["helpline"] == "1064" and office["link"] == "https://acb.ap.gov.in"
+    elsewhere = directory.office("bribe", "Kerala")
+    assert elsewhere["helpline"] == "" and elsewhere["link"] == "https://pgportal.gov.in"
