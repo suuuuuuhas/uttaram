@@ -50,17 +50,17 @@ def _kind(photo):
 def read(photo):
     """What the bill says, such as "My bill is from SoundBazaar. The amount on it is Rs. 1,799.00."."""
     name, kind = _kind(photo)
-    documents = ai._sarvam().doc_ai
+    sarvam = ai._sarvam()
     try:
-        job = documents.extract(
+        job = sarvam.doc_ai.extract(
             file=[(name, photo, kind)], schema=_SCHEMA, output_format="json", auto_orient=True
         ).job_id
         give_up = time.monotonic() + settings.BILL_SECONDS
-        while (status := documents.get_status(job_id=job).status) not in _OVER:
+        while (status := sarvam.doc_ai.get_status(job_id=job).status) not in _OVER:
             if time.monotonic() > give_up:
                 raise ai.Unavailable("Document AI took too long")
             time.sleep(1)
-        found = documents.get_results(job_id=job).result if status in _DONE else {}
+        found = sarvam.doc_ai.get_results(job_id=job).result if status in _DONE else {}
     except ai.Unavailable:
         raise
     except Exception as error:

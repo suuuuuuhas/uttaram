@@ -226,6 +226,19 @@ def test_a_failed_rewrite_keeps_the_first_draft(monkeypatch):
     assert draft["complaint"] == GOOD["complaint_in_english"]
 
 
+def test_glm_on_token_factory_takes_over_when_105b_fails_twice(monkeypatch):
+    class Listening(FakeSarvam):
+        models = []
+
+        def _chat(self, messages, model=None, **options):
+            self.models.append(model)
+            return super()._chat(messages, **options)
+
+    sarvam = use(monkeypatch, Listening([TimeoutError(), TimeoutError(), GOOD]))
+    assert ai.write("నీళ్లు లేవు", [], "water", may_ask=False)["title"] == "No water"
+    assert sarvam.models == [ai.WRITER_MODEL, ai.WRITER_MODEL, "glm5.3-flash"]
+
+
 def test_gemini_takes_over_when_sarvam_fails(monkeypatch):
     use(monkeypatch, FakeSarvam([TimeoutError()] * 3))
     monkeypatch.setattr(settings, "GEMINI_API_KEY", "test")

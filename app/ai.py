@@ -1,4 +1,7 @@
-"""All AI calls. Prism picks the office, Sarvam 105B writes the complaint, Gemini is the backup writer."""
+"""All AI calls. Prism picks the office and Sarvam 105B writes the complaint.
+
+The backup writers are GLM, an open model on Sarvam's Token Factory, and then Gemini.
+"""
 
 import json
 import logging
@@ -19,6 +22,9 @@ URGENCY = ["low", "normal", "high"]
 # The plain sarvam-105b returned empty fields 8 times out of 8 when asked for a JSON form
 # (25 Dec 2026). The conversations model filled them every time, in about 0.4 seconds.
 WRITER_MODEL = "sarvam-105b-conversations"
+# An open model on Sarvam's Token Factory, for when 105B fails. On nine sample complaints it kept
+# every fact, in about 2 seconds. Gemma was faster but lost a fact in two of them (27 Dec 2026).
+BACKUP_MODEL = "glm5.3-flash"
 SORTER_MODEL = "sarvam-prism"
 
 
@@ -40,22 +46,30 @@ def wake():
     _sarvam().decisions.create(model=SORTER_MODEL, state="hello", questions={"hi": question})
 
 
-def _chat(messages, temperature, **options):
+def _chat(messages, temperature, model=WRITER_MODEL, **options):
     reply = _sarvam().chat.completions_v2(
-        model=WRITER_MODEL, messages=messages, temperature=temperature, **options
+        model=model, messages=messages, temperature=temperature, **options
     )
     return reply.choices[0].message.content or ""
 
 
-def _ask_sarvam(messages, name, schema, temperature=0.2):
+def _ask_sarvam(messages, name, schema, temperature=0.2, max_tokens=2000, **options):
     form = {"name": name, "schema": schema, "strict": True}
     return json.loads(
         _chat(
             messages,
             temperature,
-            max_tokens=2000,
+            max_tokens=max_tokens,
             response_format={"type": "json_schema", "json_schema": form},
+            **options,
         )
+    )
+
+
+def _ask_token_factory(messages, name, schema):
+    """GLM always thinks before it answers, and the thinking uses up tokens too."""
+    return _ask_sarvam(
+        messages, name, schema, model=BACKUP_MODEL, max_tokens=4000, reasoning_effort="low"
     )
 
 
@@ -83,8 +97,9 @@ _TRIES = [0.2, 0.5, 0.8]
 
 
 def _ask(messages, name, schema, good=lambda answer: True):
-    """Sarvam up to three times, then Gemini if a Gemini key is set."""
-    tries = [lambda t=t: _ask_sarvam(messages, name, schema, t) for t in _TRIES]
+    """Sarvam 105B twice, then GLM on Token Factory, then Gemini if a Gemini key is set."""
+    tries = [lambda t=t: _ask_sarvam(messages, name, schema, t) for t in _TRIES[:2]]
+    tries.append(lambda: _ask_token_factory(messages, name, schema))
     if settings.GEMINI_API_KEY:
         tries.append(lambda: _ask_gemini(messages, name, schema))
     for number, attempt in enumerate(tries, 1):

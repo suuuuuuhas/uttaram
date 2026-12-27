@@ -97,7 +97,7 @@ On a call an AI leads and our code advises it. In a chat our code leads and the 
 | Saaras (`saaras:v4`) | Hears voice notes on WhatsApp |
 | Dictate | Lets people speak instead of typing on the website. It keeps only the corrected version of "five days, no, six days" |
 | Document AI (Extract) | Reads the shop, item, date, amount, order number and bill number from a photo of a bill |
-| Token Factory | How the site reaches 105B and Prism |
+| Token Factory (`glm5.3-flash`) | Runs GLM, an open model that writes the complaint when 105B fails twice. 105B and Prism are reached through it too |
 | Bulbul (`bulbul:v4-flash`) | Answers them aloud, in the same voice as the phone agent |
 
 A few things we measured on the way:
@@ -109,7 +109,7 @@ A few things we measured on the way:
 - **People don't pause for a phone agent.** A long story arrives in growing pieces. A question the caller talked over used to count as asked, so a complaint was saved without the shop's name. Now it is asked again.
 - **Amounts in voice notes.** Saaras often wrote the Tamil for 900 as 9,000, but its word-for-word mode got it right. So each note is heard both ways, and Prism looks for every number in the spoken words. It caught 25 of 26 wrong amounts we planted.
 
-If Sarvam 105B is down, Gemini can take over the writing. This only happens when a Gemini key is set.
+If Sarvam 105B fails twice, GLM on Token Factory takes over the writing. We tried it and Gemma on nine sample complaints: GLM kept every fact, and Gemma lost one in two of them. If GLM fails as well, Gemini can step in, but only when a Gemini key is set.
 
 ## Safety
 
