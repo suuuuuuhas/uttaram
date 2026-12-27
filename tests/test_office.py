@@ -127,7 +127,9 @@ def test_someone_who_said_yes_is_rung_in_their_language(desk, rung):
     reply = move(desk, letter_id, note="Tanker on the way")
     assert reply["said"] == "Saved. Ringing them now."
     call = rung[0]
-    assert call["address"].endswith("/orgs/org/workspaces/space/outbounds")
+    assert call["address"] == (
+        "https://apps.sarvam.ai/api/outbounds/v1/orgs/org/workspaces/space/outbounds"
+    )
     assert call["headers"] == {"X-API-Key": "test-key"}
     assert call["user_config"] == {"user_phone_number": "+91" + PHONE}
     agent = call["app_config"]

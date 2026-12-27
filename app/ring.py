@@ -21,7 +21,7 @@ from .spoken import SPOKEN
 
 log = logging.getLogger(__name__)
 INDIA = timezone(timedelta(hours=5, minutes=30))
-SARVAM = "https://apps.sarvam.ai/api/scheduling/v1"
+SARVAM = "https://apps.sarvam.ai/api/outbounds/v1"
 RESULTS = {"connected": "answered", "busy": "no answer", "no_answer": "no answer"}
 NEWS = {
     "With the department": "an officer has picked it up, and it is with the department now",
