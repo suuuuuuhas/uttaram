@@ -15,6 +15,15 @@
     <form id="tell" class="fold">
       <label for="problem">What happened?</label>
       <textarea id="problem" class="ruled" rows="5" maxlength="3000" required></textarea>
+      <div class="actions helpers">
+        <button class="plain" type="button" data-speak="problem" hidden>Speak instead of typing</button>
+        <button class="plain" type="button" id="add-bill">Add a photo of the bill</button>
+        <input id="photo" type="file" accept="image/*" hidden>
+      </div>
+      <div id="bill-box" hidden>
+        <label for="bill">From your bill. Fix anything we misread.</label>
+        <textarea id="bill" class="ruled" rows="5" maxlength="900"></textarea>
+      </div>
       <div class="examples">
         <span>Try one:</span>
         <button type="button" class="example" lang="te">మా వీధిలో మూడు రోజులుగా నీళ్లు రావడం లేదు</button>
@@ -22,7 +31,7 @@
         <button type="button" class="example">The shop won’t refund a mixer that never worked</button>
       </div>
       <button class="main" type="submit">Write my complaint</button>
-      <p class="small">Sarvam’s AI reads what you type. Leave out OTPs, Aadhaar and bank account numbers.</p>
+      <p class="small">Sarvam’s AI reads what you type, say or photograph. It keeps bill photos for 45 days, we don’t keep them. Leave out OTPs, Aadhaar and bank account numbers.</p>
     </form>
 
     <div id="urgent" class="fold urgent" role="alert" hidden>
@@ -35,6 +44,7 @@
       <textarea id="answer" class="ruled" rows="2" maxlength="1000"></textarea>
       <div class="actions">
         <button class="main" type="submit">Answer</button>
+        <button class="plain" type="button" data-speak="answer" hidden>Speak instead</button>
         <button class="plain" type="button" id="skip">Skip this question</button>
       </div>
     </form>

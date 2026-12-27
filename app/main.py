@@ -6,13 +6,14 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
-from . import ai, calls, directory, intake, office, ring, settings, store, visitors, vonage, whatsapp
+from . import ai, bill, calls, dictate, directory, intake, office, ring, settings, store, visitors, vonage, whatsapp
 
 log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
@@ -130,6 +131,7 @@ class Answer(BaseModel):
 class Said(BaseModel):
     problem: str = Field(max_length=settings.MAX_TEXT)
     answers: list[Answer] = Field(default=[], max_length=settings.MAX_QUESTIONS)
+    bill: str = Field(default="", max_length=900)
 
 
 @app.post("/api/assist")
@@ -137,7 +139,64 @@ def assist(said: Said, request: Request):
     visitors.limit(request, "assist", settings.ASSISTS_PER_VISITOR_PER_HOUR)
     if not store.allow("assist:everyone", settings.ASSISTS_PER_DAY, hours=24):
         raise intake.Problem("This demo has reached its limit for today. Please come back tomorrow.")
-    return intake.assist(said.problem, [a.model_dump() for a in said.answers])
+    answers = [a.model_dump() for a in said.answers]
+    if not said.bill.strip():
+        return intake.assist(said.problem, answers)
+    # The bill comes along as something they told us, but it isn't one of the questions.
+    from_bill = {"question": "", "answer": said.bill.strip()}
+    may_ask = len(answers) < settings.MAX_QUESTIONS
+    return intake.assist(said.problem, [from_bill, *answers], may_ask)
+
+
+async def _upload(request):
+    """The body as it is, so no form library is needed. Stops reading once it is too big."""
+    body = b""
+    async for piece in request.stream():
+        body += piece
+        if len(body) > settings.MAX_UPLOAD:
+            raise intake.Problem("That file is too big. Please try a smaller one.")
+    if not body:
+        raise intake.Problem("Nothing arrived. Please try again.")
+    return body
+
+
+def _allow(request, what, each, everyone):
+    visitors.limit(request, what, each)
+    if not store.allow(f"{what}:everyone", everyone, hours=24):
+        raise intake.Problem("This demo has reached its limit for today. You can still type it.")
+
+
+@app.post("/api/bill")
+async def read_bill(request: Request):
+    """A photo of a bill, turned into the few facts a complaint needs."""
+    photo = await _upload(request)
+
+    def work():
+        _allow(request, "bill", settings.BILLS_PER_VISITOR_PER_HOUR, settings.BILLS_PER_DAY)
+        try:
+            return {"bill": bill.read(photo)}
+        except bill.Unreadable as error:
+            raise intake.Problem(
+                "We couldn't read a bill in that. Try a clear photo in good light, or type it."
+            ) from error
+
+    return await run_in_threadpool(work)
+
+
+@app.post("/api/hear")
+async def hear(request: Request):
+    """Up to half a minute of someone speaking, turned into the text they meant."""
+    sound = await _upload(request)
+    kind = request.headers.get("content-type", "").split(";")[0].strip().lower()
+
+    def work():
+        _allow(request, "hear", settings.CLIPS_PER_VISITOR_PER_HOUR, settings.CLIPS_PER_DAY)
+        try:
+            return {"text": dictate.heard(sound, kind if kind.startswith("audio/") else "audio/webm")}
+        except dictate.Unclear as error:
+            raise intake.Problem("We couldn't hear any words. Please try again, or type it.") from error
+
+    return await run_in_threadpool(work)
 
 
 class Complaint(BaseModel):

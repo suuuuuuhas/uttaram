@@ -81,7 +81,7 @@ function show(id, focus) {
 }
 
 async function next() {
-  const reply = await send("/api/assist", { problem: $("problem").value, answers });
+  const reply = await send("/api/assist", { problem: $("problem").value, answers, bill: $("bill").value });
   if (reply.step === "emergency" || reply.step === "crisis") {
     $("ask").hidden = $("review").hidden = true;
     urgent(reply.message, reply.number);
@@ -162,6 +162,90 @@ $("review").addEventListener("submit", (event) => {
     show("filed");
   });
 });
+
+// Sends a photo or a recording as it is, without a form around it.
+async function upload(path, file) {
+  let reply;
+  try {
+    reply = await fetch(path, { method: "POST", headers: { "Content-Type": file.type }, body: file });
+  } catch {
+    throw new Error("Can't reach the site. Check your internet and try again.");
+  }
+  const data = await reply.json().catch(() => ({}));
+  if (!reply.ok) throw new Error(data.error || "Something went wrong. Please try again, or type it.");
+  return data;
+}
+
+// Phone photos are 5 to 10 MB. This keeps the print readable and leaves out where it was taken.
+async function smaller(photo) {
+  let picture;
+  try {
+    picture = await createImageBitmap(photo);
+  } catch {
+    throw new Error("That photo can't be opened here. Try a JPG or PNG.");
+  }
+  const scale = Math.min(1, 2000 / Math.max(picture.width, picture.height));
+  const sheet = document.createElement("canvas");
+  sheet.width = Math.round(picture.width * scale);
+  sheet.height = Math.round(picture.height * scale);
+  sheet.getContext("2d").drawImage(picture, 0, 0, sheet.width, sheet.height);
+  return new Promise((done) => sheet.toBlob(done, "image/jpeg", 0.85));
+}
+
+$("add-bill").addEventListener("click", () => $("photo").click());
+$("photo").addEventListener("change", () => {
+  const [photo] = $("photo").files;
+  $("photo").value = ""; // so the same photo can be picked again
+  if (!photo) return;
+  busy($("add-bill"), "Reading the bill, about 10 seconds…", async () => {
+    $("bill").value = (await upload("/api/bill", await smaller(photo))).bill;
+    $("bill-box").hidden = false;
+    $("bill").focus();
+  });
+});
+
+// Speaking instead of typing. Sarvam takes 30 seconds at a time, and people can go again.
+const SECONDS = 28;
+function speaking(button) {
+  const box = $(button.dataset.speak);
+  const words = button.textContent;
+  let recorder = null;
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    if (recorder) return recorder.stop();
+    notice("");
+    button.disabled = true;
+    let mic;
+    try {
+      mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      return notice("The microphone is blocked. Allow it in your browser, or type instead.");
+    } finally {
+      button.disabled = false;
+    }
+    const pieces = [];
+    recorder = new MediaRecorder(mic);
+    let left = SECONDS;
+    const count = () => (button.textContent = `Stop and write it (${left})`);
+    const clock = setInterval(() => (--left > 0 ? count() : recorder.stop()), 1000);
+    count();
+    recorder.addEventListener("dataavailable", (event) => pieces.push(event.data));
+    recorder.addEventListener("stop", () => {
+      clearInterval(clock);
+      mic.getTracks().forEach((track) => track.stop());
+      const sound = new Blob(pieces, { type: recorder.mimeType || "audio/webm" });
+      recorder = null;
+      button.textContent = words;
+      busy(button, "Writing what you said…", async () => {
+        const { text } = await upload("/api/hear", sound);
+        box.value = `${box.value.trim()} ${text}`.trim().slice(0, box.maxLength);
+        box.focus();
+      });
+    });
+    recorder.start();
+  });
+}
+if (window.MediaRecorder && navigator.mediaDevices) document.querySelectorAll("[data-speak]").forEach(speaking);
 
 $("copy").addEventListener("click", async (event) => {
   try {
