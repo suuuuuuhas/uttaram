@@ -36,7 +36,7 @@ def assist(problem, answers=(), ask_more=None, tried=()):
         "two": sorted_.get("two", False),
         "old": sorted_.get("old", False),
         "title": mask(draft["title"]),
-        "complaint": mask(draft["complaint"]),
+        "complaint": directory.full_names(mask(draft["complaint"])),
         "summary": mask(draft["summary"]),
         "state": draft["state"],
         "language": draft["language"],

@@ -37,6 +37,41 @@ crisis:
     Odia: ଆପଣ ଏକା ନୁହଁନ୍ତି। ଏବେ 14416କୁ କଲ୍ କରି କଥା ହୁଅନ୍ତୁ। ଏହା ମାଗଣା, ଦିନ ରାତି ଯେକୌଣସି ସମୟରେ।
     Assamese: আপুনি অকলশৰীয়া নহয়। এতিয়াই 14416 নম্বৰত কল কৰি কথা পাতক। ই বিনামূলীয়া, দিনে ৰাতিয়ে যিকোনো সময়তে।
 
+# For a letter or message that looks like a fraud. Fixed words: when the AI wrote this step, it
+# flagged a scam and then told the person to pay the scammer.
+scam:
+  number: "1930"
+  message:
+    English: This looks like a fraud. Don't pay, don't open the link and don't call the number in it. If you already paid, call 1930 right now.
+    Telugu: ఇది మోసంలా ఉంది. డబ్బులు కట్టకండి, లింక్ తెరవకండి, అందులో ఉన్న నంబర్‌కి కాల్ చేయకండి. ఇప్పటికే కట్టి ఉంటే వెంటనే 1930కి కాల్ చేయండి.
+    Hindi: यह धोखाधड़ी लगती है। पैसे मत दीजिए, लिंक मत खोलिए और इसमें दिए नंबर पर कॉल मत कीजिए। अगर पैसे दे चुके हैं, तो अभी 1930 पर कॉल करें।
+    Tamil: இது மோசடி மாதிரி இருக்கு. பணம் கட்டாதீங்க, லிங்க்கை திறக்காதீங்க, இதுல இருக்கிற நம்பருக்கு கால் பண்ணாதீங்க. ஏற்கனவே பணம் கட்டியிருந்தா உடனே 1930க்கு கால் பண்ணுங்க.
+    Kannada: ಇದು ಮೋಸದ ಥರ ಇದೆ. ಹಣ ಕಟ್ಟಬೇಡಿ, ಲಿಂಕ್ ತೆರೆಯಬೇಡಿ, ಇದರಲ್ಲಿರುವ ನಂಬರ್‌ಗೆ ಕಾಲ್ ಮಾಡಬೇಡಿ. ಈಗಾಗಲೇ ಹಣ ಕಟ್ಟಿದ್ದರೆ ಈಗಲೇ 1930ಕ್ಕೆ ಕಾಲ್ ಮಾಡಿ.
+    Malayalam: ഇതൊരു തട്ടിപ്പാണെന്ന് തോന്നുന്നു. പണം അടയ്ക്കരുത്, ലിങ്ക് തുറക്കരുത്, ഇതിലുള്ള നമ്പറിലേക്ക് വിളിക്കരുത്. പണം അടച്ചുപോയെങ്കിൽ ഇപ്പോൾ തന്നെ 1930ലേക്ക് വിളിക്കൂ.
+    Marathi: ही फसवणूक वाटतेय. पैसे देऊ नका, लिंक उघडू नका आणि यातल्या नंबरवर कॉल करू नका. पैसे आधीच दिले असतील तर लगेच 1930 वर कॉल करा.
+    Gujarati: આ છેતરપિંડી લાગે છે. પૈસા ન આપો, લિંક ન ખોલો અને આમાં આપેલા નંબર પર કૉલ ન કરો. પૈસા આપી દીધા હોય તો હમણાં જ 1930 પર કૉલ કરો.
+    Bengali: এটা প্রতারণা মনে হচ্ছে। টাকা দেবেন না, লিঙ্ক খুলবেন না আর এতে দেওয়া নম্বরে কল করবেন না। টাকা দিয়ে ফেললে এখনই 1930 নম্বরে কল করুন।
+    Punjabi: ਇਹ ਧੋਖਾਧੜੀ ਲੱਗਦੀ ਹੈ। ਪੈਸੇ ਨਾ ਦਿਓ, ਲਿੰਕ ਨਾ ਖੋਲ੍ਹੋ ਅਤੇ ਇਸ ਵਿੱਚ ਦਿੱਤੇ ਨੰਬਰ ਤੇ ਕਾਲ ਨਾ ਕਰੋ। ਜੇ ਪੈਸੇ ਦੇ ਚੁੱਕੇ ਹੋ, ਤਾਂ ਹੁਣੇ 1930 ਤੇ ਕਾਲ ਕਰੋ।
+    Odia: ଏହା ଠକେଇ ପରି ଲାଗୁଛି। ଟଙ୍କା ଦିଅନ୍ତୁ ନାହିଁ, ଲିଙ୍କ ଖୋଲନ୍ତୁ ନାହିଁ ଏବଂ ଏଥିରେ ଥିବା ନମ୍ବରକୁ କଲ୍ କରନ୍ତୁ ନାହିଁ। ଯଦି ଟଙ୍କା ଦେଇସାରିଛନ୍ତି, ଏବେ ହିଁ 1930କୁ କଲ୍ କରନ୍ତୁ।
+    Assamese: এইটো প্ৰৱঞ্চনা যেন লাগিছে। টকা নিদিব, লিংক নুখুলিব আৰু ইয়াত থকা নম্বৰত কল নকৰিব। টকা দি থাকিলে এতিয়াই 1930 নম্বৰত কল কৰক।
+
+# Short names that people say and an officer in another office may not know. The first time one
+# comes up in a complaint, the full name is written out.
+full_names:
+  SBI: State Bank of India
+  PNB: Punjab National Bank
+  LIC: Life Insurance Corporation of India
+  EPFO: Employees' Provident Fund Organisation
+  IRCTC: Indian Railway Catering and Tourism Corporation
+  BSNL: Bharat Sanchar Nigam Limited
+  NHAI: National Highways Authority of India
+  UIDAI: Unique Identification Authority of India
+  TGSRTC: Telangana State Road Transport Corporation
+  TSRTC: Telangana State Road Transport Corporation
+  APSRTC: Andhra Pradesh State Road Transport Corporation
+  GHMC: Greater Hyderabad Municipal Corporation
+  MRO: Mandal Revenue Officer
+
 categories:
   shopping:
     name: Shopping, refunds and services
@@ -188,6 +223,21 @@ categories:
     first_step: For an accident or breakdown on a national highway, call 1033.
     ask: [highway or toll plaza name, date and time, vehicle type, what the problem is]
     source: https://ihmcl.co.in/24x7-national-highways-helpline-1033/
+
+  buses:
+    name: State buses (TGSRTC, APSRTC and others)
+    when: A problem with a state-run bus, its conductor, driver, ticket, pass, luggage or bus station
+    department: Your state's Road Transport Corporation
+    helpline: "040-69440000"
+    helpline_only_in: [Telangana]
+    helpline_note: TGSRTC, confirmed for Telangana.
+    link: https://pgportal.gov.in
+    link_in:
+      Telangana: https://www.tgsrtc.telangana.gov.in
+      Andhra Pradesh: https://www.apsrtc.ap.gov.in
+    first_step: Keep the ticket. The bus number, route and time help them find the crew.
+    ask: ["which state's bus it was, or the town it was in", route or bus number, date and time, what went wrong]
+    source: https://www.tgsrtcbus.in/
 
   telecom:
     name: Mobile, internet and SIM

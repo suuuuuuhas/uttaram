@@ -1,5 +1,6 @@
 """Reads directory.yaml: which office handles what. The AI never supplies these details."""
 
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -29,8 +30,21 @@ def crisis(language="English"):
     return {"number": found["number"], "message": _in(language, found["message"])}
 
 
+def scam(language="English"):
+    found = load()["scam"]
+    return {"number": found["number"], "message": _in(language, found["message"])}
+
+
 def may_ring(category):
     return not categories()[category].get("never_ring")
+
+
+def full_names(text):
+    """Writes out a short name the first time: "SBI" becomes "State Bank of India (SBI)"."""
+    for short, full in load()["full_names"].items():
+        if full.lower() not in text.lower():
+            text = re.sub(rf"(?<![\w.&-]){short}(?![\w&-])", lambda _: f"{full} ({short})", text, count=1)
+    return text
 
 
 def office(category, state="", language="English"):

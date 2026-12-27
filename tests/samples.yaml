@@ -67,3 +67,5 @@
 - {say: "पड़ोसी ने हमारी दीवार तोड़कर अपनी तरफ कमरा बढ़ा लिया है", want: [legal_aid, police]}
 - {say: "The government degree college in Nalgonda is not giving my original certificates back", want: [other]}
 - {say: "తహసీల్దార్ ఆఫీసులో కుల ధృవీకరణ పత్రం కోసం రెండు నెలలుగా తిప్పుతున్నారు", want: [other]}
+- {say: "TSRTC conductor did not give me my change of 200 rupees on the Warangal to Hyderabad bus", want: [buses], keep: [200]}
+- {say: "ఆర్టీసీ బస్సు మా స్టాప్‌లో ఆగడం లేదు, కండక్టర్ కూడా దురుసుగా మాట్లాడాడు", want: [buses]}
