@@ -708,13 +708,22 @@ def _next_question(conversation, script, english_speaker, category, asked, tried
     return "", ""
 
 
-# Ways of saying "I don't know" in Telugu, Hindi and English
+# Ways of saying "I don't know" or "I don't remember" in all twelve languages
 _NO_ANSWER = {
     "i don't know", "i dont know", "don't know", "dont know", "not sure", "no idea",
     "पता नहीं", "मुझे पता नहीं", "नहीं पता", "मुझे नहीं पता", "मालूम नहीं", "याद नहीं",
     "pata nahi", "mujhe nahi pata", "nahi pata", "malum nahi", "yaad nahi",
     "తెలియదు", "నాకు తెలియదు", "తెలీదు", "నాకు తెలీదు", "గుర్తు లేదు",
     "teliyadu", "naaku teliyadu", "naku teliyadu", "teledu", "gurthu ledu",
+    "தெரியாது", "எனக்கு தெரியாது", "எனக்குத் தெரியாது", "தெரியல", "எனக்கு தெரியல", "தெரியவில்லை", "ஞாபகம் இல்லை",
+    "ಗೊತ್ತಿಲ್ಲ", "ನನಗೆ ಗೊತ್ತಿಲ್ಲ", "ತಿಳಿದಿಲ್ಲ", "ನೆನಪಿಲ್ಲ",
+    "അറിയില്ല", "എനിക്ക് അറിയില്ല", "എനിക്കറിയില്ല", "ഓർമ്മയില്ല", "ഓർമയില്ല",
+    "माहीत नाही", "माहित नाही", "मला माहीत नाही", "मला माहित नाही", "आठवत नाही",
+    "ખબર નથી", "મને ખબર નથી", "યાદ નથી",
+    "জানি না", "আমি জানি না", "জানিনা", "মনে নেই",
+    "ਪਤਾ ਨਹੀਂ", "ਮੈਨੂੰ ਪਤਾ ਨਹੀਂ", "ਨਹੀਂ ਪਤਾ", "ਯਾਦ ਨਹੀਂ",
+    "ଜାଣିନି", "ମୁଁ ଜାଣିନି", "ଜାଣି ନାହିଁ", "ମୁଁ ଜାଣି ନାହିଁ", "ମନେ ନାହିଁ",
+    "নাজানো", "মই নাজানো", "মনত নাই",
 }  # fmt: skip
 
 

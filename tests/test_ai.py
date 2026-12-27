@@ -83,7 +83,13 @@ def test_the_town_is_asked_for_twice_but_nothing_else_is(monkeypatch):
     assert seen[:3] == [town, town, second] and seen[3] not in (town, second)
 
 
-@pytest.mark.parametrize("words", ["I don't know", "I don’t know.", "पता नहीं", "తెలియదు", "pata nahi"])
+@pytest.mark.parametrize(
+    "words",
+    [
+        "I don't know", "I don’t know.", "पता नहीं", "తెలియదు", "pata nahi", "எனக்குத் தெரியாது.", "ಗೊತ್ತಿಲ್ಲ",
+        "എനിക്കറിയില്ല", "मला माहीत नाही", "ખબર નથી", "জানি না।", "ਪਤਾ ਨਹੀਂ", "ମୁଁ ଜାଣିନି", "মই নাজানো",
+    ],
+)  # fmt: skip
 def test_unanswered_questions_never_reach_the_writer(monkeypatch, words):
     sarvam = use(monkeypatch, FakeSarvam([GOOD]))
     answers = [{"question": "Which town?", "answer": "Warangal"}, {"question": "Which coach?", "answer": words}]
