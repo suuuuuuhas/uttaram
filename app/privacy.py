@@ -10,11 +10,19 @@ HIDDEN = "[hidden]"
 _SECRET = r"(?<![a-z])(?:otp|o\.t\.p|m?pin|cvv|password|passcode|ओटीपी|पिन|पासवर्ड|ఓటీపీ|పిన్|పాస్‌?వర్డ్)"
 _ACCOUNT = r"(?<![a-z])(?:a/c|acct|account|uan|खाता|खाते|अकाउंट|ఖాతా|అకౌంట్)"
 _REFERENCE = r"(?:utr|rrn|txn|transaction|reference|ref|order|ticket|tracking|लेनदेन|ट्रांजैक्शन|లావాదేవీ|ట్రాన్సాక్షన్)"
+_NAMED = _REFERENCE + r"|complaint|bill|शिकायत|ऑर्डर|ఆర్డర్"
 # Only joining words may sit between the label and the number. Otherwise
 # "I shared the OTP and lost 25000 rupees" would lose its amount.
 _JOIN = r"(?:[\s:=.,#-]|is|was|no|number|num|नंबर|है|था|నంబర్|నెంబర్){0,8}"
 
 _AFTER_SECRET = re.compile(f"({_SECRET}{_JOIN})" + r"(\d{3,8})(?!\d)", re.I)
+# People also say "the OTP that came on my phone was 482913". Round numbers and rupees are amounts,
+# and an order or complaint number has to stay.
+_LATER_OTP = re.compile(
+    r"((?<![a-z])(?:otp|o\.t\.p|ओटीपी|ఓటీపీ)(?![a-z])[^\d.!?।\n₹]{1,45}?)"
+    r"(?<![\d,₹])(?!\d*00(?!\d))(\d{4,8})(?![\d,])(?!\s*(?:rs|rupee|रु|రూ|lakh|लाख|లక్ష|/-))",
+    re.I,
+)
 _AFTER_ACCOUNT = re.compile(f"({_ACCOUNT}{_JOIN})" + r"(\d(?:[ -]?\d){7,17})(?!\d)", re.I)
 _LONG_NUMBER = re.compile(r"(?<!\d)\d(?:[ -]?\d){11,18}(?!\d)")
 
@@ -36,6 +44,9 @@ def _luhn(number):
 
 def mask(text):
     text = _AFTER_SECRET.sub(lambda m: m.group(1) + HIDDEN, text)
+    text = _LATER_OTP.sub(
+        lambda m: m.group(0) if re.search(_NAMED, m.group(1), re.I) else m.group(1) + HIDDEN, text
+    )
     text = _AFTER_ACCOUNT.sub(lambda m: m.group(1) + HIDDEN, text)
 
     def long_number(match):

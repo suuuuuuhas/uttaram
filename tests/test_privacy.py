@@ -87,3 +87,31 @@ def test_numbers_said_the_way_people_say_them(said):
 @pytest.mark.parametrize("said", ["9 triple 0", "double", "triple triple", "90000", "nine nine nine", ""])
 def test_half_a_number_is_not_a_number(said):
     assert phone(said) == ""
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "मेरे फोन पर जो OTP आया था, वो 482913 था",
+        "The OTP that came on my phone was 482913 and I told him",
+        "నా ఫోన్‌కి వచ్చిన ఓటీపీ ఆయనకి చెప్పాను, 482913 అని",
+        "He asked for the OTP so I read out 4829",
+    ],
+)
+def test_an_otp_said_a_few_words_later_is_hidden(said):
+    assert "4829" not in mask(said)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "I shared the OTP and lost 24999 rupees",
+        "I told him the OTP and then 80000 went from my account",
+        "I shared the OTP and they took ₹2499",
+        "The OTP never came for order number 457219",
+        "The OTP never came. My complaint number is 754449",
+        "I gave the OTP to the man who called from 9876543210",
+    ],
+)
+def test_amounts_and_references_near_an_otp_are_kept(said):
+    assert mask(said) == said
