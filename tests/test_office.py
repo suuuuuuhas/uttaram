@@ -241,7 +241,7 @@ def test_a_missed_call_can_be_tried_once_more(desk, rung):
     move(desk, letter_id)
     for tries in [2, 2]:
         details = rung[-1]["webhook_config"]["metadata"]
-        result = {"connectivity_status": "no_answer", "metadata": details}
+        result = {"status": "no_answer", "webhook_config": {"metadata": details}}
         assert desk.post("/api/rang", json=result).json() == {"ok": True}
         assert store.letter(letter_id)["updates"][-1]["ring"] == "no answer"
         desk.post(f"/api/office/letters/{letter_id}/ring", json={})
@@ -253,7 +253,9 @@ def test_made_up_results_are_ignored(desk, rung):
     move(desk, letter_id)
     ring_id = rung[0]["webhook_config"]["metadata"]["ring"]
     for details in [None, {}, {"ring": ring_id}, {"ring": ring_id, "proof": "guess"}, {"ring": "other", "proof": ring.proof(ring_id)}]:
-        assert desk.post("/api/rang", json={"connectivity_status": "connected", "metadata": details}).json() == {"ok": False}
+        result = {"status": "connected", "webhook_config": {"metadata": details}}
+        assert desk.post("/api/rang", json=result).json() == {"ok": False}
+    assert desk.post("/api/rang", json={"status": "connected", "webhook_config": None}).json() == {"ok": False}
     assert store.letter(letter_id)["updates"][-1]["ring"] == "ringing"
 
 

@@ -122,11 +122,11 @@ def ring(complaint):
 
 def rang(result):
     """Sarvam's report once the call is over. Its transcript is not kept."""
-    details = result.get("metadata") or {}
+    details = (result.get("webhook_config") or {}).get("metadata") or {}
     ring_id = str(details.get("ring", ""))
     if not ring_id or not hmac.compare_digest(str(details.get("proof", "")).encode(), proof(ring_id).encode()):
         return False
-    store.end_ring(ring_id, RESULTS.get(result.get("connectivity_status"), "failed"))
+    store.end_ring(ring_id, RESULTS.get(result.get("status"), "failed"))
     return True
 
 
