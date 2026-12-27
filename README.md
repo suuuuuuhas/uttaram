@@ -1,10 +1,10 @@
 # Uttaram
 
-Ring a number and say what went wrong, in your own language. Uttaram writes the complaint, finds the right office in India and tells you how to send it. You can also type it on the website, or send a message or a voice note on WhatsApp.
+Ring a number and say what went wrong, in your own language. Uttaram writes the complaint, finds the right office in India and tells you how to send it. You can also type it, say it or photograph the bill on the website, or send a message or a voice note on WhatsApp.
 
 **Call it:** [+91 80642 77137](tel:+918064277137), day or night, in Telugu, Hindi, English or eight more languages
 
-**Or type it:** https://uttaram.vercel.app
+**Or use the website:** https://uttaram.vercel.app
 
 > **This is a demo.** Complaints are saved in this project only. Nothing is sent to the government or to any company.
 
@@ -32,17 +32,38 @@ It covers 25 kinds of problem, from local (water, roads, ration) to national (PF
 
 ## What works today
 
-| Part | Status on 26 December 2026 |
+| Part | Status on 27 December 2026 |
 |---|---|
 | Phone calls: describe a problem, file it, check an old one, ask where to complain | Working |
 | Website: write, file and track a complaint | Working |
+| Website: speak instead of typing | Working |
+| Website: add a photo of the bill, and it reads the shop, date, amount and numbers | Working |
 | Officer page: read a complaint, move it on, leave a note | Working, opens with a password |
-| Call backs: the agent rings you when your complaint moves | Built and practised, being switched on |
-| WhatsApp: text, voice notes and buttons | Built and practised, being switched on |
+| Call backs: the agent rings you when your complaint moves | Working |
+| WhatsApp: text and voice notes | Working, on Vonage's free test number (each phone joins it once first) |
 
 Phone calls come first, because an ordinary call needs no app, typing or internet.
 
-**Languages on a call:** Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and English. You can mix them and switch halfway. Assamese is written but waits for Sarvam's voice, which is in beta. The website's own text is in English, and you can type in Telugu, Hindi or English.
+## Languages
+
+| Language | Phone call | Website, typed | Website, spoken | WhatsApp |
+|---|---|---|---|---|
+| Telugu | ✅ | ✅ | ✅ | ✅ |
+| Hindi | ✅ | ✅ | ✅ | ✅ |
+| Tamil | ✅ | ✅ | ✅ | ✅ |
+| Kannada | ✅ | ✅ | ✅ | ✅ |
+| Malayalam | ✅ | ✅ | ✅ | ✅ |
+| Marathi | ✅ | ✅ | ✅ | ✅ |
+| Gujarati | ✅ | ✅ | ✅ | ✅ |
+| Bengali | ✅ | ✅ | ✅ | ✅ |
+| Punjabi | ✅ | ✅ | ✅ | ✅ |
+| Odia | ✅ | ✅ | ✅ | ✅ |
+| English | ✅ | ✅ | ✅ | ✅ |
+| Assamese | Waits for Sarvam's voice, now in beta | ✅ | Not tested yet | ✅ |
+
+You can mix languages, and switch halfway through a call. The finished complaint is in English, for the office, and the questions and the summary are in yours. The website's own buttons and headings are in English.
+
+Hindi and Marathi share a script, and so do Bengali and Assamese. The code looks for words and letters only one of them has, so nobody is answered in their neighbour's language.
 
 ## How a call goes
 
@@ -72,6 +93,9 @@ On a call an AI leads and our code advises it. In a chat our code leads and the 
 | Sarvam 105B (`sarvam-105b-conversations`) | Writes the complaint, the read-back and the next question, and repairs a draft when Prism finds a fault |
 | Sarvam Translate | Puts a draft into English when 105B wrote it in the caller's language, and the official advice into theirs on WhatsApp |
 | Saaras (`saaras:v4`) | Hears voice notes on WhatsApp |
+| Dictate | Lets people speak instead of typing on the website. It keeps only the corrected version of "five days, no, six days" |
+| Document AI (Extract) | Reads the shop, item, date, amount, order number and bill number from a photo of a bill |
+| Token Factory | How the site reaches 105B and Prism |
 | Bulbul (`bulbul:v4-flash`) | Answers them aloud, in the same voice as the phone agent |
 
 A few things we measured on the way:
@@ -79,6 +103,8 @@ A few things we measured on the way:
 - **Digits.** With commas between them, Bulbul read numbers too fast to write down. A full stop after each digit and "then" in the middle fixed it. The numbers are English words in the caller's own script, so Telugu callers hear "nine", not "తొమ్మిది".
 - **Prism ignores `criteria` on yes or no questions.** With the guidance moved inside the question, it caught all 78 made-up facts we planted.
 - **The writing step never sees the list of details an office wants.** When it did, items from that list turned up in complaints as if the person had said them.
+- **A bill in sentences.** Given "shop: SoundBazaar, amount: Rs. 1,799", Prism missed the shop when the story was in Telugu, Tamil or Hindi, and it was asked for again. Given "My bill is from SoundBazaar", it found every detail.
+- **People don't pause for a phone agent.** A long story arrives in growing pieces. A question the caller talked over used to count as asked, so a complaint was saved without the shop's name. Now it is asked again.
 - **Amounts in voice notes.** Saaras often wrote the Tamil for 900 as 9,000, but its word-for-word mode got it right. So each note is heard both ways, and Prism looks for every number in the spoken words. It caught 25 of 26 wrong amounts we planted.
 
 If Sarvam 105B is down, Gemini can take over the writing. This only happens when a Gemini key is set.
@@ -92,7 +118,8 @@ If Sarvam 105B is down, Gemini can take over the writing. This only happens when
 - **Looking up a complaint** needs both the reference and the phone number it was filed with.
 - **Call backs** go only to people who said yes, between 9 AM and 9 PM, with a daily limit. Harassment complaints are never rung about.
 - **Officers** see the last four digits of a phone number, never the rest.
-- **WhatsApp messages** count only if they came from Meta or Vonage. Recordings are never kept, and words wait in the database only until they are answered.
+- **WhatsApp messages** count only if they came from Meta or Vonage. Recordings are never kept here, and words wait in the database only until they are answered.
+- **Bill photos** aren't kept here, but Sarvam keeps documents for 45 days. The page says so next to the button.
 - **Nothing is filed** until the person has read it and agreed.
 
 ## Run it on your computer
@@ -160,7 +187,7 @@ python tests/try_rings.py
 python tests/try_whatsapp.py
 ```
 
-`pytest` uses fake AI replies, so it is free. `try_samples.py` sends real-sounding complaints in Telugu, Hindi and English through the real models, and reports any that went to the wrong office, lost a fact or gained one. `try_calls.py` has one AI play eleven callers (angry, frightened, confused, joking) against the real phone instructions, and scores how human each reply sounds. `try_rings.py` does the same for call backs, including someone else picking up, and reports anything that leaked. `try_whatsapp.py` plays eight WhatsApp chats, some in real voice notes, without sending anything to WhatsApp.
+`pytest` uses fake AI replies, so it is free. `try_samples.py` sends real-sounding complaints in Telugu, Hindi and English through the real models, and reports any that went to the wrong office, lost a fact or gained one. `try_calls.py` has one AI play twelve callers (angry, frightened, confused, joking) against the real phone instructions, and scores how human each reply sounds. `try_rings.py` does the same for call backs, including someone else picking up, and reports anything that leaked. `try_whatsapp.py` plays eight WhatsApp chats, some in real voice notes, without sending anything to WhatsApp.
 
 ## Where things are
 
@@ -174,6 +201,8 @@ python tests/try_whatsapp.py
 | `app/whatsapp.py`, `app/whatsapp.yaml` | The WhatsApp chat, and its fixed lines in twelve languages |
 | `app/talk.py` | What someone in a chat wants, and how a friend would answer |
 | `app/voice.py` | Hears and speaks voice notes |
+| `app/dictate.py` | Turns speech on the website into text |
+| `app/bill.py` | Reads a photo of a bill |
 | `app/intake.py` | The one path every complaint takes |
 | `app/ai.py` | Picks the office, writes the complaint and checks it |
 | `app/directory.yaml` | Offices, helplines and official links |
