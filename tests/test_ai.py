@@ -321,3 +321,19 @@ def test_a_draft_in_the_wrong_language_is_translated(monkeypatch):
     sarvam.text = Obj(translate=lambda **k: asked.append(k) or Obj(translated_text="No water for three days."))
     assert ai.write("నీళ్లు లేవు", [], "water", may_ask=False)["complaint"] == "No water for three days."
     assert asked[0]["source_language_code"] == "te-IN" and len(sarvam.sent) == 1  # no second draft
+
+
+@pytest.mark.parametrize(
+    "said, language",
+    [
+        ("आमच्या गल्लीत तीन दिवसांपासून पाणी येत नाही.", "Marathi"),
+        ("मला refund पाहिजे", "Marathi"),
+        ("हमारी गली में तीन दिन से पानी नहीं आ रहा है।", "Hindi"),
+        ("আমাৰ গলিত তিনি দিন ধৰি পানী অহা নাই।", "Assamese"),
+        ("আমাদের রাস্তায় তিন দিন ধরে জল আসছে না।", "Bengali"),
+        ("మా వీధిలో నీళ్లు రావడం లేదు", "Telugu"),
+        ("There is no water", "English"),
+    ],
+)
+def test_languages_that_share_a_script_are_told_apart(said, language):
+    assert ai.exactly(said) == language

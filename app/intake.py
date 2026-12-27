@@ -21,9 +21,9 @@ def assist(problem, answers=(), ask_more=None, tried=()):
 
     sorted_ = ai.sort(everything)
     if sorted_["emergency"]:
-        return {"step": "emergency", **directory.emergency(ai.spoken(problem))}
+        return {"step": "emergency", **directory.emergency(ai.exactly(problem))}
     if sorted_["crisis"]:
-        return {"step": "crisis", **directory.crisis(ai.spoken(problem))}
+        return {"step": "crisis", **directory.crisis(ai.exactly(problem))}
 
     may_ask = len(answers) < settings.MAX_QUESTIONS if ask_more is None else ask_more
     draft = ai.write(problem, answers, sorted_["category"], may_ask, tried)
@@ -31,7 +31,7 @@ def assist(problem, answers=(), ask_more=None, tried=()):
         "step": "question" if draft["question"] else "review",
         "question": draft["question"],
         "detail": draft["detail"],
-        "office": directory.office(sorted_["category"], draft["state"], ai.spoken(problem)),
+        "office": directory.office(sorted_["category"], draft["state"], ai.exactly(problem)),
         "urgency": sorted_["urgency"],
         "title": mask(draft["title"]),
         "complaint": mask(draft["complaint"]),

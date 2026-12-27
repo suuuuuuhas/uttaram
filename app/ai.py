@@ -367,6 +367,23 @@ def spoken(text):
     return _SPOKEN.get(_own_script(text), "English")
 
 
+# Letters only Assamese has, and everyday words only Marathi has. Without them, someone typing
+# Marathi was asked the next question in Hindi, and Assamese got Bengali.
+_TELLTALE = {
+    "Assamese": re.compile("[ৰৱ]"),
+    "Marathi": re.compile(
+        r"(?<!\S)(?:आहे|आहेत|नाही|नाहीत|आणि|मला|माझ[ाीे]|आमच[ाीे]|आमच्या|माझ्या|झाल[ाीे]|केल[ाीे]|पाहिजे)(?![\u0900-\u0963])"
+    ),
+}
+
+
+def exactly(text):
+    """Like spoken(), but it also tells apart the languages that share a script."""
+    language = spoken(text)
+    twin = SAME_SCRIPT.get(language)
+    return twin if twin and _TELLTALE[twin].search(text) else language
+
+
 def faults(conversation, complaint, summary):
     """Prism compares a draft with what the person said. Returns what needs fixing."""
     questions = {
@@ -585,7 +602,7 @@ def _next_question(conversation, script, english_speaker, category, asked, tried
     if script == "LATIN":
         style = _style(script, english_speaker)
     else:
-        language = _SPOKEN.get(script, "the same language")
+        language = exactly(conversation) if script in _SPOKEN else "the same language"
         if language in SAME_SCRIPT:
             language += f" or {SAME_SCRIPT[language]}, whichever they used"
         style = f"in {language}"
@@ -668,5 +685,5 @@ def write(problem, answers, category, may_ask, tried=()):
         "question": question,
         "detail": detail,
         "state": draft["state"].strip(),
-        "language": draft["language"],
+        "language": twin if (twin := exactly(own_words)) in SAME_SCRIPT.values() else draft["language"],
     }
