@@ -93,12 +93,12 @@ def _ask_gemini(messages, name, schema):
 
 # About 1 reply in 12 is unusable: the model prints blank space until it runs out of room.
 # Each new try is a little freer, because the same request tends to fail the same way.
-_TRIES = [0.2, 0.5, 0.8]
+_TRIES = [0.2, 0.5]
 
 
 def _ask(messages, name, schema, good=lambda answer: True):
     """Sarvam 105B twice, then GLM on Token Factory, then Gemini if a Gemini key is set."""
-    tries = [lambda t=t: _ask_sarvam(messages, name, schema, t) for t in _TRIES[:2]]
+    tries = [lambda t=t: _ask_sarvam(messages, name, schema, t) for t in _TRIES]
     tries.append(lambda: _ask_token_factory(messages, name, schema))
     if settings.GEMINI_API_KEY:
         tries.append(lambda: _ask_gemini(messages, name, schema))
@@ -695,9 +695,11 @@ def _next_question(conversation, script, english_speaker, category, asked, tried
     ]
     # Plain text, not a form: a form failed twice in a row on the first real call, so the
     # caller was never asked which town they were in.
-    for temperature in _TRIES:
+    tries = [lambda t=t: _chat(messages, t, max_tokens=150) for t in _TRIES]
+    tries.append(lambda: _chat(messages, 0.2, BACKUP_MODEL, max_tokens=2000, reasoning_effort="low"))
+    for attempt in tries:
         try:
-            question = _chat(messages, temperature, max_tokens=150).strip().strip('"“”')
+            question = attempt().strip().strip('"“”')
         except Exception as error:
             log.warning("Asking for a detail failed: %s", type(error).__name__)
             continue

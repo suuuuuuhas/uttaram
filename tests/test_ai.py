@@ -184,6 +184,18 @@ def test_asks_again_after_two_broken_questions(monkeypatch):
     assert ai.write("నీళ్లు లేవు", [], "water", may_ask=True)["question"] == "ఏ ఊరు?"
 
 
+def test_glm_asks_the_question_when_105b_cannot(monkeypatch):
+    class Down(FakeSarvam):
+        def _chat(self, messages, model=None, **options):
+            if model == ai.WRITER_MODEL:
+                raise TimeoutError
+            return super()._chat(messages, **options)
+
+    use(monkeypatch, Down([GOOD], ["ఏ ఊరు?"]))
+    draft = ai.write("నీళ్లు లేవు", [], "water", may_ask=True)
+    assert (draft["title"], draft["question"]) == ("No water", "ఏ ఊరు?")
+
+
 def test_a_failed_question_does_not_lose_the_complaint(monkeypatch):
     use(monkeypatch, FakeSarvam([GOOD], [TimeoutError()] * 3))
     draft = ai.write("నీళ్లు లేవు", [], "water", may_ask=True)
