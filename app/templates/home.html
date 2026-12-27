@@ -3,8 +3,8 @@
 <div class="hero">
   <h1>Say what went wrong. We’ll write the complaint.</h1>
   <p>Type it, say it or add a photo of the bill, in any of 12 languages. You get a clear complaint, the right office and its official number.</p>
-  {% if phone_number %}<p class="call">Or just call <a href="tel:{{ phone_number }}">{{ phone_shown }}</a></p>
-  <p class="after-call">An AI answers, day and night. Talk to it in Telugu, Hindi, English, Tamil, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi or Odia.</p>{% endif %}
+  {% if phone_number %}<p><a class="call-button" href="tel:{{ phone_number }}">Call {{ phone_shown }}</a></p>
+  <p class="after-call">Just say what happened. An AI answers, day and night. Talk to it in Telugu, Hindi, English, Tamil, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi or Odia.</p>{% endif %}
   {% if whatsapp %}<p class="call">Or message us on <a href="https://wa.me/{{ whatsapp }}">WhatsApp</a>, in text or a voice note</p>{% endif %}
 </div>
 {% endblock %}
@@ -30,7 +30,10 @@
         <button type="button" class="example" lang="hi">मेरे UPI से पैसे कट गए, पर दुकानदार को नहीं मिले</button>
         <button type="button" class="example">The shop won’t refund a mixer that never worked</button>
       </div>
-      <button class="main" type="submit">Write my complaint</button>
+      <div class="actions">
+        <button class="main" type="submit">Write my complaint</button>
+        {% if phone_number %}<a class="main outline" href="tel:{{ phone_number }}">Call instead</a>{% endif %}
+      </div>
       <p class="small">Sarvam’s AI reads what you type, say or photograph. It keeps bill photos for 45 days, we don’t keep them. Leave out OTPs, Aadhaar and bank account numbers.</p>
     </form>
 
@@ -89,7 +92,7 @@
 
 <section class="offices">
   <h2>Where each problem goes</h2>
-  <p>Every number was checked against an official page on 25 December 2026.</p>
+  <p>Every number was checked against an official page in December 2026.</p>
   <dl>
     {% for entry in categories.values() %}
     <div>
