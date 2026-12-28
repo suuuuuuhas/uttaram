@@ -129,8 +129,9 @@ def heard(note, kind="audio/ogg"):
     return _surest(digits, words), NAMES.get(replies[0].language_code, "")
 
 
-def say(text, language):
-    """A voice note in the form WhatsApp wants, or None if there is no voice for the language."""
+def say(text, language, kind="opus"):
+    """A voice note, or None if there is no voice for the language. WhatsApp wants opus. Older
+    iPhones can't play that in a browser, so the website asks for mp3."""
     if language not in CODES or not text.strip():
         return None
     reply = ai._sarvam().text_to_speech.convert(
@@ -138,7 +139,7 @@ def say(text, language):
         language_code=CODES[language],
         speaker=_SPEAKER,
         model="bulbul:v4-flash",
-        output_audio_codec="opus",
+        output_audio_codec=kind,
         speech_sample_rate=24_000,
         pace=0.9,  # as slow as on the phone, so numbers can be written down
     )

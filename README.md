@@ -39,9 +39,11 @@ It covers 28 kinds of problem, from local (water, roads, ration) to national (PF
 | Website: speak instead of typing | Working |
 | Website: add a photo of the bill, and it reads the shop, date, amount and numbers | Working |
 | Officer page: read a complaint, move it on, leave a note | Working, opens with a password |
-| Website: understand a letter you got, and write an answer to it | Built and tested, not on the live site yet |
-| Website: download the complaint as a letter to sign | Built and tested, not on the live site yet |
-| Website: talk to the phone agent in the browser | Built, waiting for its first real call |
+| Website: understand a letter you got, and write an answer to it | Working |
+| Website: download the complaint as a letter to sign | Working |
+| Website: press one button and talk to the agent, which greets you in your language | Working |
+| Website: a report card when the talk ends, in your language, that can be read aloud | Working |
+| Website: the main screens in 12 languages | Working. Native speakers haven't checked the wording yet |
 | Call backs: the agent rings you when your complaint moves | Working |
 | WhatsApp: text and voice notes | Working, on Vonage's free test number (each phone joins it once first) |
 
@@ -217,6 +219,8 @@ python tests/try_whatsapp.py
 | `app/reply.py` | Explains a letter somebody got, and drafts an answer |
 | `app/letter.py` | The complaint as a PDF to print and sign |
 | `app/web_call.py`, `app/static/talk.js`, `web/` | Calls in the browser. The key stays on the server |
+| `app/card.py`, `app/static/words.js` | The report card, and reading the page aloud |
+| `app/words.yaml` | The website's words in 12 languages |
 | `app/intake.py` | The one path every complaint takes |
 | `app/ai.py` | Picks the office, writes the complaint and checks it |
 | `app/directory.yaml` | Offices, helplines and official links |

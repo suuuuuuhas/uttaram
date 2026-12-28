@@ -8,15 +8,15 @@
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Anek+Kannada:wght@400..700&family=Anek+Malayalam:wght@400..700&family=Anek+Gujarati:wght@400..700&family=Anek+Bangla:wght@400..700&family=Anek+Gurmukhi:wght@400..700&family=Anek+Odia:wght@400..700&display=swap">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body{% block page %}{% endblock %}>
-  <p class="demo">Demo project. Complaints are saved here only. Nothing is sent to the government.</p>
+  <p class="demo" data-word="demo">This is a demo. Complaints are saved here only. Nothing is sent to the government.</p>
   <div class="box">
     <header class="top">
       <a class="name" href="/">{{ app_name }}</a>
-      <nav>{% block nav %}<a href="/track">Track a complaint</a>{% endblock %}</nav>
+      <nav>{% block nav %}{% endblock %}</nav>
     </header>
     {% block hero %}{% endblock %}
     <div class="slot" aria-hidden="true"></div>
@@ -26,6 +26,8 @@
     <p>In danger? Call <a href="tel:112">112</a>. Lost money to a fraud? Call <a href="tel:1930">1930</a> first.</p>
     <p>Built with Sarvam Voice Agents, Sarvam 105B and Sarvam Prism for the Sarvam Year-End Hackathon. <a href="/privacy">Privacy</a> <a href="/office">Office desk</a></p>
   </footer>
+  <script type="application/json" id="words">{{ {"words": words, "voices": voices, "app": app_name} | tojson }}</script>
+  <script src="/static/words.js" defer></script>
   {% block script %}{% endblock %}
 </body>
 </html>

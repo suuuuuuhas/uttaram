@@ -72,6 +72,7 @@ def file(
         "reference": saved["reference"],
         "status": saved["status"],
         "office": directory.office(saved["category"], saved["state"]),
+        "saved": saved,
     }
 
 

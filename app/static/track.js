@@ -1,5 +1,4 @@
-const $ = (id) => document.getElementById(id);
-
+// $ comes from words.js.
 $("find").addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = event.submitter;

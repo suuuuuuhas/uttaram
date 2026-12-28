@@ -1,0 +1,740 @@
+# The words on the home page and the report card, in each language.
+#
+# Kept to words people say at home, and "complaint" stays English in every language, as on the phone.
+# The main screen was written by Claude and the smaller labels by Sarvam 105B, then corrected
+# (28 Dec 2026). Native speakers haven't checked them yet.
+# hello is how the agent answers a talk in the browser.
+# aloud, aloud_call and aloud_end are read out, so {number} and {phone} come in as words.
+
+English:
+  name: English
+  demo: This is a demo. Complaints are saved here only. Nothing is sent to the government.
+  h1: What went wrong?
+  sub: Press the button and talk. We will write your complaint.
+  talk: Talk
+  or_call: Or call
+  type: Type it
+  photo: Photo of a bill
+  letter: A letter I got
+  old: My old complaint
+  connecting: Connecting. Please wait.
+  your_turn: Talk now
+  speaking: Listen
+  finish: Finish
+  looking: Getting your complaint.
+  not_saved: Nothing was saved. Press Talk to try again.
+  mic_blocked: The microphone is off. Allow it, or call the number.
+  no_start: It did not start. Try again, or call the number.
+  what_was_said: What was said
+  read: Read it to me
+  stop: Stop
+  saved: Your complaint is ready
+  number: Complaint number
+  problem: The problem
+  office: Where to complain
+  call_office: Call this office
+  website: Open their website
+  download: Download the letter
+  full: See the full complaint
+  again: Start again
+  not_sent: This is a demo, so the office has not received it. You have to tell them yourself.
+  aloud: 'Your complaint number is {number}. The problem is: {problem}. The right place is {office}.'
+  aloud_call: Their phone number is {phone}.
+  aloud_end: This is a demo, so please tell them yourself.
+  back: Back
+  what_happened: What happened?
+  speak: Speak instead
+  add_photo: Add a photo of the bill
+  from_bill: From your bill. Correct any mistake.
+  write: Write my complaint
+  writing: Writing. Please wait.
+  safe: Sarvam's AI reads this. Never give an OTP, PIN, Aadhaar number or bank account number.
+  answer: Answer
+  skip: I don't know
+  is_right: Is this right?
+  can_change: Your complaint, in English for the office. You can change it.
+  mobile: Your mobile number
+  agree: Save this complaint with my number.
+  call_me: Call me when something changes.
+  save: Save my complaint
+  paste: Paste the letter or message you got
+  letter_photo: Take or add a photo of it
+  wish: What do you want to tell them? You can leave this empty.
+  explain: Tell me what it means
+  says: What it says
+  do_now: What to do now
+  your_answer: Your answer. Check it before you send it.
+  copy: Copy
+  copied: Copied
+  hello: Namaste! I'm {name}, an AI helper. This is only a demo, nothing goes to the government. Tell me, what happened?
+Hindi:
+  name: हिन्दी
+  demo: यह एक डेमो है। Complaint सिर्फ़ यहीं save होती है। सरकार को कुछ नहीं जाता।
+  h1: क्या हुआ?
+  sub: बटन दबाइए और बोलिए। आपकी complaint हम लिखेंगे।
+  talk: बोलिए
+  or_call: या call कीजिए
+  type: लिखकर बताइए
+  photo: बिल की फोटो
+  letter: मुझे मिली चिट्ठी
+  old: मेरी पुरानी complaint
+  connecting: जोड़ रहे हैं। थोड़ा रुकिए।
+  your_turn: अब बोलिए
+  speaking: सुनिए
+  finish: बंद कीजिए
+  looking: आपकी complaint ला रहे हैं।
+  not_saved: कुछ save नहीं हुआ। फिर से बोलने के लिए बटन दबाइए।
+  mic_blocked: माइक बंद है। उसे चालू कीजिए, या नंबर पर call कीजिए।
+  no_start: शुरू नहीं हुआ। फिर से कोशिश कीजिए, या नंबर पर call कीजिए।
+  what_was_said: क्या बात हुई
+  read: पढ़कर सुनाइए
+  stop: रोकिए
+  saved: आपकी complaint तैयार है
+  number: Complaint नंबर
+  problem: परेशानी
+  office: कहाँ complaint करें
+  call_office: इस office को call कीजिए
+  website: उनकी website खोलिए
+  download: चिट्ठी डाउनलोड कीजिए
+  full: पूरी complaint देखें
+  again: फिर से शुरू करें
+  not_sent: यह डेमो है, इसलिए office को यह नहीं मिली है। उन्हें आपको खुद बताना होगा।
+  aloud: 'आपका complaint नंबर है {number}। परेशानी यह है: {problem}। सही जगह है {office}।'
+  aloud_call: उनका फ़ोन नंबर है {phone}।
+  aloud_end: यह डेमो है, इसलिए उन्हें आप खुद बताइए।
+  back: वापस
+  what_happened: क्या हुआ?
+  speak: बोलिए
+  add_photo: बिल की फोटो लगाएँ
+  from_bill: अपने बिल से। कोई गलती हो तो ठीक करें।
+  write: मेरी complaint लिखें
+  writing: लिख रहा हूँ। रुकिए।
+  safe: सर्वम का AI इसे पढ़ता है। कभी भी OTP, PIN, आधार नंबर या बैंक अकाउंट नंबर मत बताइए।
+  answer: जवाब
+  skip: मुझे नहीं पता
+  is_right: यह सही है?
+  can_change: ऑफिस के लिए आपकी complaint, अंग्रेज़ी में। आप इसे बदल सकते हैं।
+  mobile: आपका मोबाइल नंबर
+  agree: मेरे नंबर के साथ इस complaint को सेव करें।
+  call_me: कुछ बदलने पर मुझे कॉल करें।
+  save: मेरी complaint सेव करें
+  paste: जो लेटर या मैसेज मिला है, उसे यहाँ पेस्ट करें
+  letter_photo: इसका फोटो लें या जोड़ें
+  wish: आप उन्हें क्या बताना चाहते हैं? आप इसे खाली छोड़ सकते हैं।
+  explain: मुझे बताइए इसका क्या मतलब है
+  says: इसमें क्या लिखा है
+  do_now: अब क्या करना है
+  your_answer: आपका जवाब। इसे भेजने से पहले चेक कर लें।
+  copy: कॉपी
+  copied: कॉपी हो गया
+  hello: नमस्ते! मैं {name}, एक AI helper। यह सिर्फ़ demo है, सरकार को कुछ नहीं जाता। बताइए, क्या हुआ?
+Telugu:
+  name: తెలుగు
+  demo: ఇది డెమో. Complaint ఇక్కడ మాత్రమే save అవుతుంది. ప్రభుత్వానికి ఏమీ వెళ్లదు.
+  h1: ఏమైంది?
+  sub: బటన్ నొక్కి మాట్లాడండి. మీ complaint మేము రాస్తాం.
+  talk: మాట్లాడండి
+  or_call: లేదా call చేయండి
+  type: రాసి చెప్పండి
+  photo: బిల్లు ఫోటో
+  letter: నాకు వచ్చిన లెటర్
+  old: నా పాత complaint
+  connecting: కలుపుతున్నాం. కొంచెం ఆగండి.
+  your_turn: ఇప్పుడు మాట్లాడండి
+  speaking: వినండి
+  finish: ముగించండి
+  looking: మీ complaint తెస్తున్నాం.
+  not_saved: ఏమీ save కాలేదు. మళ్లీ మాట్లాడటానికి బటన్ నొక్కండి.
+  mic_blocked: మైక్ ఆఫ్‌లో ఉంది. దాన్ని ఆన్ చేయండి, లేదా నంబర్‌కి call చేయండి.
+  no_start: మొదలవలేదు. మళ్లీ ప్రయత్నించండి, లేదా నంబర్‌కి call చేయండి.
+  what_was_said: ఏం మాట్లాడారు
+  read: చదివి వినిపించండి
+  stop: ఆపండి
+  saved: మీ complaint రెడీ
+  number: Complaint నంబర్
+  problem: సమస్య
+  office: ఎక్కడ complaint చేయాలి
+  call_office: ఈ ఆఫీస్‌కి కాల్ చేయండి
+  website: వాళ్ళ వెబ్‌సైట్ ఓపెన్ చేయండి
+  download: లెటర్ డౌన్‌లోడ్ చేయండి
+  full: పూర్తి complaint చూడండి
+  again: మళ్ళీ మొదలుపెట్టండి
+  not_sent: ఇది డెమో, కాబట్టి ఆఫీసుకి ఇది వెళ్లలేదు. వాళ్లకి మీరే చెప్పాలి.
+  aloud: 'మీ complaint నంబర్ {number}. సమస్య ఇది: {problem}. సరైన చోటు {office}.'
+  aloud_call: వాళ్ల ఫోన్ నంబర్ {phone}.
+  aloud_end: ఇది డెమో, కాబట్టి వాళ్లకి మీరే చెప్పండి.
+  back: వెనక్కి
+  what_happened: ఏమైంది?
+  speak: మాట్లాడండి
+  add_photo: బిల్ ఫోటో పెట్టండి
+  from_bill: మీ బిల్లు నుంచి. తప్పు ఉంటే సరిచేయండి.
+  write: నా complaint రాయండి
+  writing: రాస్తున్నాను. ఆగండి.
+  safe: సర్వం ఏఐ దీన్ని చదువుతుంది. ఓటీపీ, పిన్, ఆధార్ నంబర్ లేదా బ్యాంక్ అకౌంట్ నంబర్ ఎప్పుడూ చెప్పకండి.
+  answer: జవాబు
+  skip: నాకు తెలియదు
+  is_right: ఇది సరైనదేనా?
+  can_change: ఆఫీసు కోసం మీ complaint ఇంగ్లీష్‌లో ఉంది. మీరు దాన్ని మార్చవచ్చు.
+  mobile: మీ మొబైల్ నంబర్
+  agree: నా నంబర్‌తో ఈ complaint సేవ్ చేయండి.
+  call_me: ఏదైనా మారితే నాకు కాల్ చేయండి.
+  save: నా complaint సేవ్ చేయండి
+  paste: మీకు వచ్చిన లెటర్ లేదా మెసేజ్‌ను పేస్ట్ చేయండి
+  letter_photo: దాని ఫోటో పెట్టండి
+  wish: వాళ్లకు ఏం చెప్పాలనుకుంటున్నారు? దీన్ని ఖాళీగా వదిలేయవచ్చు.
+  explain: దీని అర్థం ఏంటో చెప్పండి
+  says: ఇందులో ఏముంది
+  do_now: ఇప్పుడు ఏం చేయాలి
+  your_answer: మీ సమాధానం. పంపే ముందు ఒకసారి చూసుకోండి.
+  copy: కాపీ
+  copied: కాపీ అయింది
+  hello: నమస్తే! నేను {name}, AI helper ని. ఇది demo మాత్రమే, ప్రభుత్వానికి ఏమీ వెళ్లదు. చెప్పండి, ఏమైంది?
+Tamil:
+  name: தமிழ்
+  demo: இது டெமோ. Complaint இங்க மட்டும்தான் save ஆகும். அரசாங்கத்துக்கு எதுவும் போகாது.
+  h1: என்ன ஆச்சு?
+  sub: பட்டனை அழுத்திப் பேசுங்க. உங்க complaint-ஐ நாங்க எழுதுறோம்.
+  talk: பேசுங்க
+  or_call: இல்லனா call பண்ணுங்க
+  type: எழுதிச் சொல்லுங்க
+  photo: பில் போட்டோ
+  letter: எனக்கு வந்த லெட்டர்
+  old: என் பழைய complaint
+  connecting: இணைக்கிறோம். கொஞ்சம் இருங்க.
+  your_turn: இப்போ பேசுங்க
+  speaking: கேளுங்க
+  finish: முடிங்க
+  looking: உங்க complaint-ஐ எடுக்கிறோம்.
+  not_saved: எதுவும் save ஆகல. திரும்பப் பேச பட்டனை அழுத்துங்க.
+  mic_blocked: மைக் ஆஃப்ல இருக்கு. அதை ஆன் பண்ணுங்க, இல்லனா நம்பருக்கு call பண்ணுங்க.
+  no_start: ஆரம்பிக்கல. திரும்ப முயற்சி பண்ணுங்க, இல்லனா நம்பருக்கு call பண்ணுங்க.
+  what_was_said: என்ன பேசினோம்
+  read: படிச்சுக் காட்டுங்க
+  stop: நிறுத்துங்க
+  saved: உங்க complaint ரெடி
+  number: Complaint நம்பர்
+  problem: பிரச்சனை
+  office: எங்க complaint பண்ணணும்
+  call_office: இந்த ஆபீஸுக்கு கால் பண்ணுங்க
+  website: அவங்க வெப்சைட்டை ஓபன் பண்ணுங்க
+  download: கடிதத்தை டவுன்லோட் பண்ணுங்க
+  full: முழு complaint பாருங்க
+  again: மீண்டும் ஆரம்பிங்க
+  not_sent: இது டெமோ, அதனால ஆபீஸுக்கு இது போகல. நீங்களே அவங்ககிட்ட சொல்லணும்.
+  aloud: 'உங்க complaint நம்பர் {number}. பிரச்சனை இது: {problem}. சரியான இடம் {office}.'
+  aloud_call: அவங்க போன் நம்பர் {phone}.
+  aloud_end: இது டெமோ, அதனால நீங்களே அவங்ககிட்ட சொல்லுங்க.
+  back: பின்னாடி
+  what_happened: என்ன நடந்தது?
+  speak: பேசுங்க
+  add_photo: பில் போட்டோ சேர்க்கவும்
+  from_bill: உங்க பில்லிலிருந்து. தப்பு இருந்தா சரி பண்ணுங்க.
+  write: என் complaint-ஐ எழுதுங்க
+  writing: எழுதிக்கிட்டு இருக்கேன். இருங்க.
+  safe: சர்வம் AI இதைப் படிக்கும். OTP, PIN, ஆதார் நம்பர், பேங்க் அக்கவுண்ட் நம்பர் எதையும் கொடுக்காதீங்க.
+  answer: பதில்
+  skip: எனக்கு தெரியாது
+  is_right: இது சரியா?
+  can_change: ஆபீஸுக்காக உங்க complaint இங்கிலீஷ்ல இருக்கு. நீங்க மாத்திக்கலாம்.
+  mobile: உங்க மொபைல் நம்பர்
+  agree: என் நம்பரோட இந்த complaint சேவ் பண்ணுங்க.
+  call_me: எதாவது மாறும் போது எனக்கு கால் பண்ணுங்க.
+  save: என் complaint சேவ் பண்ணுங்க
+  paste: உங்களுக்கு வந்த லெட்டர் இல்ல மெசேஜை பேஸ்ட் பண்ணுங்க
+  letter_photo: அதோட போட்டோ சேருங்க
+  wish: அவங்களுக்கு என்ன சொல்லணும்னு நினைக்கிறீங்க? இத காலியா கூட விட்டுடலாம்.
+  explain: இதோட அர்த்தம் என்னன்னு எனக்கு சொல்லுங்க
+  says: இதுல என்ன சொல்லியிருக்கு
+  do_now: இப்போ என்ன பண்ணனும்
+  your_answer: உங்கள் பதில். அனுப்புவதற்கு முன் சரிபார்க்கவும்.
+  copy: காப்பி
+  copied: காப்பி செய்யப்பட்டது
+  hello: வணக்கம்! நான் {name}, ஒரு AI helper. இது demo மட்டும்தான், அரசாங்கத்துக்கு எதுவும் போகாது. சொல்லுங்க, என்ன ஆச்சு?
+Kannada:
+  name: ಕನ್ನಡ
+  demo: ಇದು ಡೆಮೊ. Complaint ಇಲ್ಲಿ ಮಾತ್ರ save ಆಗುತ್ತೆ. ಸರ್ಕಾರಕ್ಕೆ ಏನೂ ಹೋಗಲ್ಲ.
+  h1: ಏನಾಯ್ತು?
+  sub: ಬಟನ್ ಒತ್ತಿ ಮಾತಾಡಿ. ನಿಮ್ಮ complaint ನಾವು ಬರೀತೀವಿ.
+  talk: ಮಾತಾಡಿ
+  or_call: ಅಥವಾ call ಮಾಡಿ
+  type: ಬರೆದು ಹೇಳಿ
+  photo: ಬಿಲ್ ಫೋಟೋ
+  letter: ನನಗೆ ಬಂದ ಲೆಟರ್
+  old: ನನ್ನ ಹಳೇ complaint
+  connecting: ಸೇರಿಸ್ತಾ ಇದ್ದೀವಿ. ಸ್ವಲ್ಪ ಇರಿ.
+  your_turn: ಈಗ ಮಾತಾಡಿ
+  speaking: ಕೇಳಿ
+  finish: ಮುಗಿಸಿ
+  looking: ನಿಮ್ಮ complaint ತರ್ತಾ ಇದ್ದೀವಿ.
+  not_saved: ಏನೂ save ಆಗಿಲ್ಲ. ಮತ್ತೆ ಮಾತಾಡಲು ಬಟನ್ ಒತ್ತಿ.
+  mic_blocked: ಮೈಕ್ ಆಫ್ ಆಗಿದೆ. ಅದನ್ನು ಆನ್ ಮಾಡಿ, ಅಥವಾ ನಂಬರ್‌ಗೆ call ಮಾಡಿ.
+  no_start: ಶುರು ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ನಂಬರ್‌ಗೆ call ಮಾಡಿ.
+  what_was_said: ಏನು ಮಾತಾಡಿದ್ವಿ
+  read: ಓದಿ ಹೇಳಿ
+  stop: ನಿಲ್ಲಿಸಿ
+  saved: ನಿಮ್ಮ complaint ರೆಡಿ
+  number: Complaint ನಂಬರ್
+  problem: ಸಮಸ್ಯೆ
+  office: ಎಲ್ಲಿ complaint ಮಾಡಬೇಕು
+  call_office: ಈ ಆಫೀಸ್‌ಗೆ ಕರೆ ಮಾಡಿ
+  website: ಅವರ ವೆಬ್‌ಸೈಟ್ ಓಪನ್ ಮಾಡಿ
+  download: ಪತ್ರ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ
+  full: ಸಂಪೂರ್ಣ complaint ನೋಡಿ
+  again: ಮತ್ತೆ ಶುರು ಮಾಡಿ
+  not_sent: ಇದು ಡೆಮೊ, ಹಾಗಾಗಿ ಆಫೀಸಿಗೆ ಇದು ಹೋಗಿಲ್ಲ. ಅವರಿಗೆ ನೀವೇ ಹೇಳಬೇಕು.
+  aloud: 'ನಿಮ್ಮ complaint ನಂಬರ್ {number}. ಸಮಸ್ಯೆ ಇದು: {problem}. ಸರಿಯಾದ ಜಾಗ {office}.'
+  aloud_call: ಅವರ ಫೋನ್ ನಂಬರ್ {phone}.
+  aloud_end: ಇದು ಡೆಮೊ, ಹಾಗಾಗಿ ಅವರಿಗೆ ನೀವೇ ಹೇಳಿ.
+  back: ಹಿಂದಕ್ಕೆ
+  what_happened: ಏನಾಯ್ತು?
+  speak: ಮಾತಾಡಿ
+  add_photo: ಬಿಲ್‌ನ ಫೋಟೋ ಸೇರಿಸಿ
+  from_bill: ನಿಮ್ಮ ಬಿಲ್‌ನಿಂದ. ತಪ್ಪಿದ್ದರೆ ಸರಿಪಡಿಸಿ.
+  write: ನನ್ನ complaint ಬರೆಯಿರಿ
+  writing: ಬರೆಯುತ್ತಿದ್ದೇವೆ. ಸ್ವಲ್ಪ ಕಾಯಿರಿ.
+  safe: ಸರ್ವಂ AI ಇದನ್ನು ಓದುತ್ತದೆ. OTP, PIN, ಆಧಾರ್ ನಂಬರ್, ಬ್ಯಾಂಕ್ ಅಕೌಂಟ್ ನಂಬರ್ ಎಂದಿಗೂ ಕೊಡಬೇಡಿ.
+  answer: ಉತ್ತರ
+  skip: ನನಗೆ ಗೊತ್ತಿಲ್ಲ
+  is_right: ಇದು ಸರಿಯೇ?
+  can_change: ನಿಮ್ಮ complaint, ಆಫೀಸ್ ಗೆ ಇಂಗ್ಲಿಷ್ ನಲ್ಲಿ. ನೀವು ಅದನ್ನು ಬದಲಾಯಿಸಬಹುದು.
+  mobile: ನಿಮ್ಮ ಮೊಬೈಲ್ ನಂಬರ್
+  agree: ನನ್ನ ನಂಬರ್ ಜೊತೆ ಈ complaint ಉಳಿಸಿ.
+  call_me: ಏನಾದರೂ ಬದಲಾವಣೆ ಆದರೆ ನನಗೆ ಕಾಲ್ ಮಾಡಿ.
+  save: ನನ್ನ complaint ಉಳಿಸಿ
+  paste: ನಿಮಗೆ ಬಂದಿರುವ ಪತ್ರ ಅಥವಾ ಮೆಸೇಜ್ ಪೇಸ್ಟ್ ಮಾಡಿ
+  letter_photo: ಅದರ ಫೋಟೋ ತೆಗೆಯಿರಿ ಅಥವಾ ಸೇರಿಸಿ
+  wish: ನೀವು ಅವರಿಗೆ ಏನು ಹೇಳಲು ಬಯಸುತ್ತೀರಿ? ಇದನ್ನು ಖಾಲಿ ಬಿಡಬಹುದು.
+  explain: ಇದರ ಅರ್ಥ ಏನು ಎಂದು ನನಗೆ ಹೇಳಿ
+  says: ಅದು ಏನು ಹೇಳುತ್ತದೆ
+  do_now: ಈಗ ಏನು ಮಾಡಬೇಕು
+  your_answer: ನಿಮ್ಮ ಉತ್ತರ. ಕಳುಹಿಸುವ ಮೊದಲು ಇದನ್ನು ಪರಿಶೀಲಿಸಿ.
+  copy: ಕಾಪಿ
+  copied: ಕಾಪಿ ಮಾಡಲಾಗಿದೆ
+  hello: ನಮಸ್ಕಾರ! ನಾನು {name}, AI helper. ಇದು demo ಮಾತ್ರ, ಸರ್ಕಾರಕ್ಕೆ ಏನೂ ಹೋಗಲ್ಲ. ಹೇಳಿ, ಏನಾಯ್ತು?
+Malayalam:
+  name: മലയാളം
+  demo: ഇതൊരു ഡെമോ ആണ്. Complaint ഇവിടെ മാത്രമേ save ആകൂ. സർക്കാരിന് ഒന്നും പോകില്ല.
+  h1: എന്തു പറ്റി?
+  sub: ബട്ടൺ അമർത്തി സംസാരിക്കൂ. നിങ്ങളുടെ complaint ഞങ്ങൾ എഴുതാം.
+  talk: സംസാരിക്കൂ
+  or_call: അല്ലെങ്കിൽ call ചെയ്യൂ
+  type: എഴുതി പറയൂ
+  photo: ബില്ലിന്റെ ഫോട്ടോ
+  letter: എനിക്കു വന്ന കത്ത്
+  old: എന്റെ പഴയ complaint
+  connecting: കണക്ട് ചെയ്യുന്നു. ഒന്നു നിൽക്കൂ.
+  your_turn: ഇനി സംസാരിക്കൂ
+  speaking: കേൾക്കൂ
+  finish: നിർത്തൂ
+  looking: നിങ്ങളുടെ complaint എടുക്കുന്നു.
+  not_saved: ഒന്നും save ആയില്ല. വീണ്ടും സംസാരിക്കാൻ ബട്ടൺ അമർത്തൂ.
+  mic_blocked: മൈക്ക് ഓഫ് ആണ്. അത് ഓൺ ചെയ്യൂ, അല്ലെങ്കിൽ നമ്പറിലേക്ക് call ചെയ്യൂ.
+  no_start: തുടങ്ങിയില്ല. വീണ്ടും ശ്രമിക്കൂ, അല്ലെങ്കിൽ നമ്പറിലേക്ക് call ചെയ്യൂ.
+  what_was_said: എന്താണ് പറഞ്ഞത്
+  read: വായിച്ചു തരൂ
+  stop: മതി
+  saved: നിങ്ങളുടെ complaint റെഡി
+  number: Complaint നമ്പർ
+  problem: പ്രശ്നം
+  office: എവിടെ complaint ചെയ്യണം
+  call_office: ഈ ഓഫീസിലേക്ക് വിളിക്കുക
+  website: അവരുടെ വെബ്സൈറ്റ് തുറക്കുക
+  download: കത്ത് ഡൗൺലോഡ് ചെയ്യുക
+  full: മുഴുവൻ complaint കാണുക
+  again: വീണ്ടും തുടങ്ങുക
+  not_sent: ഇതൊരു ഡെമോ ആണ്, അതുകൊണ്ട് ഓഫീസിൽ ഇത് കിട്ടിയിട്ടില്ല. നിങ്ങൾ തന്നെ അവരോടു പറയണം.
+  aloud: 'നിങ്ങളുടെ complaint നമ്പർ {number}. പ്രശ്നം ഇതാണ്: {problem}. ശരിയായ സ്ഥലം {office}.'
+  aloud_call: അവരുടെ ഫോൺ നമ്പർ {phone}.
+  aloud_end: ഇതൊരു ഡെമോ ആണ്, അതുകൊണ്ട് നിങ്ങൾ തന്നെ അവരോടു പറയൂ.
+  back: പുറകോട്ട്
+  what_happened: എന്താ ഉണ്ടായത്?
+  speak: സംസാരിക്കൂ
+  add_photo: ബില്ലിന്റെ ഫോട്ടോ ചേർക്കുക
+  from_bill: നിങ്ങളുടെ ബില്ലിൽ നിന്ന്. എന്തെങ്കിലും തെറ്റ് ഉണ്ടെങ്കിൽ തിരുത്തുക.
+  write: എന്റെ complaint എഴുതുക
+  writing: എഴുതുകയാണ്. ഒന്ന് കാത്തിരിക്കൂ.
+  safe: സർവം AI ഇത് വായിക്കും. OTP, PIN, ആധാർ നമ്പർ, ബാങ്ക് അക്കൗണ്ട് നമ്പർ ഒരിക്കലും നൽകരുത്.
+  answer: ഉത്തരം
+  skip: എനിക്കറിയില്ല
+  is_right: ഇത് ശരിയാണോ?
+  can_change: ഓഫീസിനു വേണ്ടി നിങ്ങളുടെ complaint ഇംഗ്ലീഷിലാണ്. നിങ്ങൾക്ക് അത് മാറ്റാം.
+  mobile: നിങ്ങളുടെ മൊബൈൽ നമ്പർ
+  agree: എന്റെ നമ്പർ വെച്ച് ഈ complaint സേവ് ചെയ്യുക.
+  call_me: എന്തെങ്കിലും മാറ്റം വരുമ്പോൾ എന്നെ വിളിക്കുക.
+  save: എന്റെ complaint സേവ് ചെയ്യുക
+  paste: നിങ്ങൾക്ക് കിട്ടിയ കത്തോ മെസ്സേജോ ഇവിടെ പേസ്റ്റ് ചെയ്യുക
+  letter_photo: അതിന്റെ ഒരു ഫോട്ടോ എടുക്കുകയോ ചേർക്കുകയോ ചെയ്യുക
+  wish: അവരോട് എന്താണ് പറയേണ്ടത്? ഇത് ഒഴിഞ്ഞു ഇടാം.
+  explain: ഇതിന്റെ അർത്ഥം എന്താണെന്ന് എന്നോട് പറയുക
+  says: ഇതിൽ എന്താണ് പറയുന്നത്
+  do_now: ഇപ്പോൾ എന്ത് ചെയ്യണം
+  your_answer: നിങ്ങളുടെ മറുപടി. അയക്കുന്നതിന് മുൻപ് ഇതൊന്ന് നോക്കുക.
+  copy: പകർത്തുക
+  copied: പകർത്തി
+  hello: നമസ്കാരം! ഞാൻ {name}, ഒരു AI helper. ഇത് demo മാത്രമാണ്, സർക്കാരിന് ഒന്നും പോകില്ല. പറയൂ, എന്തു പറ്റി?
+Marathi:
+  name: मराठी
+  demo: हा डेमो आहे. Complaint फक्त इथेच save होते. सरकारकडे काही जात नाही.
+  h1: काय झालं?
+  sub: बटण दाबा आणि बोला. तुमची complaint आम्ही लिहू.
+  talk: बोला
+  or_call: किंवा call करा
+  type: लिहून सांगा
+  photo: बिलाचा फोटो
+  letter: मला आलेलं पत्र
+  old: माझी जुनी complaint
+  connecting: जोडत आहोत. जरा थांबा.
+  your_turn: आता बोला
+  speaking: ऐका
+  finish: संपवा
+  looking: तुमची complaint आणत आहोत.
+  not_saved: काही save झालं नाही. परत बोलायला बटण दाबा.
+  mic_blocked: माइक बंद आहे. तो चालू करा, किंवा नंबरवर call करा.
+  no_start: सुरू झालं नाही. परत प्रयत्न करा, किंवा नंबरवर call करा.
+  what_was_said: काय बोलणं झालं
+  read: वाचून दाखवा
+  stop: थांबवा
+  saved: तुमची complaint तयार आहे
+  number: Complaint नंबर
+  problem: समस्या
+  office: कुठे complaint करायची
+  call_office: या ऑफिसला कॉल करा
+  website: त्यांची वेबसाईट उघडा
+  download: पत्र डाउनलोड करा
+  full: संपूर्ण complaint पहा
+  again: पुन्हा सुरू करा
+  not_sent: हा डेमो आहे, त्यामुळे office ला ही मिळालेली नाही. त्यांना तुम्हीच सांगायला हवं.
+  aloud: 'तुमचा complaint नंबर आहे {number}. अडचण अशी आहे: {problem}. योग्य जागा आहे {office}.'
+  aloud_call: त्यांचा फोन नंबर आहे {phone}.
+  aloud_end: हा डेमो आहे, त्यामुळे त्यांना तुम्हीच सांगा.
+  back: मागे
+  what_happened: काय झालं?
+  speak: बोला
+  add_photo: बिलचा फोटो जोडा
+  from_bill: तुमच्या बिलावरून. काही चूक असली तर दुरुस्त करा.
+  write: माझी complaint लिहा
+  writing: लिहित आहे. थांबा.
+  safe: सर्वमचं एआय हे वाचतं. कधीही OTP, PIN, आधार नंबर किंवा बँक अकाउंट नंबर देऊ नका.
+  answer: उत्तर
+  skip: मला माहीत नाही
+  is_right: हे बरोबर आहे का?
+  can_change: तुमची complaint, ऑफिससाठी इंग्रजीत. तुम्ही ती बदलू शकता.
+  mobile: तुमचा मोबाईल नंबर
+  agree: ही complaint माझ्या नंबरसोबत सेव्ह करा.
+  call_me: काही बदल झाला की मला कॉल करा.
+  save: माझी complaint सेव्ह करा
+  paste: तुम्हाला आलेला मेसेज किंवा पत्र पेस्ट करा
+  letter_photo: त्याचा फोटो काढा किंवा जोडा
+  wish: तुम्हाला त्यांना काय सांगायचं आहे? हे रिकामं ठेवू शकता.
+  explain: याचा अर्थ काय ते मला सांगा
+  says: यात काय लिहिलंय
+  do_now: आता काय करायचं
+  your_answer: तुमचे उत्तर. पाठवण्यापूर्वी तपासून पाहा.
+  copy: कॉपी
+  copied: कॉपी झाले
+  hello: नमस्कार! मी {name}, एक AI helper. हा फक्त demo आहे, सरकारकडे काही जात नाही. सांगा, काय झालं?
+Gujarati:
+  name: ગુજરાતી
+  demo: આ ડેમો છે. Complaint ફક્ત અહીં જ save થાય છે. સરકારને કંઈ જતું નથી.
+  h1: શું થયું?
+  sub: બટન દબાવો અને બોલો. તમારી complaint અમે લખીશું.
+  talk: બોલો
+  or_call: અથવા call કરો
+  type: લખીને કહો
+  photo: બિલનો ફોટો
+  letter: મને મળેલો કાગળ
+  old: મારી જૂની complaint
+  connecting: જોડીએ છીએ. થોડી વાર રાહ જુઓ.
+  your_turn: હવે બોલો
+  speaking: સાંભળો
+  finish: પૂરું કરો
+  looking: તમારી complaint લાવીએ છીએ.
+  not_saved: કંઈ save થયું નથી. ફરી બોલવા બટન દબાવો.
+  mic_blocked: માઇક બંધ છે. એને ચાલુ કરો, અથવા નંબર પર call કરો.
+  no_start: શરૂ થયું નહીં. ફરી પ્રયત્ન કરો, અથવા નંબર પર call કરો.
+  what_was_said: શું વાત થઈ
+  read: વાંચી સંભળાવો
+  stop: રોકો
+  saved: તમારી complaint તૈયાર છે
+  number: Complaint નંબર
+  problem: સમસ્યા
+  office: ક્યાં complaint કરવી
+  call_office: આ ઓફિસ પર ફોન કરો
+  website: તેમની વેબસાઈટ ખોલો
+  download: પત્ર ડાઉનલોડ કરો
+  full: આખી complaint જુઓ
+  again: ફરીથી શરૂ કરો
+  not_sent: આ ડેમો છે, એટલે office ને આ મળી નથી. એમને તમારે જ કહેવું પડશે.
+  aloud: 'તમારો complaint નંબર છે {number}. તકલીફ આ છે: {problem}. સાચી જગ્યા છે {office}.'
+  aloud_call: એમનો ફોન નંબર છે {phone}.
+  aloud_end: આ ડેમો છે, એટલે એમને તમે જ કહેજો.
+  back: પાછળ
+  what_happened: શું થયું?
+  speak: બોલો
+  add_photo: બિલનો ફોટો મૂકો
+  from_bill: તમારા બિલમાંથી. કોઈ ભૂલ હોય તો સુધારો.
+  write: મારી complaint લખો
+  writing: લખી રહ્યા છીએ. થોડી રાહ જુઓ.
+  safe: સર્વમની AI આ વાંચે છે. ક્યારેય OTP, PIN, આધાર નંબર કે બેંક ખાતાનો નંબર ન આપો.
+  answer: જવાબ આપો
+  skip: મને ખબર નથી
+  is_right: આ સાચું છે?
+  can_change: તમારી complaint, ઓફિસ માટે અંગ્રેજીમાં. તમે તેને બદલી શકો છો.
+  mobile: તમારો મોબાઈલ નંબર
+  agree: આ complaint મારા નંબર સાથે સેવ કરો.
+  call_me: કંઈ ફેરફાર થાય તો મને કોલ કરજો.
+  save: મારી complaint સેવ કરો
+  paste: તમને મળેલો પત્ર કે મેસેજ પેસ્ટ કરો
+  letter_photo: તેનો ફોટો લો અથવા ઉમેરો
+  wish: તમે તેમને શું કહેવા માંગો છો? આ ખાલી પણ રાખી શકો છો.
+  explain: તેનો શું અર્થ થાય તે મને કહો
+  says: તેમાં શું લખ્યું છે
+  do_now: હવે શું કરવું
+  your_answer: તમારો જવાબ. મોકલો તે પહેલાં ચેક કરી લો.
+  copy: કોપી
+  copied: કોપી થઈ ગયું
+  hello: નમસ્તે! હું {name}, એક AI helper. આ ફક્ત demo છે, સરકારને કંઈ જતું નથી. કહો, શું થયું?
+Bengali:
+  name: বাংলা
+  demo: এটা ডেমো। Complaint শুধু এখানেই save হয়। সরকারের কাছে কিছু যায় না।
+  h1: কী হয়েছে?
+  sub: বোতাম টিপে কথা বলুন। আপনার complaint আমরা লিখে দেব।
+  talk: কথা বলুন
+  or_call: অথবা call করুন
+  type: লিখে জানান
+  photo: বিলের ফটো
+  letter: আমার পাওয়া চিঠি
+  old: আমার পুরোনো complaint
+  connecting: জোড়া হচ্ছে। একটু দাঁড়ান।
+  your_turn: এবার বলুন
+  speaking: শুনুন
+  finish: শেষ করুন
+  looking: আপনার complaint আনা হচ্ছে।
+  not_saved: কিছু save হয়নি। আবার কথা বলতে বোতাম টিপুন।
+  mic_blocked: মাইক বন্ধ আছে। চালু করুন, অথবা নম্বরে call করুন।
+  no_start: শুরু হয়নি। আবার চেষ্টা করুন, অথবা নম্বরে call করুন।
+  what_was_said: কী কথা হল
+  read: পড়ে শোনান
+  stop: থামান
+  saved: আপনার complaint তৈরি
+  number: Complaint নম্বর
+  problem: সমস্যা
+  office: কোথায় complaint করবেন
+  call_office: এই অফিসে কল করুন
+  website: তাদের ওয়েবসাইট খুলুন
+  download: চিঠি ডাউনলোড করুন
+  full: পুরো complaint দেখুন
+  again: আবার শুরু করুন
+  not_sent: এটা ডেমো, তাই অফিস এটা পায়নি। ওদের আপনাকেই জানাতে হবে।
+  aloud: 'আপনার complaint নম্বর {number}। সমস্যাটা হল: {problem}। ঠিক জায়গা হল {office}।'
+  aloud_call: ওদের ফোন নম্বর {phone}।
+  aloud_end: এটা ডেমো, তাই ওদের আপনিই জানান।
+  back: পেছনে
+  what_happened: কী হয়েছে?
+  speak: কথা বলুন
+  add_photo: বিল-এর একটা ছবি দিন
+  from_bill: আপনার বিল থেকে। কোনো ভুল থাকলে ঠিক করুন।
+  write: আমার complaint লিখুন
+  writing: লিখছি। একটু অপেক্ষা করুন।
+  safe: সর্বমের এআই এটা পড়ে। কখনোই OTP, PIN, আধার নম্বর বা ব্যাঙ্ক অ্যাকাউন্ট নম্বর দেবেন না।
+  answer: উত্তর দিন
+  skip: আমি জানি না
+  is_right: এটা ঠিক কি?
+  can_change: অফিসের জন্য ইংরেজিতে আপনার complaint। আপনি এটা বদলাতে পারেন।
+  mobile: আপনার মোবাইল নম্বর
+  agree: আমার নম্বর দিয়ে এই complaint সেভ করুন।
+  call_me: কিছু বদলালে আমাকে কল করুন।
+  save: আমার complaint সেভ করুন
+  paste: আপনি যে চিঠি বা মেসেজ পেয়েছেন সেটা পেস্ট করুন
+  letter_photo: এর একটা ছবি তুলুন বা যোগ করুন
+  wish: আপনি ওদের কী বলতে চান? এটা ফাঁকা রাখলেও চলবে।
+  explain: এর মানে কী সেটা আমাকে বলুন
+  says: এতে কী লেখা আছে
+  do_now: এখন কী করতে হবে
+  your_answer: আপনার উত্তর। পাঠানোর আগে এটা দেখে নিন।
+  copy: কপি
+  copied: কপি হয়ে গেছে
+  hello: নমস্কার! আমি {name}, একজন AI helper। এটা শুধু demo, সরকারের কাছে কিছু যায় না। বলুন, কী হয়েছে?
+Punjabi:
+  name: ਪੰਜਾਬੀ
+  demo: ਇਹ ਡੈਮੋ ਹੈ। Complaint ਸਿਰਫ਼ ਇੱਥੇ ਹੀ save ਹੁੰਦੀ ਹੈ। ਸਰਕਾਰ ਨੂੰ ਕੁਝ ਨਹੀਂ ਜਾਂਦਾ।
+  h1: ਕੀ ਹੋਇਆ?
+  sub: ਬਟਨ ਦਬਾਓ ਤੇ ਬੋਲੋ। ਤੁਹਾਡੀ complaint ਅਸੀਂ ਲਿਖਾਂਗੇ।
+  talk: ਬੋਲੋ
+  or_call: ਜਾਂ call ਕਰੋ
+  type: ਲਿਖ ਕੇ ਦੱਸੋ
+  photo: ਬਿੱਲ ਦੀ ਫੋਟੋ
+  letter: ਮੈਨੂੰ ਆਈ ਚਿੱਠੀ
+  old: ਮੇਰੀ ਪੁਰਾਣੀ complaint
+  connecting: ਜੋੜ ਰਹੇ ਹਾਂ। ਥੋੜ੍ਹਾ ਰੁਕੋ।
+  your_turn: ਹੁਣ ਬੋਲੋ
+  speaking: ਸੁਣੋ
+  finish: ਬੰਦ ਕਰੋ
+  looking: ਤੁਹਾਡੀ complaint ਲਿਆ ਰਹੇ ਹਾਂ।
+  not_saved: ਕੁਝ save ਨਹੀਂ ਹੋਇਆ। ਫਿਰ ਬੋਲਣ ਲਈ ਬਟਨ ਦਬਾਓ।
+  mic_blocked: ਮਾਈਕ ਬੰਦ ਹੈ। ਉਹਨੂੰ ਚਾਲੂ ਕਰੋ, ਜਾਂ ਨੰਬਰ ਤੇ call ਕਰੋ।
+  no_start: ਸ਼ੁਰੂ ਨਹੀਂ ਹੋਇਆ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਨੰਬਰ ਤੇ call ਕਰੋ।
+  what_was_said: ਕੀ ਗੱਲ ਹੋਈ
+  read: ਪੜ੍ਹ ਕੇ ਸੁਣਾਓ
+  stop: ਰੋਕੋ
+  saved: ਤੁਹਾਡੀ complaint ਤਿਆਰ ਹੈ
+  number: Complaint ਨੰਬਰ
+  problem: ਮਸਲਾ
+  office: ਕਿੱਥੇ complaint ਕਰਨੀ ਹੈ
+  call_office: ਇਸ ਦਫ਼ਤਰ ਨੂੰ ਫ਼ੋਨ ਕਰੋ
+  website: ਉਹਨਾਂ ਦੀ ਵੈੱਬਸਾਈਟ ਖੋਲ੍ਹੋ
+  download: ਚਿੱਠੀ ਡਾਊਨਲੋਡ ਕਰੋ
+  full: ਪੂਰੀ complaint ਵੇਖੋ
+  again: ਦੁਬਾਰਾ ਸ਼ੁਰੂ ਕਰੋ
+  not_sent: ਇਹ ਡੈਮੋ ਹੈ, ਇਸ ਲਈ ਦਫ਼ਤਰ ਨੂੰ ਇਹ ਨਹੀਂ ਮਿਲੀ। ਉਹਨਾਂ ਨੂੰ ਤੁਹਾਨੂੰ ਆਪ ਦੱਸਣਾ ਪਵੇਗਾ।
+  aloud: 'ਤੁਹਾਡਾ complaint ਨੰਬਰ ਹੈ {number}। ਦਿੱਕਤ ਇਹ ਹੈ: {problem}। ਸਹੀ ਥਾਂ ਹੈ {office}।'
+  aloud_call: ਉਹਨਾਂ ਦਾ ਫ਼ੋਨ ਨੰਬਰ ਹੈ {phone}।
+  aloud_end: ਇਹ ਡੈਮੋ ਹੈ, ਇਸ ਲਈ ਉਹਨਾਂ ਨੂੰ ਤੁਸੀਂ ਆਪ ਦੱਸੋ।
+  back: ਪਿੱਛੇ
+  what_happened: ਕੀ ਹੋਇਆ?
+  speak: ਬੋਲੋ
+  add_photo: ਬਿੱਲ ਦੀ ਫੋਟੋ ਪਾਓ
+  from_bill: ਆਪਣੇ ਬਿੱਲ ਵਿੱਚੋਂ। ਕੋਈ ਵੀ ਗਲਤੀ ਠੀਕ ਕਰ ਲਓ।
+  write: ਮੇਰੀ complaint ਲਿਖੋ
+  writing: ਲਿਖਿਆ ਜਾ ਰਿਹਾ ਹੈ। ਥੋੜ੍ਹਾ ਇੰਤਜ਼ਾਰ ਕਰੋ।
+  safe: ਸਰਵਮ ਦੀ ਏਆਈ ਇਸਨੂੰ ਪੜ੍ਹਦੀ ਹੈ। ਕਦੇ ਵੀ ਓਟੀਪੀ, ਪਿੰਨ, ਆਧਾਰ ਨੰਬਰ ਜਾਂ ਬੈਂਕ ਖਾਤੇ ਦਾ ਨੰਬਰ ਨਾ ਦਿਓ।
+  answer: ਜਵਾਬ
+  skip: ਮੈਨੂੰ ਨਹੀਂ ਪਤਾ
+  is_right: ਕੀ ਇਹ ਠੀਕ ਹੈ?
+  can_change: ਤੁਹਾਡੀ complaint, ਦਫ਼ਤਰ ਲਈ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ। ਤੁਸੀਂ ਇਸਨੂੰ ਬਦਲ ਸਕਦੇ ਹੋ।
+  mobile: ਤੁਹਾਡਾ ਮੋਬਾਈਲ ਨੰਬਰ
+  agree: ਇਸ complaint ਨੂੰ ਮੇਰੇ ਨੰਬਰ ਨਾਲ ਸੇਵ ਕਰੋ।
+  call_me: ਜਦੋਂ ਕੁਝ ਬਦਲਦਾ ਹੈ ਤਾਂ ਮੈਨੂੰ ਕਾਲ ਕਰਿਓ।
+  save: ਮੇਰੀ complaint ਸੇਵ ਕਰੋ
+  paste: ਤੁਹਾਨੂੰ ਆਈ ਚਿੱਠੀ ਜਾਂ ਮੈਸੇਜ ਇੱਥੇ ਪੇਸਟ ਕਰੋ
+  letter_photo: ਇਸਦੀ ਫੋਟੋ ਖਿੱਚੋ ਜਾਂ ਜੋੜੋ
+  wish: ਤੁਸੀਂ ਉਨ੍ਹਾਂ ਨੂੰ ਕੀ ਦੱਸਣਾ ਚਾਹੁੰਦੇ ਹੋ? ਤੁਸੀਂ ਇਸਨੂੰ ਖਾਲੀ ਛੱਡ ਸਕਦੇ ਹੋ।
+  explain: ਮੈਨੂੰ ਦੱਸੋ ਇਸਦਾ ਕੀ ਮਤਲਬ ਹੈ
+  says: ਇਹ ਕੀ ਕਹਿੰਦਾ ਹੈ
+  do_now: ਹੁਣ ਕੀ ਕਰਨਾ ਹੈ
+  your_answer: ਤੁਹਾਡਾ ਜਵਾਬ। ਭੇਜਣ ਤੋਂ ਪਹਿਲਾਂ ਇਸਨੂੰ ਚੈੱਕ ਕਰ ਲਓ।
+  copy: ਕਾਪੀ
+  copied: ਕਾਪੀ ਹੋ ਗਿਆ
+  hello: ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ {name}, ਇੱਕ AI helper। ਇਹ ਸਿਰਫ਼ demo ਹੈ, ਸਰਕਾਰ ਨੂੰ ਕੁਝ ਨਹੀਂ ਜਾਂਦਾ। ਦੱਸੋ, ਕੀ ਹੋਇਆ?
+Odia:
+  name: ଓଡ଼ିଆ
+  demo: ଏହା ଡେମୋ। Complaint କେବଳ ଏଠି save ହୁଏ। ସରକାରଙ୍କ ପାଖକୁ କିଛି ଯାଏ ନାହିଁ।
+  h1: କ'ଣ ହେଲା?
+  sub: ବଟନ୍ ଦବାନ୍ତୁ ଆଉ କୁହନ୍ତୁ। ଆପଣଙ୍କ complaint ଆମେ ଲେଖିବୁ।
+  talk: କୁହନ୍ତୁ
+  or_call: କିମ୍ବା call କରନ୍ତୁ
+  type: ଲେଖି ଜଣାନ୍ତୁ
+  photo: ବିଲ୍ ଫଟୋ
+  letter: ମୋତେ ଆସିଥିବା ଚିଠି
+  old: ମୋ ପୁରୁଣା complaint
+  connecting: ଯୋଡୁଛୁ। ଟିକେ ରୁହନ୍ତୁ।
+  your_turn: ଏବେ କୁହନ୍ତୁ
+  speaking: ଶୁଣନ୍ତୁ
+  finish: ବନ୍ଦ କରନ୍ତୁ
+  looking: ଆପଣଙ୍କ complaint ଆଣୁଛୁ।
+  not_saved: କିଛି save ହେଲା ନାହିଁ। ପୁଣି କହିବାକୁ ବଟନ୍ ଦବାନ୍ତୁ।
+  mic_blocked: ମାଇକ୍ ବନ୍ଦ ଅଛି। ତାକୁ ଚାଲୁ କରନ୍ତୁ, କିମ୍ବା ନମ୍ବରକୁ call କରନ୍ତୁ।
+  no_start: ଆରମ୍ଭ ହେଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ, କିମ୍ବା ନମ୍ବରକୁ call କରନ୍ତୁ।
+  what_was_said: କ'ଣ କଥା ହେଲା
+  read: ପଢ଼ି ଶୁଣାନ୍ତୁ
+  stop: ବନ୍ଦ କରନ୍ତୁ
+  saved: ଆପଣଙ୍କ complaint ପ୍ରସ୍ତୁତ
+  number: Complaint ନମ୍ବର
+  problem: ସମସ୍ୟା
+  office: କେଉଁଠି complaint କରିବେ
+  call_office: ଏହି ଅଫିସକୁ କଲ୍ କରନ୍ତୁ
+  website: ସେମାନଙ୍କ ୱେବସାଇଟ୍ ଖୋଲନ୍ତୁ
+  download: ଚିଠି ଡାଉନଲୋଡ୍ କରନ୍ତୁ
+  full: ପୂରା complaint ଦେଖନ୍ତୁ
+  again: ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ
+  not_sent: ଏହା ଡେମୋ, ତେଣୁ ଅଫିସ୍ ଏହା ପାଇନାହିଁ। ସେମାନଙ୍କୁ ଆପଣ ନିଜେ କହିବାକୁ ପଡ଼ିବ।
+  aloud: 'ଆପଣଙ୍କ complaint ନମ୍ବର {number}। ଅସୁବିଧା ହେଉଛି: {problem}। ଠିକ୍ ଜାଗା ହେଉଛି {office}।'
+  aloud_call: ସେମାନଙ୍କ ଫୋନ୍ ନମ୍ବର {phone}।
+  aloud_end: ଏହା ଡେମୋ, ତେଣୁ ସେମାନଙ୍କୁ ଆପଣ ନିଜେ କୁହନ୍ତୁ।
+  back: ପଛକୁ
+  what_happened: କଣ ହେଲା?
+  speak: କୁହନ୍ତୁ
+  add_photo: ବିଲର ଫଟୋ ଦିଅନ୍ତୁ
+  from_bill: ଆପଣଙ୍କ ବିଲ୍‌ରୁ। ଭୁଲ୍ ଥିଲେ ଠିକ୍ କରନ୍ତୁ।
+  write: ମୋର complaint ଲେଖନ୍ତୁ
+  writing: ଲେଖୁଛି। ଟିକେ ଅପେକ୍ଷା କରନ୍ତୁ।
+  safe: ସର୍ଭମ୍‌ର AI ଏହା ପଢ଼େ। କେବେବି OTP, PIN, ଆଧାର ନମ୍ବର କିମ୍ବା ବ୍ୟାଙ୍କ ଆକାଉଣ୍ଟ ନମ୍ବର ଦିଅନ୍ତୁ ନାହିଁ।
+  answer: ଉତ୍ତର ଦିଅନ୍ତୁ
+  skip: ମୁଁ ଜାଣିନାହିଁ
+  is_right: ଏହା ଠିକ୍ କି?
+  can_change: ଆପଣଙ୍କ complaint, ଅଫିସ୍ ପାଇଁ ଇଂରାଜୀରେ। ଆପଣ ଏହାକୁ ବଦଳାଇ ପାରିବେ।
+  mobile: ଆପଣଙ୍କ ମୋବାଇଲ୍ ନମ୍ବର
+  agree: ମୋ ନମ୍ବର ସହିତ ଏହି complaint ସେଭ୍ କରନ୍ତୁ।
+  call_me: କିଛି ବଦଳିଲେ ମୋତେ କଲ୍ କରନ୍ତୁ।
+  save: ମୋ complaint ସେଭ୍ କରନ୍ତୁ
+  paste: ଆପଣ ପାଇଥିବା ଚିଠି କିମ୍ବା ମେସେଜ୍ ପେଷ୍ଟ କରନ୍ତୁ
+  letter_photo: ଏହାର ଫଟୋ ନିଅନ୍ତୁ କିମ୍ବା ଯୋଡ଼ନ୍ତୁ
+  wish: ଆପଣ ସେମାନଙ୍କୁ କ'ଣ କହିବାକୁ ଚାହୁଁଛନ୍ତି? ଆପଣ ଏହାକୁ ଖାଲି ଛାଡ଼ି ପାରିବେ।
+  explain: ଏହାର ଅର୍ଥ କ'ଣ ମୋତେ କୁହନ୍ତୁ
+  says: ଏହା କ'ଣ କହୁଛି
+  do_now: ଏବେ କ'ଣ କରିବେ
+  your_answer: ଆପଣଙ୍କ ଉତ୍ତର। ପଠାଇବା ପୂର୍ବରୁ ଏହାକୁ ଯାଞ୍ଚ କରନ୍ତୁ।
+  copy: କପି
+  copied: କପି ହୋଇଗଲା
+  hello: ନମସ୍କାର! ମୁଁ {name}, ଜଣେ AI helper। ଏହା କେବଳ demo, ସରକାରଙ୍କ ପାଖକୁ କିଛି ଯାଏ ନାହିଁ। କୁହନ୍ତୁ, କ'ଣ ହେଲା?
+Assamese:
+  name: অসমীয়া
+  demo: এইটো ডেমো। Complaint কেৱল ইয়াতেই save হয়। চৰকাৰলৈ একো নাযায়।
+  h1: কি হ'ল?
+  sub: বুটামটো টিপি কথা কওক। আপোনাৰ complaint আমি লিখিম।
+  talk: কথা কওক
+  or_call: নাইবা call কৰক
+  type: লিখি জনাওক
+  photo: বিলৰ ফটো
+  letter: মই পোৱা চিঠি
+  old: মোৰ পুৰণি complaint
+  connecting: সংযোগ কৰি আছোঁ। অলপ ৰওক।
+  your_turn: এতিয়া কওক
+  speaking: শুনক
+  finish: শেষ কৰক
+  looking: আপোনাৰ complaint আনি আছোঁ।
+  not_saved: একো save নহ'ল। আকৌ ক'বলৈ বুটামটো টিপক।
+  mic_blocked: মাইক বন্ধ আছে। অন কৰক, নাইবা নম্বৰত call কৰক।
+  no_start: আৰম্ভ নহ'ল। আকৌ চেষ্টা কৰক, নাইবা নম্বৰত call কৰক।
+  what_was_said: কি কথা হ'ল
+  read: পঢ়ি শুনাওক
+  stop: ৰখাওক
+  saved: আপোনাৰ complaint সাজু
+  number: Complaint নম্বৰ
+  problem: সমস্যা
+  office: ক'ত complaint কৰিব
+  call_office: এই অফিচলৈ কল কৰক
+  website: তেওঁলোকৰ ৱেবছাইট খোলক
+  download: চিঠিখন ডাউনলোড কৰক
+  full: সম্পূৰ্ণ complaint চাওক
+  again: আকৌ আৰম্ভ কৰক
+  not_sent: এইটো ডেমো, সেয়ে অফিচে এইটো পোৱা নাই। তেওঁলোকক আপুনি নিজেই ক'ব লাগিব।
+  aloud: 'আপোনাৰ complaint নম্বৰ {number}। সমস্যাটো হ''ল: {problem}। সঠিক ঠাই {office}।'
+  aloud_call: তেওঁলোকৰ ফোন নম্বৰ {phone}।
+  aloud_end: এইটো ডেমো, সেয়ে তেওঁলোকক আপুনি নিজেই কওক।
+  back: পিছলৈ
+  what_happened: কি হ'ল?
+  speak: কথা কওক
+  add_photo: বিলৰ ফটো এখন দিয়ক
+  from_bill: আপোনাৰ বিলৰ পৰা। ভুল থাকিলে ঠিক কৰক।
+  write: মোৰ complaint লিখক
+  writing: লিখি আছোঁ। অলপ ৰ'ব।
+  safe: চাৰভামৰ এআইয়ে এইটো পঢ়ে। কেতিয়াও অ'টিপি, পিন, আধাৰ নম্বৰ বা বেংক একাউণ্ট নম্বৰ নিদিব।
+  answer: উত্তৰ
+  skip: মই নাজানো
+  is_right: এইটো ঠিক নে?
+  can_change: অফিচৰ বাবে আপোনাৰ complaint, ইংৰাজীত। আপুনি এইটো সলনি কৰিব পাৰে।
+  mobile: আপোনাৰ ম'বাইল নম্বৰ
+  agree: মোৰ নম্বৰৰ সৈতে এই complaint ছেভ কৰক।
+  call_me: কিবা সলনি হ'লে মোক কল কৰিব।
+  save: মোৰ complaint ছেভ কৰক
+  paste: আপুনি পোৱা চিঠি বা মেছেজটো পেষ্ট কৰক
+  letter_photo: ইয়াৰ এখন ফটো তোলক বা লগাওক
+  wish: আপুনি তেওঁলোকক কি ক'ব বিচাৰে? এইটো খালী ৰাখিব পাৰে।
+  explain: ইয়াৰ অৰ্থ কি মোক কওক
+  says: ইয়াত কি লিখা আছে
+  do_now: এতিয়া কি কৰিব
+  your_answer: আপোনাৰ উত্তৰ। পঠোৱাৰ আগতে এবাৰ চাই লওক।
+  copy: কপি
+  copied: কপি কৰা হ'ল
+  hello: নমস্কাৰ! মই {name}, এজন AI helper। এইটো কেৱল demo, চৰকাৰলৈ একো নাযায়। কওক, কি হ'ল?

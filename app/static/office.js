@@ -1,4 +1,4 @@
-const $ = (id) => document.getElementById(id);
+// $ comes from words.js.
 const make = (tag, text = "", kind = "") => Object.assign(document.createElement(tag), { textContent: text, className: kind });
 const RINGS = { ringing: "We rang them. No result yet.", answered: "We rang them, and they picked up.", "no answer": "We rang them. No answer.", failed: "The call didn't go through." };
 const when = (at) => new Date(at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });

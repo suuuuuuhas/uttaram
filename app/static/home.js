@@ -1,6 +1,4 @@
-// Walks one complaint through the letter: tell, answer, review, filed.
-const $ = (id) => document.getElementById(id);
-const LANG = { English: "en", Hindi: "hi", Telugu: "te", Tamil: "ta", Kannada: "kn", Malayalam: "ml", Marathi: "mr", Gujarati: "gu", Bengali: "bn", Punjabi: "pa", Odia: "or", Assamese: "as", Urdu: "ur" };
+// Walks a typed complaint through the letter: tell, answer, review, card. words.js comes first.
 let answers = [];
 let draft = null;
 
@@ -16,16 +14,12 @@ async function send(path, body) {
   return data;
 }
 
-function notice(text) {
-  $("notice").textContent = text;
-  $("notice").hidden = !text;
-}
-
 // Runs one step with its button switched off, so a double tap can't send twice.
 async function busy(button, words, work) {
-  const before = button.textContent;
+  const label = button.querySelector("[data-word]") || button; // keeps the picture on the button
+  const before = label.textContent;
   button.disabled = true;
-  button.textContent = words;
+  label.textContent = words;
   notice("");
   try {
     await work();
@@ -33,7 +27,7 @@ async function busy(button, words, work) {
     notice(error.message);
   } finally {
     button.disabled = false;
-    button.textContent = before;
+    label.textContent = before;
   }
 }
 
@@ -114,6 +108,7 @@ async function next() {
 // One thing at a time: the start, a new complaint, or a letter somebody got.
 const SCREENS = ["start", "tell", "got", "explained"];
 function go(to) {
+  quiet();
   notice("");
   SCREENS.forEach((id) => ($(id).hidden = id !== to));
   if (to === "start") {
@@ -124,15 +119,20 @@ function go(to) {
   show(to, first);
 }
 document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => go(button.dataset.go)));
+// "Photo of a bill" on the first screen opens the camera right away.
+$("bill-first").addEventListener("click", () => {
+  go("tell");
+  $("photo").click();
+});
 
 $("tell").addEventListener("submit", (event) => {
   event.preventDefault();
   answers = [];
-  busy(event.submitter, "Writing…", next);
+  busy(event.submitter, word("writing"), next);
 });
 
 function answer(button, words) {
-  return busy(button, "Writing…", async () => {
+  return busy(button, word("writing"), async () => {
     answers.push({ question: draft.question, answer: words });
     try {
       await next();
@@ -148,11 +148,11 @@ $("ask").addEventListener("submit", (event) => {
   if (!words) return notice("Type an answer, or skip this question.");
   answer(event.submitter, words);
 });
-$("skip").addEventListener("click", (event) => answer(event.target, "I don't know"));
+$("skip").addEventListener("click", (event) => answer(event.currentTarget, "I don't know"));
 
 $("review").addEventListener("submit", (event) => {
   event.preventDefault();
-  busy(event.submitter, "Filing…", async () => {
+  busy(event.submitter, word("writing"), async () => {
     const filed = await send("/api/complaints", {
       title: draft.title,
       complaint: $("complaint").value,
@@ -164,18 +164,10 @@ $("review").addEventListener("submit", (event) => {
       agreed: $("agreed").checked,
       call_back: $("call_back")?.checked ?? false,
     });
-    [...$("pin").children].forEach((box, i) => (box.textContent = filed.reference[i]));
-    $("pin").setAttribute("aria-label", `Reference ${filed.reference.split("").join(" ")}`);
-    const { office } = filed;
-    const local = office.state_portal;
-    const steps = [office.first_step];
-    if (office.helpline) steps.push(`Call ${office.helpline}. ${office.helpline_note}`.trim());
-    if (local) steps.push(`Use ${local.name}, your state's own portal. ${local.note}`.trim());
-    steps.push("Open the official site, sign in yourself and paste your complaint.");
-    $("steps").replaceChildren(...steps.map((text) => Object.assign(document.createElement("li"), { textContent: text })));
-    $("open").href = local ? local.link : office.link;
-    $("tell").hidden = $("review").hidden = true;
-    show("filed");
+    $("tell").hidden = $("review").hidden = $("address").hidden = true;
+    $("paper").classList.add("single");
+    urgent("");
+    showCards([filed.card]);
   });
 });
 
@@ -213,15 +205,15 @@ function takesPhoto(button, input, words, use) {
   $(input).addEventListener("change", () => {
     const [photo] = $(input).files;
     $(input).value = ""; // so the same photo can be picked again
-    if (photo) busy($(button), words, async () => use(await smaller(photo)));
+    if (photo) busy($(button), word(words), async () => use(await smaller(photo)));
   });
 }
-takesPhoto("add-bill", "photo", "Reading the bill, about 10 seconds…", async (photo) => {
+takesPhoto("add-bill", "photo", "writing", async (photo) => {
   $("bill").value = (await upload("/api/bill", photo)).bill;
   $("bill-box").hidden = false;
   $("bill").focus();
 });
-takesPhoto("add-letter", "letter-photo", "Reading the letter, about 10 seconds…", async (photo) => {
+takesPhoto("add-letter", "letter-photo", "writing", async (photo) => {
   $("letter").value = (await upload("/api/read-letter", photo)).letter;
   $("letter").focus();
 });
@@ -230,7 +222,7 @@ takesPhoto("add-letter", "letter-photo", "Reading the letter, about 10 seconds�
 const SECONDS = 28;
 function speaking(button) {
   const box = $(button.dataset.speak);
-  const words = button.textContent;
+  const label = button.querySelector("[data-word]") || button;
   let recorder = null;
   button.hidden = false;
   button.addEventListener("click", async () => {
@@ -241,14 +233,14 @@ function speaking(button) {
     try {
       mic = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      return notice("The microphone is blocked. Allow it in your browser, or type instead.");
+      return notice(word("mic_blocked"));
     } finally {
       button.disabled = false;
     }
     const pieces = [];
     recorder = new MediaRecorder(mic);
     let left = SECONDS;
-    const count = () => (button.textContent = `Stop and write it (${left})`);
+    const count = () => (label.textContent = `${word("stop")} (${left})`);
     const clock = setInterval(() => (--left > 0 ? count() : recorder.stop()), 1000);
     count();
     recorder.addEventListener("dataavailable", (event) => pieces.push(event.data));
@@ -257,8 +249,8 @@ function speaking(button) {
       mic.getTracks().forEach((track) => track.stop());
       const sound = new Blob(pieces, { type: recorder.mimeType || "audio/webm" });
       recorder = null;
-      button.textContent = words;
-      busy(button, "Writing what you said…", async () => {
+      label.textContent = word("speak");
+      busy(button, word("writing"), async () => {
         const { text } = await upload("/api/hear", sound);
         box.value = `${box.value.trim()} ${text}`.trim().slice(0, box.maxLength);
         box.focus();
@@ -273,36 +265,18 @@ const copies = (button, box, sorry) =>
   $(button).addEventListener("click", async (event) => {
     try {
       await navigator.clipboard.writeText($(box).value);
-      event.target.textContent = "Copied";
+      event.target.textContent = word("copied");
     } catch {
       notice(sorry);
     }
   });
-copies("copy", "complaint", "Your browser blocked copying. Find the text under Track a complaint.");
 copies("copy-reply", "reply", "Your browser blocked copying. Select the text and copy it yourself.");
-
-// The letter as a PDF, with blanks for the name, address and signature.
-$("pdf").addEventListener("click", (event) =>
-  busy(event.target, "Making the letter…", async () => {
-    const reply = await fetch("/api/letter", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: draft.title, complaint: $("complaint").value, category: draft.office.category, state: draft.state }),
-    }).catch(() => {
-      throw new Error("Can't reach the site. Check your internet and try again.");
-    });
-    if (!reply.ok) throw new Error((await reply.json().catch(() => ({}))).error || "Something went wrong. Please try again.");
-    const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(await reply.blob()), download: "complaint-letter.pdf" });
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-  }),
-);
 
 $("got").addEventListener("submit", (event) => {
   event.preventDefault();
-  busy(event.submitter, "Reading it…", async () => {
-    const found = await send("/api/explain", { letter: $("letter").value, wish: $("wish").value, language: $("language").value });
-    const lang = LANG[$("language").value] || "en";
+  busy(event.submitter, word("writing"), async () => {
+    const found = await send("/api/explain", { letter: $("letter").value, wish: $("wish").value, language });
+    const lang = LANG[language];
     $("scam").hidden = !found.fraud;
     $("meant").hidden = found.fraud;
     if (found.fraud) {
@@ -318,12 +292,11 @@ $("got").addEventListener("submit", (event) => {
     $("last-date").hidden = !found.last_date;
     $("last-date").textContent = `Time limit in the letter: ${found.last_date}`;
     $("answered").hidden = !found.answer;
-    $("no-answer").hidden = Boolean(found.answer) || found.fraud;
     $("reply").value = found.subject ? `Subject: ${found.subject}\n\n${found.answer}` : found.answer;
     go("explained");
   });
 });
-$("restart").addEventListener("click", () => location.reload());
+document.querySelectorAll(".restart").forEach((button) => button.addEventListener("click", () => location.assign("/")));
 document.querySelectorAll(".example").forEach((example) =>
   example.addEventListener("click", () => {
     $("problem").value = example.textContent;

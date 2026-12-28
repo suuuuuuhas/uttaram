@@ -14,8 +14,8 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
 from . import (
-    ai, bill, calls, dictate, directory, intake, letter, office, reply, ring, settings, store,
-    visitors, vonage, web_call, whatsapp,
+    ai, bill, calls, card, dictate, directory, intake, letter, office, reply, ring, settings, store,
+    visitors, voice, vonage, web_call, whatsapp,
 )  # fmt: skip
 
 log = logging.getLogger(__name__)
@@ -49,6 +49,8 @@ pages.env.globals.update(
     call_backs=settings.CALL_BACKS_ON,
     contact_email=settings.CONTACT_EMAIL,
     web_calls=settings.WEB_CALLS_ON,
+    words=card.WORDS,
+    voices=list(voice.CODES),
     # wa.me wants the number without + or spaces
     whatsapp=re.sub(r"\D", "", settings.WHATSAPP_NUMBER) if settings.WHATSAPP_ON else "",
 )
@@ -60,6 +62,7 @@ async def safety_headers(request, call_next):
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; style-src 'self' https://fonts.googleapis.com; "
         "font-src https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; "
+        "media-src 'self' blob:; "
         f"connect-src 'self'{' wss://*.sarvam.ai' if settings.WEB_CALLS_ON else ''}; "
         "base-uri 'none'; form-action 'self'"
     )
@@ -94,7 +97,7 @@ async def on_no_database(_, __):
 
 @app.get("/")
 def home(request: Request):
-    return pages.TemplateResponse(request, "home.html", {"categories": directory.categories(), "languages": ai.LANGUAGES[:12]})
+    return pages.TemplateResponse(request, "home.html", {"categories": directory.categories()})
 
 
 @app.get("/track")
@@ -295,7 +298,42 @@ def file_complaint(complaint: Complaint, request: Request):
     if not complaint.agreed:
         raise intake.Problem("Please tick the box to agree before filing.")
     visitors.limit(request, "file", settings.LOOKUPS_PER_HOUR)
-    return intake.file(**complaint.model_dump(exclude={"agreed"}), channel="website")
+    filed = intake.file(**complaint.model_dump(exclude={"agreed"}), channel="website")
+    saved = filed.pop("saved")
+    return {**filed, "card": card.make(saved)}
+
+
+class Talk(BaseModel):
+    # Sarvam's own ID for the call. Only the browser that made the call knows it.
+    call_id: str = Field(min_length=16, max_length=200)
+
+
+@app.post("/api/card")
+def after_talk(talk: Talk, request: Request):
+    """What a talk in the browser saved, to show when it ends."""
+    visitors.limit(request, "card", settings.CLIPS_PER_VISITOR_PER_HOUR)
+    return JSONResponse({"cards": card.after_call(talk.call_id)}, headers={"Cache-Control": "no-store"})
+
+
+class Read(BaseModel):
+    text: str = Field(min_length=1, max_length=1500)
+    language: str = Field(max_length=20)
+
+
+@app.post("/api/read")
+def read_aloud(read: Read, request: Request):
+    """The words on the page as sound, for people who don't read."""
+    if read.language not in voice.CODES:
+        raise intake.Problem("There is no voice for this language yet.")
+    _allow(request, "read", settings.READS_PER_VISITOR_PER_HOUR, settings.READS_PER_DAY)
+    try:
+        sound = voice.say(read.text, read.language, "mp3")
+    except Exception as error:
+        log.warning("Couldn't read aloud: %s", type(error).__name__)
+        sound = None
+    if not sound:
+        return _error(503, "The voice isn't answering. Please try again in a minute.")
+    return Response(sound, media_type="audio/mpeg")
 
 
 class Lookup(BaseModel):

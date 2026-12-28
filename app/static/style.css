@@ -13,7 +13,7 @@
 body {
   background: var(--white);
   color: var(--ink);
-  font: 400 1.125rem/1.55 "Anek Latin", "Anek Devanagari", "Anek Telugu", "Nirmala UI", sans-serif;
+  font: 400 1.125rem/1.55 "Anek Latin", "Anek Devanagari", "Anek Telugu", "Anek Tamil", "Anek Kannada", "Anek Malayalam", "Anek Gujarati", "Anek Bangla", "Anek Gurmukhi", "Anek Odia", "Nirmala UI", sans-serif;
 }
 a { color: inherit; text-underline-offset: 0.2em; }
 button, input, textarea { font: inherit; color: inherit; }
@@ -29,15 +29,36 @@ button, input, textarea { font: inherit; color: inherit; }
 .hero { max-width: 62rem; padding: clamp(1.5rem, 5vw, 3.5rem) 0 clamp(1.75rem, 4vw, 3rem); }
 h1 { font-size: clamp(2.6rem, 8vw, 5.5rem); font-stretch: 78%; font-weight: 750; line-height: 0.98; letter-spacing: -0.01em; text-wrap: balance; }
 .hero p { margin-top: 1.1rem; max-width: 38rem; font-size: 1.25rem; line-height: 1.45; }
-.hero .call { font-weight: 650; font-size: 1.6rem; }
-.hero .after-call { margin-top: 0.75rem; }
-.calls { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.call-button { border: 0; cursor: pointer; }
-.call-button.second { background: none; color: var(--white); box-shadow: inset 0 0 0 2px var(--white); }
-.call-button.second:hover { background: var(--slot); }
-.call-button { display: inline-block; padding: 0.9rem 1.75rem; background: var(--white); color: var(--box); font-weight: 700; font-size: clamp(1.4rem, 5vw, 1.8rem); line-height: 1.2; text-decoration: none; }
-.call-button:hover { background: var(--paper); }
 .slot { height: 1.1rem; margin: 0 -0.75rem; border-radius: 0.55rem; background: var(--slot); transform: translateY(50%); }
+
+/* Talking comes first: your language, one question, one big round button */
+.icon { width: 1.5em; height: 1.5em; flex: none; fill: currentColor; }
+.icon .line { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.languages { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-bottom: 0.5rem; }
+.languages button { min-height: 3rem; padding: 0.35rem 0.95rem; border: 0; border-radius: 0.35rem; background: var(--slot); color: var(--white); font-size: 1.15rem; font-weight: 600; cursor: pointer; }
+.languages button[aria-pressed="true"] { background: var(--white); color: var(--box); }
+.talk-first { display: grid; justify-items: center; gap: 1.5rem; max-width: none; padding: clamp(1.25rem, 4vw, 2.5rem) 0; text-align: center; }
+.talk-first h1 { font-size: clamp(2.5rem, 9vw, 4.75rem); line-height: 1.12; }
+.talk-first p { margin: 0; max-width: 32rem; font-size: 1.4rem; }
+.big-talk { display: grid; place-content: center; justify-items: center; gap: 0.25rem; width: 14rem; height: 14rem; padding: 1rem; border: 0; border-radius: 50%; background: var(--white); color: var(--box); box-shadow: 0 0 0 0.9rem var(--slot); font-size: 1.9rem; font-weight: 750; line-height: 1.15; text-decoration: none; cursor: pointer; }
+.big-talk .icon { width: 5.5rem; height: 5.5rem; }
+.big-talk:hover { background: var(--paper); }
+.big-talk:disabled { opacity: 0.7; cursor: progress; }
+a.big-talk { font-size: 1.35rem; }
+.under { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.5rem; margin-top: 0.75rem; }
+.on-red { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 3.5rem; padding: 0.5rem 1rem; border: 0; background: none; color: var(--white); font-size: 1.25rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+.on-red:hover { background: var(--slot); }
+.on-red b { white-space: nowrap; }
+.finish { justify-content: center; min-width: 14rem; min-height: 4rem; margin-top: 0.75rem; background: var(--slot); font-size: 1.5rem; }
+.finish:hover { background: var(--ink); }
+.live { cursor: default; }
+.live .theirs, .live[data-turn="it"] .yours { display: none; }
+.live[data-turn="it"] .theirs { display: block; }
+.live[data-turn="it"], .live[data-turn="it"]:hover { background: var(--ink); color: var(--white); }
+.live[data-turn="wait"] { opacity: 0.55; }
+.live[data-turn="you"] { animation: your-turn 1.6s ease-in-out infinite; }
+@keyframes your-turn { 50% { box-shadow: 0 0 0 1.7rem var(--slot); } }
+.in-talk .languages, .in-talk .offices { display: none; }
 
 /* The letter */
 main { margin-top: -1px; padding: 0 var(--side); background: linear-gradient(var(--box) 5rem, var(--white) 5rem); }
@@ -69,8 +90,6 @@ a.main { display: inline-block; text-decoration: none; }
 .main.outline:hover { background: var(--white); }
 .plain { border: 0; background: none; padding: 0.8rem 0.25rem; text-decoration: underline; cursor: pointer; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; }
-.examples { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: baseline; }
-.example { border: 0; background: none; padding: 0.25rem 0; text-align: left; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
 .small { font-size: 1rem; }
 .summary { white-space: pre-line; }
 .notice { margin: 0 clamp(1.5rem, 4vw, 2.75rem) 2rem; padding: 0.9rem 1.1rem; background: var(--white); border-left: 6px solid var(--box); font-weight: 600; }
@@ -80,11 +99,6 @@ a.main { display: inline-block; text-decoration: none; }
 .urgent :focus-visible { outline-color: var(--white); }
 #steps { padding-left: 1.25rem; display: grid; gap: 0.6rem; }
 
-/* The first question, one answer per line */
-.choices { display: grid; }
-.choice { display: block; width: 100%; padding: 1.1rem 0; border: 0; border-top: 2px solid var(--ink); background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
-.choice strong { display: block; font-size: 1.5rem; line-height: 1.25; }
-.choice:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
 .back { padding: 0; }
 select { width: min(100%, 18rem); padding: 0.55rem 0.75rem; border: 2px solid var(--ink); border-radius: 0; background: var(--white); color: inherit; font: inherit; }
 .fold > div > * + * { margin-top: 0.75rem; }
@@ -93,16 +107,47 @@ select { width: min(100%, 18rem); padding: 0.55rem 0.75rem; border: 2px solid va
 .lines { list-style: none; padding: 0; display: grid; gap: 0.6rem; max-height: 22rem; overflow-y: auto; }
 .lines .you { font-weight: 650; }
 
+/* Four other ways in, each one picture and a word or two */
+.letter.single:has(#start:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--white); }
+.tile { display: grid; justify-items: center; align-content: center; gap: 0.6rem; min-height: 9.5rem; padding: 1.25rem 0.75rem; border: 0; background: var(--paper); color: inherit; font: inherit; font-size: 1.35rem; font-weight: 650; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer; }
+.tile .icon { width: 3rem; height: 3rem; }
+.tile:hover { background: #c3d9e7; }
+.tile:focus-visible { outline-offset: -5px; }
+.helper { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 3.5rem; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); background: var(--white); font-size: 1.2rem; font-weight: 600; text-align: left; cursor: pointer; }
+.helper:hover { background: var(--paper); }
+.helper:disabled { opacity: 0.6; cursor: progress; }
+
+/* The report card */
+#cards { display: grid; gap: 2.5rem; }
+.card > * + * { margin-top: 1.25rem; }
+.card h2 { font-size: clamp(2rem, 7vw, 2.75rem); }
+.label-line, .card dt { font-size: 1.15rem; }
+.card .label-line + .boxes { margin-top: 0.4rem; }
+.boxes { display: flex; }
+.boxes i { flex: 0 1 4rem; padding: 0.35rem 0; border: 2px solid var(--ink); background: var(--white); font: 700 clamp(2rem, 9vw, 3rem)/1.2 "Anek Latin", sans-serif; text-align: center; }
+.boxes i + i { border-left: 0; }
+.hear { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 4rem; font-size: 1.4rem; }
+.card dd { margin: 0 0 1.1rem; font-size: 1.6rem; font-weight: 650; line-height: 1.3; }
+.card .step { font-size: 1.25rem; font-weight: 400; }
+.english { display: block; font-size: 1.05rem; font-weight: 400; }
+.ring { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 1.1rem; background: var(--box); color: var(--white); font-size: 1.35rem; font-weight: 600; line-height: 1.25; text-decoration: none; }
+.ring .icon { width: 2.75rem; height: 2.75rem; }
+.ring b { display: block; font-size: 2rem; }
+.ring:hover { background: #a31015; }
+.card .note { margin-top: 0.5rem; font-size: 1rem; }
+.card .note:empty { display: none; }
+.not-sent { padding: 0.9rem 1.1rem; border-left: 6px solid var(--box); background: var(--white); font-size: 1.2rem; font-weight: 600; }
+.card summary { min-height: 3rem; font-size: 1.15rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.restart { margin-top: 1.5rem; }
+form .restart { margin-top: 0; }
+
 /* The address side: filled in once the right office is known */
 .address { padding: clamp(1.5rem, 4vw, 2.75rem); border-left: 2px dashed var(--rule); align-self: stretch; }
 .to { font-size: 1.5rem; font-weight: 650; }
 .line { min-height: 2.6rem; padding: 0.6rem 0 0.2rem; border-bottom: 1px solid var(--ink); line-height: 1.35; clip-path: inset(0); }
 .line.written { animation: write 0.6s ease-out; }
 #to-name { font-weight: 650; font-size: 1.25rem; }
-.pin-label { margin-top: 2rem; font-weight: 650; }
-.pin { display: flex; margin-top: 0.4rem; }
-.pin i { width: 2.6rem; height: 3rem; border: 2px solid var(--ink); background: var(--white); font: 700 1.75rem/2.75rem "Anek Latin", sans-serif; text-align: center; }
-.pin i + i { border-left: 0; }
 @keyframes write { from { clip-path: inset(0 100% 0 0); } }
 
 .updates { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
@@ -144,7 +189,10 @@ legend { font-weight: 650; margin-bottom: 0.4rem; }
 
 footer { padding: 2rem var(--side) 3rem; border-top: 2px solid var(--ink); }
 
+@media (min-width: 52rem) { .tiles { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 52rem) {
+  .languages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+  .languages button { padding: 0.35rem 0.1rem; font-size: 1.02rem; }
   .letter { grid-template-columns: minmax(0, 1fr); }
   .address { border-left: 0; border-top: 2px dashed var(--rule); }
   .trays { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -153,4 +201,4 @@ footer { padding: 2rem var(--side) 3rem; border-top: 2px solid var(--ink); }
   .hint { display: none; }
   .desk .letter { position: relative; top: 0; order: -1; }
 }
-@media (prefers-reduced-motion: reduce) { .line.written { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .line.written, .live[data-turn="you"] { animation: none; } }

@@ -116,6 +116,18 @@ def find(reference, phone):
         return found
 
 
+def saved_in(call_id):
+    """What one call saved, for the page it was made on. Only for an hour, so an old ID is no use."""
+    hour_ago = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat(timespec="microseconds")
+    with _open() as run:
+        rows = run(
+            f"SELECT {', '.join(_FIELDS)} FROM complaints WHERE source_id IN (?, ?) "
+            "AND created_at > ? ORDER BY created_at",
+            [call_id, f"{call_id}:2", hour_ago],
+        ).fetchall()
+        return [_complaint(row) for row in rows]
+
+
 def latest(phone, most=5):
     """References of someone's newest complaints, for a caller who lost the number."""
     with _open() as run:
